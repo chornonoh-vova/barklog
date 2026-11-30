@@ -1,5 +1,27 @@
 [
     {
+        "provider_name": "11+",
+        "provider_url": "https://11plus.co/",
+        "endpoints": [
+            {
+                "schemes": [
+                    "https://11plus.co/posts/*",
+                    "https://11plus.co/fan-arena/*",
+                    "https://11plus.co/rules/*",
+                    "https://11plus.co/notices/*",
+                    "https://11plus.co/embed/posts/*",
+                    "https://www.11plus.co/posts/*",
+                    "https://www.11plus.co/fan-arena/*",
+                    "https://www.11plus.co/rules/*",
+                    "https://www.11plus.co/notices/*",
+                    "https://www.11plus.co/embed/posts/*"
+                ],
+                "url": "https://11plus.co/oembed",
+                "discovery": true
+            }
+        ]
+    },
+    {
         "provider_name": "1mind",
         "provider_url": "https://1mind.com",
         "endpoints": [
@@ -551,23 +573,6 @@
                     "http://beta.quellensuche.de/*"
                 ],
                 "url": "http://beta.quellensuche.de/api/oembed",
-                "discovery": true,
-                "formats": [
-                    "json"
-                ]
-            }
-        ]
-    },
-    {
-        "provider_name": "biqapp",
-        "provider_url": "https://biqapp.net/",
-        "endpoints": [
-            {
-                "schemes": [
-                    "https://biqapp.net/f/*",
-                    "https://www.biqapp.net/f/*"
-                ],
-                "url": "https://biqapp.net/api/oembed",
                 "discovery": true,
                 "formats": [
                     "json"
@@ -2046,6 +2051,20 @@
         ]
     },
     {
+        "provider_name": "FullScreenCountdown",
+        "provider_url": "https://fullscreencountdown.com",
+        "endpoints": [
+            {
+                "schemes": [
+                    "https://fullscreencountdown.com/*",
+                    "https://www.fullscreencountdown.com/*"
+                ],
+                "url": "https://fullscreencountdown.com/oembed",
+                "discovery": true
+            }
+        ]
+    },
+    {
         "provider_name": "GenToon",
         "provider_url": "https://www.gentoon.ai",
         "endpoints": [
@@ -2950,6 +2969,23 @@
         ]
     },
     {
+        "provider_name": "lepoly",
+        "provider_url": "https://lepoly.com",
+        "endpoints": [
+            {
+                "schemes": [
+                    "https://lepoly.com/*/assets/*",
+                    "https://lepoly.com/s/*"
+                ],
+                "url": "https://lepoly.com/oembed",
+                "discovery": true,
+                "formats": [
+                    "json"
+                ]
+            }
+        ]
+    },
+    {
         "provider_name": "Lille.Pod",
         "provider_url": "https://pod.univ-lille.fr/",
         "endpoints": [
@@ -3326,6 +3362,22 @@
         ]
     },
     {
+        "provider_name": "Moob",
+        "provider_url": "https://moob.app",
+        "endpoints": [
+            {
+                "schemes": [
+                    "https://moob.app/p/*"
+                ],
+                "url": "https://moob.app/api/oembed",
+                "discovery": true,
+                "formats": [
+                    "json"
+                ]
+            }
+        ]
+    },
+    {
         "provider_name": "Music Box Maniacs",
         "provider_url": "https://musicboxmaniacs.com/",
         "endpoints": [
@@ -3365,23 +3417,6 @@
                 "url": "https://api.mysqlexplain.com/v2/oembed.json",
                 "formats": [
                     "json"
-                ],
-                "discovery": true
-            }
-        ]
-    },
-    {
-        "provider_name": "Namchey",
-        "provider_url": "https://namchey.com",
-        "endpoints": [
-            {
-                "schemes": [
-                    "https://namchey.com/embeds/*"
-                ],
-                "url": "https://namchey.com/api/oembed",
-                "formats": [
-                    "json",
-                    "xml"
                 ],
                 "discovery": true
             }
@@ -4719,6 +4754,22 @@
         ]
     },
     {
+        "provider_name": "SMOL",
+        "provider_url": "https://smol.xyz/",
+        "endpoints": [
+            {
+                "schemes": [
+                    "https://smol.xyz/*"
+                ],
+                "url": "https://smol.xyz/oembed",
+                "discovery": true,
+                "formats": [
+                    "json"
+                ]
+            }
+        ]
+    },
+    {
         "provider_name": "Smrthi",
         "provider_url": "https://www.smrthi.com",
         "endpoints": [
@@ -5465,7 +5516,8 @@
         "endpoints": [
             {
                 "schemes": [
-                    "https://*.tumblr.com/post/*"
+                    "https://*.tumblr.com/post/*",
+                    "https://www.tumblr.com/*"
                 ],
                 "url": "https://www.tumblr.com/oembed/1.0"
             }
