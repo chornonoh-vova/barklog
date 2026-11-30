@@ -97,6 +97,7 @@
       "expo-status-bar",
       "@clerk/expo",
       "@clerk/expo-native-components",
+      "expo-observe",
       "./plugins/with-pods-uuid-collision-fix"
     ],
     "locales": {
