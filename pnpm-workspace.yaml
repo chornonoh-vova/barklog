@@ -12,7 +12,7 @@ nodeLinker: hoisted
 # the install if a name is missing here, so a drifted copy cannot go unnoticed.
 catalog:
   # Runtime, shared by api / worker / packages
-  "@logtape/logtape": ^2.4.2
+  "@logtape/logtape": ^2.4.3
   drizzle-orm: ^0.45.4
   pg: ^8.23.1
   valibot: ^1.5.0
@@ -20,14 +20,14 @@ catalog:
   # Toolchain, shared by every workspace
   eslint: ^10.12.0
   typescript: ~6.0.3
-  vitest: ^5.1.0
+  vitest: ^5.1.2
   # Must match vitest exactly; kept beside it so the two move together.
-  "@vitest/coverage-v8": ^5.1.0
+  "@vitest/coverage-v8": ^5.1.2
 
   # Dev-only, shared by a subset
-  "@types/node": ^26.6.6
+  "@types/node": ^26.6.11
   "@types/pg": ^8.23.1
-  eslint-plugin-astro: ^3.2.1
+  eslint-plugin-astro: ^3.2.2
   tsx: ^4.23.15
 
 # apps/mobile cannot move to ESLint 10 yet. eslint-config-expo depends on
