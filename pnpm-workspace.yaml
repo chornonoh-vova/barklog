@@ -27,7 +27,7 @@ catalog:
   # Dev-only, shared by a subset
   "@types/node": ^26.6.11
   "@types/pg": ^8.23.1
-  eslint-plugin-astro: ^3.2.2
+  eslint-plugin-astro: ^3.2.3
   tsx: ^4.23.15
 
 # apps/mobile cannot move to ESLint 10 yet. eslint-config-expo depends on
