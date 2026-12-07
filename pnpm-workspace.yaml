@@ -102,6 +102,9 @@ allowBuilds:
   # postinstall only compiles from source when no prebuilt binary matches the
   # platform; the prebuilt optional packages cover macOS and the Linux runners.
   "@parcel/watcher": false
+  # Written by `pnpm approve '!@logtape/logtape'`, which denies everything the
+  # package requests. It has no install scripts, so this changes nothing.
+  "@logtape/logtape": false
 
 minimumReleaseAgeExclude:
   - expo-secure-store@57.0.2
@@ -134,3 +137,11 @@ minimumReleaseAgeExclude:
   - "@expo/env@2.5.3"
   - expo-constants@58.0.13
   - expo-widgets@58.0.22
+
+# Agent skills that dependencies ship and ask pnpm to install.
+permissions:
+  # Only a LogTape usage guide for AI assistants. Declined: the code here
+  # already shows how we log, and an approved skill's text would change with
+  # each version bump without anyone reviewing it.
+  "@logtape/logtape":
+    skills: false
