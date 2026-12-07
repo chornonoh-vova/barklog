@@ -1,7 +1,7 @@
 {
   "configVersion": 0,
   "apple": {
-    "version": "1.3.3",
+    "version": "1.3.4",
     "copyright": "2026 Volodymyr Chornonoh",
     "release": {
       "automaticRelease": true
@@ -19,7 +19,7 @@
           "lanzamientos",
           "valoraciones"
         ],
-        "releaseNotes": "Novedades de la versión 1.3.3\n• La nueva pestaña Perfil muestra las estadísticas de tu lista y tu valoración media. Toca un estado para abrir su lista.\n• La ficha de cada juego muestra el periodo de lanzamiento conocido, aunque de momento solo se haya anunciado un mes, un trimestre o un año.\n• Desde el perfil puedes gestionar tu cuenta, buscar ayuda o enviar comentarios.",
+        "releaseNotes": "Novedades de la versión 1.3.4:\n• Actualizados los componentes de inicio de sesión, suscripción y del sistema para mayor estabilidad.\n• Corrección de errores menores.",
         "promoText": "¿Has visto un juego en un vídeo o en un artículo? Comparte el enlace con Barklog, elige una sugerencia y guarda el juego para más adelante.",
         "supportUrl": "https://barklog.gg/support",
         "title": "Barklog: Lista de videojuegos",
@@ -29,7 +29,7 @@
       "uk": {
         "description": "Стеж за тим, у що граєш, що хочеш спробувати далі й що вже пройшов. Побачив гру у відео, огляді чи на сторінці магазину? Поділися посиланням із Barklog, обери гру із запропонованих варіантів і збережи її на потім.\n\n• Упорядковуй беклог. Позначай ігри статусами «У черзі», «Граю», «Пройдено» або «Покинуто». Оцінюй ігри та переглядай статистику в профілі.\n• Знаходь наступну гру. Переглядай популярні ігри й майбутні релізи або шукай за назвою, щоб дізнатися про платформи, дату виходу та схожі ігри.\n• Тримай ігри під рукою. Додай віджет для будь-якого статусу на екран «Додому» й відкривай ігри одним дотиком.\n\nПокинути гру теж можна. Більше гри, менше докорів сумління.\n\nБезкоштовно можна зберігати до десяти ігор зі статусом «У черзі» або «Граю» і вести список пройдених та покинутих ігор.\n\nОбкладинки, дати виходу, платформи, жанри й описи в Barklog надходять з IGDB — бази даних про ігри, яку наповнює спільнота.\n\nBARKLOG PREMIUM\n\nBarklog Premium знімає ліміт у десять ігор і більше нічого не змінює. Доступні дві підписки з автоматичним поновленням: щомісячна Barklog Premium Monthly та річна Barklog Premium Yearly. Обидві починаються із 7-денного безкоштовного пробного періоду. Ціна для твого регіону відображається в застосунку перед оформленням підписки.\n\nПісля завершення безкоштовного пробного періоду платіж стягується з твого облікового запису Apple. Підписка поновлюється автоматично, якщо не вимкнути автоматичне поновлення щонайменше за 24 години до завершення поточного періоду. Плата за поновлення стягується протягом останніх 24 годин поточного періоду. Керувати підпискою або скасувати її можна в налаштуваннях облікового запису Apple.\n\nУмови використання (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nПолітика конфіденційності: https://barklog.gg/privacy\nУмови Barklog: https://barklog.gg/terms\nПідтримка: https://barklog.gg/support",
         "keywords": ["ігри", "колекція", "бібліотека", "список", "бажане", "релізи", "оцінки"],
-        "releaseNotes": "Нове у версії 1.3.3\n• У новій вкладці «Профіль» видно статистику ігор і середню оцінку. Торкнися статусу, щоб відкрити відповідний список.\n• На сторінці гри видно відомий період виходу, навіть якщо оголошено лише місяць, квартал або рік.\n• У профілі можна керувати обліковим записом, звернутися по допомогу й надіслати відгук.",
+        "releaseNotes": "Нове у версії 1.3.4:\n• Оновлено компоненти входу, підписки та системні компоненти для кращої стабільності.\n• Виправлено дрібні помилки.",
         "promoText": "Знайшов гру у відео чи статті? Поділися посиланням із Barklog, обери гру зі збігів і збережи її на потім. Тримай список ігор під рукою з віджетом.",
         "supportUrl": "https://barklog.gg/support",
         "title": "Barklog: Трекер відеоігор",
@@ -48,7 +48,7 @@
           "bewertung",
           "erscheinungstermin"
         ],
-        "releaseNotes": "Neu in Version 1.3.3\n• Im neuen Profil-Tab siehst du deine Backlog-Statistik und deine Durchschnittsbewertung. Tippe auf einen Status, um die passende Liste zu öffnen.\n• Spielseiten zeigen den bekannten Veröffentlichungszeitraum, auch wenn erst ein Monat, Quartal oder Jahr angekündigt wurde.\n• Im Profil kannst du dein Konto verwalten, Hilfe finden oder Feedback senden.",
+        "releaseNotes": "Neu in Version 1.3.4:\n• Anmelde-, Abo- und Systemkomponenten für mehr Stabilität aktualisiert.\n• Kleinere Fehler behoben.",
         "promoText": "Ein Spiel in einem Clip oder Artikel entdeckt? Teile den Link mit Barklog, wähle einen Treffer und merke dir das Spiel für später.",
         "supportUrl": "https://barklog.gg/support",
         "title": "Barklog: Spiele-Tracker",
@@ -58,7 +58,7 @@
       "ru": {
         "description": "Следи за тем, во что играешь, что хочешь попробовать дальше и что уже прошёл. Увидел игру в ролике, обзоре или на странице магазина? Поделись ссылкой с Barklog, выбери подходящий вариант и сохрани игру на потом.\n\n• Наведи порядок в бэклоге. Отмечай игры статусами «В очереди», «Играю», «Пройдено» или «Заброшено». Оценивай игры и смотри статистику в профиле.\n• Найди следующую игру. Смотри популярные игры и предстоящие релизы или ищи по названию, чтобы узнать платформы, дату выхода и похожие игры.\n• Держи игры под рукой. Добавь виджет для нужного статуса на экран «Домой» и открывай игры одним касанием.\n\nБросить игру тоже можно. Больше игры, меньше чувства вины.\n\nБесплатно можно сохранить до десяти игр в очереди или в процессе и вести список пройденных и заброшенных игр.\n\nОбложки, даты выхода, платформы, жанры и описания в Barklog поступают из IGDB — базы данных об играх, которую наполняет сообщество.\n\nBARKLOG PREMIUM\n\nBarklog Premium снимает лимит в десять игр и больше ничего не меняет. Доступны две подписки с автоматическим продлением: ежемесячная Barklog Premium Monthly и годовая Barklog Premium Yearly. Обе начинаются с 7-дневного бесплатного пробного периода. Цена для твоего региона отображается в приложении перед оформлением подписки.\n\nПосле завершения бесплатного пробного периода платёж списывается с твоей учётной записи Apple. Подписка продлевается автоматически, если не отключить автоматическое продление хотя бы за 24 часа до окончания текущего периода. Плата за продление списывается в течение последних 24 часов текущего периода. Управлять подпиской или отменить её можно в настройках учётной записи Apple.\n\nУсловия использования (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nПолитика конфиденциальности: https://barklog.gg/privacy\nУсловия Barklog: https://barklog.gg/terms\nПоддержка: https://barklog.gg/support",
         "keywords": ["игры", "коллекция", "библиотека", "список", "архив", "релизы", "оценки"],
-        "releaseNotes": "Новое в версии 1.3.3\n• В новой вкладке «Профиль» видна статистика по играм и средняя оценка. Нажми на статус, чтобы открыть нужный список.\n• На странице игры отображается известный период выхода, даже если объявлен только месяц, квартал или год.\n• В профиле можно управлять учётной записью, обратиться за помощью или отправить отзыв.",
+        "releaseNotes": "Новое в версии 1.3.4:\n• Обновлены компоненты входа, подписки и системные компоненты для большей стабильности.\n• Исправлены мелкие ошибки.",
         "promoText": "Увидел игру в ролике или статье? Поделись ссылкой с Barklog, выбери подходящий вариант и сохрани игру на потом.",
         "supportUrl": "https://barklog.gg/support",
         "title": "Barklog: Трекер видеоигр",
@@ -81,7 +81,7 @@
           "played",
           "discovery"
         ],
-        "releaseNotes": "New in 1.3.3:\n• The new Profile tab shows your backlog stats and average rating. Tap a status to jump straight to that list.\n• Game pages show the release timing that’s known, even when only a month, quarter, or year has been announced.\n• Use Profile to manage your account, get help, or send feedback.",
+        "releaseNotes": "New in 1.3.4:\n• Updated sign-in, subscription, and system components for better stability.\n• Minor bug fixes.",
         "marketingUrl": "https://barklog.gg",
         "promoText": "Found a game in a clip or article? Share the link to Barklog, pick a match, and save it for later. Keep your next games on your Home Screen.",
         "supportUrl": "https://barklog.gg/support",
