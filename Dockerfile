@@ -24,7 +24,7 @@ ENV TURBO_TELEMETRY_DISABLED=1 \
 # Node 25 stopped bundling Corepack, so pnpm comes straight from npm. Pinned
 # here as well as in "packageManager" in the root package.json. Keep the two
 # in step.
-RUN npm install --global pnpm@12.3.4
+RUN npm install --global pnpm@12.26.0
 
 # ---------------------------------------------------------------------------
 # pruner — cut the workspace down to APP and what it depends on.

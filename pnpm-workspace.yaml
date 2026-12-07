@@ -102,35 +102,14 @@ allowBuilds:
   # postinstall only compiles from source when no prebuilt binary matches the
   # platform; the prebuilt optional packages cover macOS and the Linux runners.
   "@parcel/watcher": false
+  # Written by `pnpm approve '!@logtape/logtape'`, which denies everything the
+  # package requests. It has no install scripts, so this changes nothing.
+  "@logtape/logtape": false
 
-minimumReleaseAgeExclude:
-  - expo-secure-store@57.0.2
-  - framer-motion@13.2.0
-  - motion-dom@13.2.0
-  - motion@13.2.0
-  - "@expo/cli@57.0.22 || 57.0.29 || 58.1.13 || 58.1.14"
-  - expo-modules-core@57.0.16 || 57.0.22 || 58.0.23
-  - expo-modules-jsi@57.0.8 || 57.1.2 || 58.0.16
-  - expo@57.0.20 || 57.0.28 || 58.0.16 || 58.0.17
-  - "@expo/ui@57.0.16 || 57.0.23 || 58.0.21 || 58.0.22"
-  - expo-router@57.0.19 || 57.0.26 || 58.0.24 || 58.0.25
-  - expo-sharing@57.0.18 || 57.0.23
-  - "@expo/fingerprint@0.20.14"
-  - "@expo/inline-modules@0.1.8"
-  - "@expo/local-build-cache-provider@57.0.9"
-  - "@expo/prebuild-config@57.0.18"
-  - babel-preset-expo@57.0.15 || 58.0.18 || 58.0.19
-  - expo-modules-autolinking@57.0.15
-  - expo-splash-screen@57.0.10
-  - expo-updates@57.0.26
-  - "@expo/metro-config@58.0.15"
-  - "@expo/router-server@58.0.15"
-  - expo-asset@58.0.17 || 58.0.18
-  - expo-file-system@58.0.10
-  - expo-font@58.0.9
-  - expo-modules-cli@0.3.1
-  - expo-image@58.0.16
-  - expo-localization@58.0.5
-  - "@expo/env@2.5.3"
-  - expo-constants@58.0.13
-  - expo-widgets@58.0.22
+# Agent skills that dependencies ship and ask pnpm to install.
+permissions:
+  # Only a LogTape usage guide for AI assistants. Declined: the code here
+  # already shows how we log, and an approved skill's text would change with
+  # each version bump without anyone reviewing it.
+  "@logtape/logtape":
+    skills: false
