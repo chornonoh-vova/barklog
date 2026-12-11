@@ -15,7 +15,7 @@ catalog:
   "@logtape/logtape": ^2.4.3
   drizzle-orm: ^0.45.4
   pg: ^8.23.1
-  valibot: ^1.5.0
+  valibot: ^1.6.0
 
   # Toolchain, shared by every workspace
   eslint: ^10.12.0

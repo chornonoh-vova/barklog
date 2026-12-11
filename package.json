@@ -15,8 +15,8 @@
     "deps:down": "docker compose -f deps.compose.yaml down"
   },
   "devDependencies": {
-    "prettier": "^3.10.1",
-    "turbo": "^2.11.13",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
     "typescript": "catalog:"
   },
   "packageManager": "pnpm@12.26.0",
