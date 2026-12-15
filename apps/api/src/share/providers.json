@@ -326,6 +326,19 @@
         ]
     },
     {
+        "provider_name": "Artnap",
+        "provider_url": "https://artnap.com",
+        "endpoints": [
+            {
+                "schemes": [
+                    "https://artnap.com/artwork/*"
+                ],
+                "url": "https://artnap.com/oembed",
+                "discovery": true
+            }
+        ]
+    },
+    {
         "provider_name": "AssemblrWorld",
         "provider_url": "https://assemblrworld.com/",
         "endpoints": [
@@ -3142,6 +3155,22 @@
         ]
     },
     {
+        "provider_name": "mado",
+        "provider_url": "https://mado.show",
+        "endpoints": [
+            {
+                "schemes": [
+                    "https://mado.show/d/*"
+                ],
+                "url": "https://mado.show/api/oembed",
+                "discovery": true,
+                "formats": [
+                    "json"
+                ]
+            }
+        ]
+    },
+    {
         "provider_name": "Marbella Wire",
         "provider_url": "https://marbellawire.com",
         "endpoints": [
@@ -3596,6 +3625,29 @@
                 ],
                 "url": "http://www.nfb.ca/remote/services/oembed/",
                 "discovery": true
+            }
+        ]
+    },
+    {
+        "provider_name": "NinjaScore",
+        "provider_url": "https://ninjascore.com/",
+        "endpoints": [
+            {
+                "schemes": [
+                    "https://ninjascore.com/match/*",
+                    "https://ninjascore.com/*/match/*",
+                    "https://ninjascore.com/league/*",
+                    "https://ninjascore.com/*/league/*",
+                    "https://ninjascore.com/team/*",
+                    "https://ninjascore.com/*/team/*",
+                    "https://ninjascore.com/embed/*"
+                ],
+                "url": "https://ninjascore.com/oembed",
+                "discovery": true,
+                "formats": [
+                    "json",
+                    "xml"
+                ]
             }
         ]
     },
