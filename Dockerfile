@@ -14,7 +14,7 @@
 
 # Pinned by digest; Dependabot bumps tag and digest together (dependabot.yml).
 # The runtime images start from this stage, so they carry Node but not pnpm.
-FROM node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS node
+FROM node:24.24.0-alpine3.24@sha256:0a86784c21bbebb1d901d01fcfb06659da580c0d7e81a712d93e4fa2fb3a89f0 AS node
 WORKDIR /app
 
 # The build stages add pnpm and turbo's settings on top of `node`.

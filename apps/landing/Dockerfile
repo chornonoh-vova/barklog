@@ -9,7 +9,7 @@
 #   docker build -f apps/landing/Dockerfile -t barklog-landing .
 
 # Pinned by digest; Dependabot bumps tag and digest together (dependabot.yml).
-FROM node:24.23.0-alpine3.24@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS base
+FROM node:24.24.0-alpine3.24@sha256:0a86784c21bbebb1d901d01fcfb06659da580c0d7e81a712d93e4fa2fb3a89f0 AS base
 ENV TURBO_TELEMETRY_DISABLED=1 \
     DO_NOT_TRACK=1
 # Node 25 stopped bundling Corepack, so pnpm comes straight from npm. Pinned
@@ -43,7 +43,7 @@ RUN --mount=type=secret,id=turbo_token,env=TURBO_TOKEN \
 # image in this repo runs unprivileged, so nginx.conf is replaced with one that
 # runs as the `nginx` user (see the header of that file).
 # ---------------------------------------------------------------------------
-FROM nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS landing
+FROM nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS landing
 USER nginx
 # From the build context, not from `builder`: this is checked-in configuration
 # rather than build output, and copying it last keeps an edit to it from
