@@ -1,6 +1,7 @@
 import {
   IDENTIFY_LIMIT_DEFAULT,
   SEARCH_LIMIT_DEFAULT,
+  EXPANSIONS_LIMIT_DEFAULT,
   SIMILAR_LIMIT_DEFAULT,
   type BacklogEntryWire,
   type BacklogListResponse,
@@ -35,6 +36,11 @@ export function createEndpoints(request: Request) {
     similarGames: (id: number, input: { limit?: number } = {}) =>
       request<GameListResponse>(`/api/games/${id}/similar`, {
         query: { limit: input.limit ?? SIMILAR_LIMIT_DEFAULT },
+      }),
+
+    gameExpansions: (id: number, input: { limit?: number } = {}) =>
+      request<GameListResponse>(`/api/games/${id}/expansions`, {
+        query: { limit: input.limit ?? EXPANSIONS_LIMIT_DEFAULT },
       }),
 
     identifyShare: (input: { url: string; limit?: number }) =>

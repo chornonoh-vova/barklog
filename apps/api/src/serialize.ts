@@ -48,7 +48,7 @@ export function toGameDetail(row: GameDetail): GameDetailWire {
     ...toGameSummary(row),
     summary: row.summary,
     gameType: row.gameType,
-    parentGame: row.parentGame,
+    parentGame: row.parentGame === null ? null : toGameSummary(row.parentGame),
     screenshots: row.screenshots,
     genres: row.genres,
     platforms: row.platforms,

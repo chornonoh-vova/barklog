@@ -7,6 +7,7 @@ import {
 import {
   SEARCH_LIMIT_DEFAULT,
   SEARCH_QUERY_MIN,
+  EXPANSIONS_LIMIT_DEFAULT,
   SIMILAR_LIMIT_DEFAULT,
   type BacklogListResponse,
   type BacklogStatus,
@@ -81,6 +82,18 @@ export function useSimilarGames(
   return useQuery({
     queryKey: keys.games.similar(id, limit),
     queryFn: () => api.similarGames(id, { limit }),
+  });
+}
+
+export function useGameExpansions(
+  id: number,
+  limit = EXPANSIONS_LIMIT_DEFAULT,
+): UseQueryResult<GameListResponse> {
+  const api = useApi();
+
+  return useQuery({
+    queryKey: keys.games.expansions(id, limit),
+    queryFn: () => api.gameExpansions(id, { limit }),
   });
 }
 

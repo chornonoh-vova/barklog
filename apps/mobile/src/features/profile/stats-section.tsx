@@ -10,8 +10,8 @@ import {
   statusRows,
 } from "@/features/profile/backlog-stats";
 import { ProfileSection } from "@/features/profile/profile-section";
-import { PRIMARY, ROW, ROW_SPACING, SECONDARY, useRowShape } from "@/features/profile/row-styles";
-import { Chevron, NavigationRow } from "@/features/profile/rows";
+import { PRIMARY, ROW, ROW_SPACING, SECONDARY, useRowShape } from "@/components/grouped/row-styles";
+import { Chevron, NavigationRow } from "@/components/grouped/rows";
 import { SettingsIcon } from "@/features/profile/settings-icon";
 import { useBacklog } from "@/lib/api/hooks";
 

@@ -10,7 +10,7 @@ import {
   ROW_SPACING,
   TERTIARY,
   useRowShape,
-} from "@/features/profile/row-styles";
+} from "@/components/grouped/row-styles";
 
 export function Chevron() {
   return <Image systemName="chevron.right" modifiers={[imageScale("small"), TERTIARY]} />;

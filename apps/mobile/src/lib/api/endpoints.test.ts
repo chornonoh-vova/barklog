@@ -55,6 +55,16 @@ describe("createEndpoints", () => {
     });
   });
 
+  it("fetches a game's expansions with a default limit of twenty", async () => {
+    const { request, calls } = spy();
+    await createEndpoints(request).gameExpansions(1942);
+
+    expect(calls[0]).toEqual({
+      path: "/api/games/1942/expansions",
+      options: { query: { limit: 20 } },
+    });
+  });
+
   it("passes an explicit similar-games limit through", async () => {
     const { request, calls } = spy();
     await createEndpoints(request).similarGames(1942, { limit: 6 });

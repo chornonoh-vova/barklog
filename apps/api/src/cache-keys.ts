@@ -40,6 +40,10 @@ export function similarKey(version: number, gameId: number, limit: number): stri
   return `similar:v${version}:${gameId}:${limit}`;
 }
 
+export function expansionsKey(version: number, gameId: number, limit: number): string {
+  return `expansions:v${version}:${gameId}:${limit}`;
+}
+
 /** A source's title effectively never changes. */
 export const SOURCE_TTL_SECONDS = 604_800;
 

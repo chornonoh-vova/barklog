@@ -7,6 +7,7 @@ import {
   legacyShareProvider,
   searchQuerySchema,
   shareIdentifySchema,
+  expansionsQuerySchema,
   similarQuerySchema,
   type GameFeed,
   type ShareBasis,
@@ -14,6 +15,7 @@ import {
 } from "@repo/contracts";
 import {
   gameExists,
+  gameExpansions,
   gamesBySlug,
   getBacklogEntry,
   getGameDetail,
@@ -28,6 +30,7 @@ import { Hono } from "hono";
 
 import {
   EMPTY_SEARCH_TTL_SECONDS,
+  expansionsKey,
   EXTRACT_TTL_SECONDS,
   extractKey,
   FEED_TTL_SECONDS,
@@ -139,6 +142,30 @@ export function gamesRoutes(deps: AppDeps) {
             if (!(await gameExists(deps.db, id))) throw notInMirror(id);
 
             return (await similarGames(deps.db, { gameId: id, limit })).map(toGameSummary);
+          },
+        );
+
+        c.header("Cache-Control", FEED_CACHE_CONTROL);
+        return c.json({ items });
+      },
+    )
+    .get(
+      "/:id/expansions",
+      sValidator("param", gameIdParamSchema, onInvalid),
+      sValidator("query", expansionsQuerySchema, onInvalid),
+      async (c) => {
+        const { id } = c.req.valid("param");
+        const { limit } = c.req.valid("query");
+
+        // Versioned like similar games, so a sync that adds a DLC shows it.
+        const items = await withCache<GameSummaryWire[]>(
+          deps.cache,
+          expansionsKey(await searchVersion(), id, limit),
+          SIMILAR_TTL_SECONDS,
+          async () => {
+            if (!(await gameExists(deps.db, id))) throw notInMirror(id);
+
+            return (await gameExpansions(deps.db, { gameId: id, limit })).map(toGameSummary);
           },
         );
 

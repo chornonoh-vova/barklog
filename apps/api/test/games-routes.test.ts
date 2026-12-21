@@ -486,3 +486,25 @@ test("game details carry release dates per platform on the wire", async () => {
     },
   ]);
 });
+
+test("expansions list a game's DLC and 404 for a game outside the mirror", async () => {
+  await seedGame(harness.db, { id: 1942, name: "The Witcher 3" });
+  await seedGame(harness.db, { id: 12503, name: "Blood and Wine", typeId: 2 });
+  await harness.db
+    .update(schema.games)
+    .set({ parentGameId: 1942 })
+    .where(eq(schema.games.id, 12503));
+
+  const response = await callApi(harness.app, "/api/games/1942/expansions");
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as { items: { id: number; name: string }[] };
+  expect(body.items.map((game) => game.name)).toEqual(["Blood and Wine"]);
+
+  expect((await callApi(harness.app, "/api/games/999999/expansions")).status).toBe(404);
+
+  const detail = (await (await callApi(harness.app, "/api/games/12503")).json()) as {
+    parentGame: { id: number; name: string; coverImageId: unknown } | null;
+  };
+  expect(detail.parentGame).toMatchObject({ id: 1942, name: "The Witcher 3" });
+  expect(detail.parentGame).toHaveProperty("coverImageId");
+});
