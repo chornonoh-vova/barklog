@@ -1,4 +1,5 @@
 import type { GameDetailResponse } from "@repo/contracts";
+import type { CalendarDay } from "@repo/release-dates";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,12 +12,10 @@ import {
   releaseDateRow,
   type PlatformReleaseRow,
 } from "@/features/game/format";
-import { useLocalToday } from "@/lib/use-local-today";
 import { Type } from "@/ui/theme";
 
-export function DetailRows({ game }: { game: GameDetailResponse }) {
+export function DetailRows({ game, today }: { game: GameDetailResponse; today: CalendarDay }) {
   const { t } = useTranslation();
-  const today = useLocalToday();
   const rows: { label: string; value: string | null }[] = [
     { label: t("game.type"), value: game.gameType?.name ?? null },
     { label: t("game.genres"), value: namesLine(game.genres) },
@@ -45,7 +44,6 @@ export function DetailRows({ game }: { game: GameDetailResponse }) {
   );
 }
 
-/** The game's release date; a disclosure into per-platform dates when they differ. */
 function ReleaseDateRows({
   row,
   platforms,

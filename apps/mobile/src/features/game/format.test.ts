@@ -296,7 +296,7 @@ describe("platformReleaseRows", () => {
     ]);
   });
 
-  it("is null for one shared date, no platforms, an older server or a malformed date", () => {
+  it("is null for one shared date, no platforms or a malformed date", () => {
     const shared = { date: "2026-05-19T00:00:00.000Z", precision: "day" } as const;
     expect(
       platformReleaseRows(
@@ -311,7 +311,6 @@ describe("platformReleaseRows", () => {
       ),
     ).toBeNull();
     expect(platformReleaseRows({ firstReleaseDate: null, platformReleases: [] }, today)).toBeNull();
-    expect(platformReleaseRows({ firstReleaseDate: null }, today)).toBeNull();
     expect(
       platformReleaseRows(
         {

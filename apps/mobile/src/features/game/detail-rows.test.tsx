@@ -1,12 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { DetailRows } from "@/features/game/detail-rows";
+import { toCalendarDay } from "@repo/release-dates";
+
 import { gameDetail } from "@test/fixtures";
+
+const TODAY = toCalendarDay("2026-12-21");
 
 describe("DetailRows", () => {
   it("lists the game's facts, platforms by abbreviation", async () => {
     await render(
       <DetailRows
+        today={TODAY}
         game={gameDetail({
           gameType: { id: 0, name: "Main Game" },
           genres: [
@@ -38,6 +43,7 @@ describe("DetailRows", () => {
   it("reads Release date with the vague wording before a game is out", async () => {
     await render(
       <DetailRows
+        today={TODAY}
         game={gameDetail({
           firstReleaseDate: "2999-07-01T00:00:00.000Z",
           releaseDatePrecision: "quarter",
@@ -53,6 +59,7 @@ describe("DetailRows", () => {
   it("leaves out what IGDB does not know, but says when the date is unannounced", async () => {
     await render(
       <DetailRows
+        today={TODAY}
         game={gameDetail({
           firstReleaseDate: null,
           gameType: null,
@@ -79,6 +86,7 @@ describe("DetailRows", () => {
     try {
       await render(
         <DetailRows
+          today={TODAY}
           game={gameDetail({
             firstReleaseDate: "2026-05-19T00:00:00.000Z",
             releaseDatePrecision: "day",
@@ -107,6 +115,7 @@ describe("DetailRows", () => {
   it("is a plain row when every platform shares one date", async () => {
     await render(
       <DetailRows
+        today={TODAY}
         game={gameDetail({
           platformReleases: [
             { platform: PS5, date: "2020-03-01T00:00:00.000Z", precision: "day" },
