@@ -1,0 +1,118 @@
+import type { DatePrecision } from "@repo/contracts";
+
+import { daysBetween, type CalendarDay } from "./day.js";
+import { isUpcoming, releaseDisplay, toReleaseDate, type ReleaseDate } from "./release.js";
+
+export interface PlatformLike {
+  id: number;
+  name: string;
+}
+
+export interface GameReleases<P extends PlatformLike = PlatformLike> {
+  firstReleaseDate: Date | string | null;
+  releaseDatePrecision?: DatePrecision | null;
+  platformReleases: readonly {
+    platform: P;
+    date: Date | string | null;
+    precision: DatePrecision;
+  }[];
+}
+
+export interface PlatformReleaseDate<P extends PlatformLike = PlatformLike> {
+  platform: P;
+  date: ReleaseDate;
+}
+
+export type AlertPlatforms = "any" | readonly number[];
+
+const PRECISION_RANK: readonly (DatePrecision | null)[] = [
+  "day",
+  "month",
+  "quarter",
+  "year",
+  "none",
+  null,
+];
+
+/** By day, undated last; on the same day the more precise date first. */
+export function compareReleaseDates(a: ReleaseDate, b: ReleaseDate): number {
+  if (a.day !== null && b.day !== null) {
+    const days = daysBetween(b.day, a.day);
+    if (days !== 0) return days;
+  } else if (a.day !== b.day) {
+    return a.day === null ? 1 : -1;
+  }
+  return PRECISION_RANK.indexOf(a.precision) - PRECISION_RANK.indexOf(b.precision);
+}
+
+export function gameReleaseDate(game: GameReleases): ReleaseDate {
+  return toReleaseDate(game.firstReleaseDate, game.releaseDatePrecision);
+}
+
+export function platformReleaseDates<P extends PlatformLike>(
+  game: GameReleases<P>,
+): PlatformReleaseDate<P>[] {
+  return game.platformReleases
+    .map((release) => ({
+      platform: release.platform,
+      date: toReleaseDate(release.date, release.precision),
+    }))
+    .sort(
+      (a, b) =>
+        compareReleaseDates(a.date, b.date) ||
+        (a.platform.name < b.platform.name ? -1 : a.platform.name > b.platform.name ? 1 : 0) ||
+        a.platform.id - b.platform.id,
+    );
+}
+
+/** {@link platformReleaseDates}, or `null` when every platform shares one date. */
+export function platformDateBreakdown<P extends PlatformLike>(
+  game: GameReleases<P>,
+): PlatformReleaseDate<P>[] | null {
+  const releases = platformReleaseDates(game);
+  const first = releases[0];
+  const last = releases.at(-1);
+  if (first === undefined || last === undefined) return null;
+  return compareReleaseDates(first.date, last.date) === 0 ? null : releases;
+}
+
+const NO_DATE: ReleaseDate = { day: null, precision: "none" };
+
+/** The earliest picked platform's date; a pick the game no longer lists counts as undated. */
+export function alertReleaseDate(game: GameReleases, platforms: AlertPlatforms): ReleaseDate {
+  if (platforms === "any") return gameReleaseDate(game);
+  const picked = platformReleaseDates(game).filter((release) =>
+    platforms.includes(release.platform.id),
+  );
+  return picked[0]?.date ?? NO_DATE;
+}
+
+export interface AlertablePlatforms<P extends PlatformLike> {
+  any: boolean;
+  platforms: PlatformReleaseDate<P>[];
+}
+
+export function alertablePlatforms<P extends PlatformLike>(
+  game: GameReleases<P>,
+  today: CalendarDay,
+): AlertablePlatforms<P> {
+  return {
+    any: isUpcoming(releaseDisplay(gameReleaseDate(game), today)),
+    platforms: platformReleaseDates(game).filter((release) =>
+      isUpcoming(releaseDisplay(release.date, today)),
+    ),
+  };
+}
+
+export function canTurnOnAlert(alertable: AlertablePlatforms<PlatformLike>): boolean {
+  return alertable.any || alertable.platforms.length > 0;
+}
+
+export function isOfferedSelection(
+  alertable: AlertablePlatforms<PlatformLike>,
+  platforms: AlertPlatforms,
+): boolean {
+  if (platforms === "any") return alertable.any;
+  if (platforms.length === 0 || new Set(platforms).size !== platforms.length) return false;
+  return platforms.every((id) => alertable.platforms.some((release) => release.platform.id === id));
+}

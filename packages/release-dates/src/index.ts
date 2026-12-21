@@ -8,3 +8,18 @@ export {
   type ReleaseDisplay,
   type VaguePrecision,
 } from "./release.js";
+export {
+  alertablePlatforms,
+  alertReleaseDate,
+  canTurnOnAlert,
+  compareReleaseDates,
+  gameReleaseDate,
+  isOfferedSelection,
+  platformDateBreakdown,
+  platformReleaseDates,
+  type AlertablePlatforms,
+  type AlertPlatforms,
+  type GameReleases,
+  type PlatformLike,
+  type PlatformReleaseDate,
+} from "./platform.js";
