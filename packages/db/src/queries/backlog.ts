@@ -7,8 +7,14 @@ import {
   users,
   type BacklogStatusValue,
 } from "../schema/backlog.js";
-import { games } from "../schema/mirror.js";
-import { GAME_SUMMARY_COLUMNS, type GameSummary } from "./games.js";
+import { gameReleaseDates, games } from "../schema/mirror.js";
+import {
+  GAME_SUMMARY_COLUMNS,
+  PLATFORM_RELEASE_ORDER,
+  selectPlatformReleases,
+  type GameSummary,
+  type PlatformRelease,
+} from "./games.js";
 import { isUserDeleted } from "./users.js";
 
 export const BACKLOG_SORTS = ["updated_at", "added_at", "rating", "name"] as const;
@@ -25,7 +31,7 @@ export interface BacklogEntry {
 }
 
 export interface BacklogListItem extends BacklogEntry {
-  game: GameSummary;
+  game: GameSummary & { platformReleases: PlatformRelease[] };
 }
 
 export interface BacklogStats {
@@ -87,13 +93,31 @@ export async function listBacklog(
   const filters = [eq(backlogEntries.userId, options.userId)];
   if (options.status) filters.push(eq(backlogEntries.status, options.status));
 
-  return db
-    .select({ ...ENTRY_COLUMNS, game: GAME_SUMMARY_COLUMNS })
-    .from(backlogEntries)
-    .innerJoin(games, eq(backlogEntries.gameId, games.id))
-    .where(and(...filters))
-    .orderBy(ORDER_BY[options.sort ?? "updated_at"], asc(backlogEntries.gameId))
-    .limit(options.limit ?? BACKLOG_SOFT_CAP);
+  const [rows, releaseRows] = await Promise.all([
+    db
+      .select({ ...ENTRY_COLUMNS, game: GAME_SUMMARY_COLUMNS })
+      .from(backlogEntries)
+      .innerJoin(games, eq(backlogEntries.gameId, games.id))
+      .where(and(...filters))
+      .orderBy(ORDER_BY[options.sort ?? "updated_at"], asc(backlogEntries.gameId))
+      .limit(options.limit ?? BACKLOG_SOFT_CAP),
+    selectPlatformReleases(db)
+      .innerJoin(backlogEntries, eq(backlogEntries.gameId, gameReleaseDates.gameId))
+      .where(and(...filters))
+      .orderBy(PLATFORM_RELEASE_ORDER),
+  ]);
+
+  const releasesByGame = new Map<number, PlatformRelease[]>();
+  for (const { gameId, ...release } of releaseRows) {
+    const releases = releasesByGame.get(gameId);
+    if (releases === undefined) releasesByGame.set(gameId, [release]);
+    else releases.push(release);
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    game: { ...row.game, platformReleases: releasesByGame.get(row.game.id) ?? [] },
+  }));
 }
 
 export async function getBacklogStats(db: Queryable, userId: string): Promise<BacklogStats> {

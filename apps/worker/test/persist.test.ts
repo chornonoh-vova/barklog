@@ -59,6 +59,7 @@ async function snapshot() {
     gameCompanies: await db.select().from(schema.gameCompanies),
     screenshots: await db.select().from(schema.gameScreenshots),
     gameSimilar: await db.select().from(schema.gameSimilar),
+    gameReleaseDates: await db.select().from(schema.gameReleaseDates),
   };
 }
 
@@ -124,6 +125,56 @@ test("removed child rows disappear on re-sync", async () => {
   const remaining = await db.select().from(schema.gameGenres);
   expect(remaining.map((row) => row.gameId)).toEqual([1943]);
   expect(await db.select().from(schema.gameScreenshots)).toHaveLength(0);
+});
+
+test("release dates per platform are stored and replaced on re-sync", async () => {
+  const dated = {
+    ...PAGE[0]!,
+    platforms: [
+      { id: 6, name: "PC (Microsoft Windows)", abbreviation: "PC", slug: "win" },
+      { id: 167, name: "PlayStation 5", abbreviation: "PS5", slug: "ps5" },
+    ],
+    release_dates: [
+      {
+        id: 1,
+        date: 1779148800,
+        date_format: { id: 0, format: "YYYYMMDD" },
+        platform: 6,
+        status: 6,
+      },
+      { id: 2, date_format: { id: 7, format: "TBD" }, platform: 167, status: 6 },
+    ],
+  };
+  await persistPage(db, mapGames([dated]));
+
+  expect(
+    await db.select().from(schema.gameReleaseDates).orderBy(schema.gameReleaseDates.platformId),
+  ).toEqual([
+    { gameId: 1942, platformId: 6, releaseDate: new Date(1779148800 * 1000), precision: "day" },
+    { gameId: 1942, platformId: 167, releaseDate: null, precision: "none" },
+  ]);
+
+  await persistPage(
+    db,
+    mapGames([
+      {
+        ...dated,
+        release_dates: [
+          {
+            id: 2,
+            date: 1800921600,
+            date_format: { id: 0, format: "YYYYMMDD" },
+            platform: 167,
+            status: 6,
+          },
+        ],
+      },
+    ]),
+  );
+
+  expect(await db.select().from(schema.gameReleaseDates)).toEqual([
+    { gameId: 1942, platformId: 167, releaseDate: new Date(1800921600 * 1000), precision: "day" },
+  ]);
 });
 
 test("an empty page is a no-op", async () => {

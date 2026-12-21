@@ -17,6 +17,16 @@ const FORMAT_PRECISION: Readonly<Record<string, Exclude<DatePrecision, "none">>>
 /** Most precise first; resolves conflicting matches. */
 const RANK: readonly DatePrecision[] = ["day", "month", "quarter", "year"];
 
+export function formatPrecision(format: string | undefined): DatePrecision | undefined {
+  return FORMAT_PRECISION[format ?? ""];
+}
+
+export function mostPrecise(precisions: readonly DatePrecision[]): DatePrecision {
+  return precisions.reduce((best, precision) =>
+    RANK.indexOf(precision) < RANK.indexOf(best) ? precision : best,
+  );
+}
+
 export interface ReleaseDateEntry {
   date?: number;
   date_format?: { format?: string };
@@ -33,12 +43,9 @@ export function classifyReleaseDate(
 ): DatePrecision | null {
   if (firstReleaseDate === undefined) return "none";
 
-  let best: DatePrecision | null = null;
-  for (const entry of entries ?? []) {
-    if (entry.date !== firstReleaseDate) continue;
-    const precision = FORMAT_PRECISION[entry.date_format?.format ?? ""];
-    if (precision === undefined) continue;
-    if (best === null || RANK.indexOf(precision) < RANK.indexOf(best)) best = precision;
-  }
-  return best;
+  const matches = (entries ?? [])
+    .filter((entry) => entry.date === firstReleaseDate)
+    .map((entry) => formatPrecision(entry.date_format?.format))
+    .filter((precision) => precision !== undefined);
+  return matches.length === 0 ? null : mostPrecise(matches);
 }

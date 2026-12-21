@@ -175,6 +175,47 @@ test("the list joins game summaries and filters by status", async () => {
   expect(playing.map((item) => item.gameId)).toEqual([1]);
 });
 
+test("the list carries each game's platform release dates, and only the listed games'", async () => {
+  await db.insert(schema.platforms).values([
+    { id: 6, name: "PC (Microsoft Windows)", abbreviation: "PC", slug: "win" },
+    { id: 167, name: "PlayStation 5", abbreviation: "PS5", slug: "ps5" },
+  ]);
+  await db.insert(schema.gameReleaseDates).values([
+    { gameId: 1, platformId: 167, releaseDate: null, precision: "none" },
+    { gameId: 1, platformId: 6, releaseDate: new Date("2026-05-19T00:00:00Z"), precision: "day" },
+    { gameId: 2, platformId: 6, releaseDate: new Date("2027-01-01T00:00:00Z"), precision: "year" },
+    { gameId: 3, platformId: 6, releaseDate: null, precision: "none" },
+  ]);
+  await upsertBacklogEntry(db, { userId: USER, gameId: 1, status: "waiting", rating: null });
+  await upsertBacklogEntry(db, { userId: USER, gameId: 2, status: "playing", rating: null });
+  await upsertBacklogEntry(db, { userId: USER, gameId: 3, status: "waiting", rating: null });
+  await upsertBacklogEntry(db, { userId: OTHER, gameId: 2, status: "waiting", rating: null });
+
+  const waiting = await listBacklog(db, { userId: USER, status: "waiting", sort: "name" });
+  const byGame = Object.fromEntries(
+    waiting.map((item) => [
+      item.gameId,
+      item.game.platformReleases.map((release) => [release.platform.id, release.precision]),
+    ]),
+  );
+
+  expect(byGame).toEqual({
+    1: [
+      [6, "day"],
+      [167, "none"],
+    ],
+    3: [[6, "none"]],
+  });
+  const playing = await listBacklog(db, { userId: USER, status: "playing" });
+  expect(playing[0]?.game.platformReleases).toEqual([
+    {
+      platform: { id: 6, name: "PC (Microsoft Windows)", abbreviation: "PC", slug: "win" },
+      releaseDate: new Date("2027-01-01T00:00:00Z"),
+      precision: "year",
+    },
+  ]);
+});
+
 test("each sort orders the way the spec says, with rating nulls last", async () => {
   await upsertBacklogEntry(db, { userId: USER, gameId: 3, status: "playing", rating: null });
   await upsertBacklogEntry(db, { userId: USER, gameId: 1, status: "completed", rating: 4 });

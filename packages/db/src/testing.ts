@@ -30,7 +30,7 @@ export async function truncateAll(db: NodePgDatabase<typeof schema>): Promise<vo
       sync_runs,
       subscription_events, subscriptions,
       push_devices, backlog_entries, users, deleted_users,
-      game_companies, game_platforms, game_genres, game_screenshots, game_similar,
+      game_companies, game_platforms, game_release_dates, game_genres, game_screenshots, game_similar,
       games, companies, platforms, genres, game_types
     RESTART IDENTITY CASCADE
   `);

@@ -22,6 +22,7 @@ const entry = (gameId: number, status: BacklogStatus): BacklogListItemWire => ({
     firstReleaseDate: null,
     totalRating: null,
     totalRatingCount: 0,
+    platformReleases: [],
   },
 });
 

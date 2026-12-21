@@ -71,6 +71,13 @@
       "when": 1794999674324,
       "tag": "0009_normal_thunderbolt",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797865650295,
+      "tag": "0010_fine_iron_lad",
+      "breakpoints": true
     }
   ]
 }

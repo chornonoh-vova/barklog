@@ -3,6 +3,7 @@ import * as v from "valibot";
 import type { DatePrecision } from "@repo/contracts";
 
 import { EROTIC_THEME_ID } from "./erotic-theme.js";
+import { platformReleases } from "./platform-release.js";
 import { classifyReleaseDate } from "./precision.js";
 import { igdbGameIdSchema, igdbGameSchema } from "./schemas.js";
 
@@ -29,6 +30,12 @@ export interface MappedPage {
   screenshots: { gameId: number; imageId: string }[];
   gameGenres: { gameId: number; genreId: number }[];
   gamePlatforms: { gameId: number; platformId: number }[];
+  gameReleaseDates: {
+    gameId: number;
+    platformId: number;
+    releaseDate: Date | null;
+    precision: DatePrecision;
+  }[];
   gameSimilar: { gameId: number; similarGameId: number }[];
   gameCompanies: {
     gameId: number;
@@ -61,6 +68,7 @@ export function mapGames(raw: unknown[]): MappedPage {
     screenshots: [],
     gameGenres: [],
     gamePlatforms: [],
+    gameReleaseDates: [],
     gameSimilar: [],
     gameCompanies: [],
   };
@@ -117,6 +125,16 @@ export function mapGames(raw: unknown[]): MappedPage {
         slug: platform.slug,
       });
       page.gamePlatforms.push({ gameId: game.id, platformId: platform.id });
+    }
+
+    const platformIds = (game.platforms ?? []).map((platform) => platform.id);
+    for (const release of platformReleases(game.release_dates, platformIds)) {
+      page.gameReleaseDates.push({
+        gameId: game.id,
+        platformId: release.platformId,
+        releaseDate: release.date === null ? null : seconds(release.date),
+        precision: release.precision,
+      });
     }
 
     for (const involved of game.involved_companies ?? []) {

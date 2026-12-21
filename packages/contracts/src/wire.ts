@@ -24,6 +24,12 @@ export interface GameSummaryWire {
   totalRatingCount: number;
 }
 
+export interface PlatformReleaseWire {
+  platform: PlatformRef;
+  date: string | null;
+  precision: DatePrecision;
+}
+
 export interface GameDetailWire extends GameSummaryWire {
   summary: string | null;
   gameType: { id: number; name: string } | null;
@@ -33,6 +39,7 @@ export interface GameDetailWire extends GameSummaryWire {
   platforms: PlatformRef[];
   developers: NamedRef[];
   publishers: NamedRef[];
+  platformReleases: PlatformReleaseWire[];
 }
 
 export interface BacklogEntryWire {
@@ -43,8 +50,12 @@ export interface BacklogEntryWire {
   updatedAt: string;
 }
 
+export interface BacklogGameWire extends GameSummaryWire {
+  platformReleases: PlatformReleaseWire[];
+}
+
 export interface BacklogListItemWire extends BacklogEntryWire {
-  game: GameSummaryWire;
+  game: BacklogGameWire;
 }
 
 export interface GameListResponse {

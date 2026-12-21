@@ -29,6 +29,7 @@ const item = (
     firstReleaseDate: null,
     totalRating: null,
     totalRatingCount: 0,
+    platformReleases: [],
   },
 });
 

@@ -110,6 +110,21 @@ export const gamePlatforms = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.platformId] })],
 );
 
+export const gameReleaseDates = pgTable(
+  "game_release_dates",
+  {
+    gameId: integer("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    platformId: integer("platform_id")
+      .notNull()
+      .references(() => platforms.id),
+    releaseDate: timestamp("release_date", { withTimezone: true }),
+    precision: datePrecision("precision").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.gameId, t.platformId] })],
+);
+
 export const gameCompanies = pgTable(
   "game_companies",
   {
