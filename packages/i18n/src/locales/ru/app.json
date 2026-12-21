@@ -133,6 +133,7 @@
     "countdown_many": "Через {{count, number}} дней",
     "countdown_other": "Через {{count, number}} дня",
     "releaseDay": "День выхода 🎉",
+    "releaseDatesByPlatform": "Показывает дату выхода на каждой платформе",
     "type": "Тип",
     "genres": "Жанры",
     "platforms": "Платформы",

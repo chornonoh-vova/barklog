@@ -95,7 +95,7 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
                   <View style={styles.split}>
                     <View style={styles.primary}>{overview}</View>
                     <View style={styles.secondary}>
-                      <DetailRows game={data} />
+                      <DetailRows game={data} today={today} />
                     </View>
                   </View>
                 ) : (
@@ -107,7 +107,7 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
 
               {split ? null : (
                 <View style={sideInsets}>
-                  <DetailRows game={data} />
+                  <DetailRows game={data} today={today} />
                 </View>
               )}
 

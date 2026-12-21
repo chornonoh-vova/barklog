@@ -1,6 +1,12 @@
-import { RATING_MAX, type BacklogStatus, type GameSummaryWire } from "@repo/contracts";
+import {
+  RATING_MAX,
+  type BacklogStatus,
+  type GameDetailWire,
+  type GameSummaryWire,
+} from "@repo/contracts";
 import { formatReleaseDate, formatReleaseYear } from "@repo/i18n";
 import {
+  platformDateBreakdown,
   releaseDisplay,
   toReleaseDate,
   type CalendarDay,
@@ -23,10 +29,13 @@ export function namesLine(refs: { name: string }[]): string | null {
   return refs.length === 0 ? null : refs.map((ref) => ref.name).join(", ");
 }
 
+const platformLabel = (platform: { name: string; abbreviation: string | null }) =>
+  platform.abbreviation ?? platform.name;
+
 export function platformNames(
   platforms: { name: string; abbreviation: string | null }[],
 ): string | null {
-  return platforms.length === 0 ? null : platforms.map((p) => p.abbreviation ?? p.name).join(", ");
+  return platforms.length === 0 ? null : platforms.map(platformLabel).join(", ");
 }
 
 /** A server that predates precision omits it. */
@@ -54,13 +63,16 @@ export function metaLine(game: Dated & { genres: { name: string }[] }): string {
   return genres === null ? year : `${year}${SEPARATOR}${genres}`;
 }
 
+const releaseCaption = (released: boolean) =>
+  i18n.t(released ? "game.released" : "game.releaseDate");
+
 /** "Released" only once a precise date has passed; a lapsed "Q3 2027" stays "Release date". */
 export function releaseDateRow(game: Dated, today: CalendarDay): { label: string; value: string } {
   const date = releaseDateOf(game);
   const released = releaseDisplay(date, today).kind === "released";
 
   return {
-    label: i18n.t(released ? "game.released" : "game.releaseDate"),
+    label: releaseCaption(released),
     value: formatReleaseDate(date, currentLanguage()),
   };
 }
@@ -80,6 +92,43 @@ export function countdownLine(game: Dated, today: CalendarDay): string | null {
     default:
       return null;
   }
+}
+
+export interface PlatformReleaseRow {
+  platformId: number;
+  platform: string;
+  value: string;
+  released: boolean;
+  spoken: string;
+}
+
+/** `null` when the platforms share one date, or a date is malformed. */
+export function platformReleaseRows(
+  game: Pick<GameDetailWire, "firstReleaseDate" | "platformReleases">,
+  today: CalendarDay,
+): PlatformReleaseRow[] | null {
+  let releases;
+  try {
+    releases = platformDateBreakdown(game);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return null;
+  }
+
+  return (
+    releases?.map(({ platform, date }) => {
+      const released = releaseDisplay(date, today).kind === "released";
+      const name = platformLabel(platform);
+      const value = formatReleaseDate(date, currentLanguage());
+      return {
+        platformId: platform.id,
+        platform: name,
+        value,
+        released,
+        spoken: `${name}, ${releaseCaption(released)}, ${value}`,
+      };
+    }) ?? null
+  );
 }
 
 /** "12,481 ratings" — shared by the visible and spoken rating lines. */

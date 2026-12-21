@@ -3,6 +3,7 @@ import { toCalendarDay } from "@repo/release-dates";
 
 import {
   countdownLine,
+  platformReleaseRows,
   metaLine,
   ratingButtonLabel,
   ratingButtonSymbol,
@@ -257,5 +258,67 @@ describe("countdownLine", () => {
     ["precision none", "2027-12-31T00:00:00.000Z", "none"],
   ] as const)("is empty when %s", (_, date, precision) => {
     expect(line(date, precision)).toBeNull();
+  });
+});
+
+describe("platformReleaseRows", () => {
+  const today = toCalendarDay("2026-12-21");
+  const PC = { id: 6, name: "PC (Microsoft Windows)", slug: "win", abbreviation: "PC" };
+  const SWITCH = { id: 130, name: "Nintendo Switch", slug: "switch", abbreviation: null };
+
+  it("lists each platform earliest first, by abbreviation, worded per precision", () => {
+    expect(
+      platformReleaseRows(
+        {
+          firstReleaseDate: "2026-05-19T00:00:00.000Z",
+          platformReleases: [
+            { platform: SWITCH, date: "2027-07-01T00:00:00.000Z", precision: "quarter" },
+            { platform: PC, date: "2026-05-19T00:00:00.000Z", precision: "day" },
+          ],
+        },
+        today,
+      ),
+    ).toEqual([
+      {
+        platformId: 6,
+        platform: "PC",
+        value: "19 May 2026",
+        released: true,
+        spoken: "PC, Released, 19 May 2026",
+      },
+      {
+        platformId: 130,
+        platform: "Nintendo Switch",
+        value: "Q3 2027",
+        released: false,
+        spoken: "Nintendo Switch, Release date, Q3 2027",
+      },
+    ]);
+  });
+
+  it("is null for one shared date, no platforms or a malformed date", () => {
+    const shared = { date: "2026-05-19T00:00:00.000Z", precision: "day" } as const;
+    expect(
+      platformReleaseRows(
+        {
+          firstReleaseDate: null,
+          platformReleases: [
+            { platform: PC, ...shared },
+            { platform: SWITCH, ...shared },
+          ],
+        },
+        today,
+      ),
+    ).toBeNull();
+    expect(platformReleaseRows({ firstReleaseDate: null, platformReleases: [] }, today)).toBeNull();
+    expect(
+      platformReleaseRows(
+        {
+          firstReleaseDate: null,
+          platformReleases: [{ platform: PC, date: "soon", precision: "day" }],
+        },
+        today,
+      ),
+    ).toBeNull();
   });
 });

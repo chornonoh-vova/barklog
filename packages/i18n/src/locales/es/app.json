@@ -129,6 +129,7 @@
     "countdown_many": "En {{count, number}} de días",
     "countdown_other": "En {{count, number}} días",
     "releaseDay": "Día de lanzamiento 🎉",
+    "releaseDatesByPlatform": "Muestra la fecha de lanzamiento en cada plataforma",
     "type": "Tipo",
     "genres": "Géneros",
     "platforms": "Plataformas",
