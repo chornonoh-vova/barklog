@@ -197,7 +197,7 @@ dates or precisions on its own. Required by ADR-0010.
   widget picker.
 
 - **Alert transition (worker).** `evaluateAlert(alert, mirror, today)` takes
-  `{ told: ReleaseDate | null, done, notifiedOn: CalendarDay | null }`, the
+  `{ told: ReleaseDate, done, notifiedOn: CalendarDay | null }`, the
   mirror's `ReleaseDate` and the user's local day. It returns
   `{ notification, next }`, where `notification` is
   `null | announced | delayed | movedUp | dateUnconfirmed | releaseDay` and

@@ -1,4 +1,13 @@
 /** The only interpretation of release dates (ADR-0010); callers never compare them directly. */
+export {
+  ALERT_WINDOW_MINUTES,
+  alertWindow,
+  evaluateAlert,
+  initialAlert,
+  type AlertEvaluation,
+  type AlertNotification,
+  type AlertState,
+} from "./alert.js";
 export { daysBetween, localDay, toCalendarDay, type CalendarDay } from "./day.js";
 export {
   isUpcoming,
