@@ -17,12 +17,10 @@ const FORMAT_PRECISION: Readonly<Record<string, Exclude<DatePrecision, "none">>>
 /** Most precise first; resolves conflicting matches. */
 const RANK: readonly DatePrecision[] = ["day", "month", "quarter", "year"];
 
-/** The precision an IGDB date format means; `undefined` for `TBD` and unknown formats. */
 export function formatPrecision(format: string | undefined): DatePrecision | undefined {
   return FORMAT_PRECISION[format ?? ""];
 }
 
-/** The most precise of `precisions`, which must not be empty. */
 export function mostPrecise(precisions: readonly DatePrecision[]): DatePrecision {
   return precisions.reduce((best, precision) =>
     RANK.indexOf(precision) < RANK.indexOf(best) ? precision : best,

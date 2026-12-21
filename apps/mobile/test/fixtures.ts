@@ -53,7 +53,7 @@ export function backlogItem(
 ): BacklogListItemWire {
   return {
     ...backlogEntry({ gameId, status }),
-    game: gameSummary({ id: gameId }),
+    game: { ...gameSummary({ id: gameId }), platformReleases: [] },
     ...overrides,
   };
 }
@@ -75,6 +75,7 @@ export function gameDetail(overrides: Partial<GameDetailResponse> = {}): GameDet
     developers: [{ id: 1, name: "Studio", slug: "studio" }],
     publishers: [{ id: 2, name: "Publisher", slug: "publisher" }],
     backlogEntry: null,
+    platformReleases: [],
     ...overrides,
   };
 }

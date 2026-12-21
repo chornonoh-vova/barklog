@@ -21,6 +21,7 @@ const entry = (status: BacklogStatus, name = `Game ${nextId}`): BacklogListItemW
       firstReleaseDate: null,
       totalRating: null,
       totalRatingCount: 0,
+      platformReleases: [],
     },
   };
 };

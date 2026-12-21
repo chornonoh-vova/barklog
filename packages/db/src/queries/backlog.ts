@@ -7,11 +7,11 @@ import {
   users,
   type BacklogStatusValue,
 } from "../schema/backlog.js";
-import { gameReleaseDates, games, platforms } from "../schema/mirror.js";
+import { gameReleaseDates, games } from "../schema/mirror.js";
 import {
   GAME_SUMMARY_COLUMNS,
-  PLATFORM_RELEASE_COLUMNS,
-  toPlatformRelease,
+  PLATFORM_RELEASE_ORDER,
+  selectPlatformReleases,
   type GameSummary,
   type PlatformRelease,
 } from "./games.js";
@@ -101,22 +101,17 @@ export async function listBacklog(
       .where(and(...filters))
       .orderBy(ORDER_BY[options.sort ?? "updated_at"], asc(backlogEntries.gameId))
       .limit(options.limit ?? BACKLOG_SOFT_CAP),
-    // Joined through the user's entries rather than an id list: the list can hold 5,000 games.
-    db
-      .select(PLATFORM_RELEASE_COLUMNS)
-      .from(gameReleaseDates)
-      .innerJoin(platforms, eq(gameReleaseDates.platformId, platforms.id))
+    selectPlatformReleases(db)
       .innerJoin(backlogEntries, eq(backlogEntries.gameId, gameReleaseDates.gameId))
       .where(and(...filters))
-      .orderBy(asc(platforms.name)),
+      .orderBy(PLATFORM_RELEASE_ORDER),
   ]);
 
   const releasesByGame = new Map<number, PlatformRelease[]>();
-  for (const row of releaseRows) {
-    releasesByGame.set(row.gameId, [
-      ...(releasesByGame.get(row.gameId) ?? []),
-      toPlatformRelease(row),
-    ]);
+  for (const { gameId, ...release } of releaseRows) {
+    const releases = releasesByGame.get(gameId);
+    if (releases === undefined) releasesByGame.set(gameId, [release]);
+    else releases.push(release);
   }
 
   return rows.map((row) => ({

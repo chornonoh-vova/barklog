@@ -110,7 +110,6 @@ export const gamePlatforms = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.platformId] })],
 );
 
-/** One per platform with a release (#154); a null date means the platform is not dated yet. */
 export const gameReleaseDates = pgTable(
   "game_release_dates",
   {

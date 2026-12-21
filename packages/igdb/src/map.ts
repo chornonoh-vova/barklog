@@ -30,7 +30,6 @@ export interface MappedPage {
   screenshots: { gameId: number; imageId: string }[];
   gameGenres: { gameId: number; genreId: number }[];
   gamePlatforms: { gameId: number; platformId: number }[];
-  /** One per platform with a release; `releaseDate` null means not dated yet. */
   gameReleaseDates: {
     gameId: number;
     platformId: number;

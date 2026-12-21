@@ -24,10 +24,8 @@ export interface GameSummaryWire {
   totalRatingCount: number;
 }
 
-/** A game's release on one platform; interpret via `@repo/release-dates`. */
 export interface PlatformReleaseWire {
   platform: PlatformRef;
-  /** `null` when the platform is not dated yet (precision `none`). */
   date: string | null;
   precision: DatePrecision;
 }
@@ -41,8 +39,7 @@ export interface GameDetailWire extends GameSummaryWire {
   platforms: PlatformRef[];
   developers: NamedRef[];
   publishers: NamedRef[];
-  /** Optional for older servers. */
-  platformReleases?: PlatformReleaseWire[];
+  platformReleases: PlatformReleaseWire[];
 }
 
 export interface BacklogEntryWire {
@@ -54,8 +51,7 @@ export interface BacklogEntryWire {
 }
 
 export interface BacklogGameWire extends GameSummaryWire {
-  /** Optional for older servers. */
-  platformReleases?: PlatformReleaseWire[];
+  platformReleases: PlatformReleaseWire[];
 }
 
 export interface BacklogListItemWire extends BacklogEntryWire {
