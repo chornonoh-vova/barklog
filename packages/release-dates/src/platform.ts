@@ -3,19 +3,15 @@ import type { DatePrecision } from "@repo/contracts";
 import { daysBetween, type CalendarDay } from "./day.js";
 import { isUpcoming, releaseDisplay, toReleaseDate, type ReleaseDate } from "./release.js";
 
-/** The platform fields this package reads; callers keep their own richer type. */
 export interface PlatformLike {
   id: number;
   name: string;
 }
 
-/** A game's release dates as the wire or database carries them. */
 export interface GameReleases<P extends PlatformLike = PlatformLike> {
   firstReleaseDate: Date | string | null;
-  /** `undefined` (an older server) is unclassified. */
   releaseDatePrecision?: DatePrecision | null;
-  /** `undefined` (an older server) means no platform release dates. */
-  platformReleases?: readonly {
+  platformReleases: readonly {
     platform: P;
     date: Date | string | null;
     precision: DatePrecision;
@@ -27,10 +23,8 @@ export interface PlatformReleaseDate<P extends PlatformLike = PlatformLike> {
   date: ReleaseDate;
 }
 
-/** "Any platform" follows the game's own release date; a list, the earliest of those platforms. */
 export type AlertPlatforms = "any" | readonly number[];
 
-/** Most precise first, unclassified last. */
 const PRECISION_RANK: readonly (DatePrecision | null)[] = [
   "day",
   "month",
@@ -40,10 +34,7 @@ const PRECISION_RANK: readonly (DatePrecision | null)[] = [
   null,
 ];
 
-/**
- * Orders release dates by day, undated last; on the same day the more precise
- * date comes first, because a day-precise date really is that day.
- */
+/** By day, undated last; on the same day the more precise date first. */
 export function compareReleaseDates(a: ReleaseDate, b: ReleaseDate): number {
   if (a.day !== null && b.day !== null) {
     const days = daysBetween(b.day, a.day);
@@ -54,16 +45,14 @@ export function compareReleaseDates(a: ReleaseDate, b: ReleaseDate): number {
   return PRECISION_RANK.indexOf(a.precision) - PRECISION_RANK.indexOf(b.precision);
 }
 
-/** The game's own release date: `first_release_date` and its precision. */
 export function gameReleaseDate(game: GameReleases): ReleaseDate {
   return toReleaseDate(game.firstReleaseDate, game.releaseDatePrecision);
 }
 
-/** Each platform's release date, earliest first; ties by platform name, then id. */
 export function platformReleaseDates<P extends PlatformLike>(
   game: GameReleases<P>,
 ): PlatformReleaseDate<P>[] {
-  return (game.platformReleases ?? [])
+  return game.platformReleases
     .map((release) => ({
       platform: release.platform,
       date: toReleaseDate(release.date, release.precision),
@@ -76,13 +65,20 @@ export function platformReleaseDates<P extends PlatformLike>(
     );
 }
 
+/** {@link platformReleaseDates}, or `null` when every platform shares one date. */
+export function platformDateBreakdown<P extends PlatformLike>(
+  game: GameReleases<P>,
+): PlatformReleaseDate<P>[] | null {
+  const releases = platformReleaseDates(game);
+  const first = releases[0];
+  const last = releases.at(-1);
+  if (first === undefined || last === undefined) return null;
+  return compareReleaseDates(first.date, last.date) === 0 ? null : releases;
+}
+
 const NO_DATE: ReleaseDate = { day: null, precision: "none" };
 
-/**
- * The release date an alert follows. With several platforms it is the earliest,
- * so the alert is about the first moment the user can play on any of them. A
- * picked platform the game no longer lists counts as undated.
- */
+/** The earliest picked platform's date; a pick the game no longer lists counts as undated. */
 export function alertReleaseDate(game: GameReleases, platforms: AlertPlatforms): ReleaseDate {
   if (platforms === "any") return gameReleaseDate(game);
   const picked = platformReleaseDates(game).filter((release) =>
@@ -92,13 +88,10 @@ export function alertReleaseDate(game: GameReleases, platforms: AlertPlatforms):
 }
 
 export interface AlertablePlatforms<P extends PlatformLike> {
-  /** "Any platform" is offered only while the game's own release date is upcoming. */
   any: boolean;
-  /** Platforms whose release date is upcoming, in {@link platformReleaseDates} order. */
   platforms: PlatformReleaseDate<P>[];
 }
 
-/** What an alert can be turned on for on the user's local `today`; nothing means no control. */
 export function alertablePlatforms<P extends PlatformLike>(
   game: GameReleases<P>,
   today: CalendarDay,
@@ -111,12 +104,10 @@ export function alertablePlatforms<P extends PlatformLike>(
   };
 }
 
-/** Whether an alert can be turned on at all. */
 export function canTurnOnAlert(alertable: AlertablePlatforms<PlatformLike>): boolean {
   return alertable.any || alertable.platforms.length > 0;
 }
 
-/** Whether `platforms` is something {@link alertablePlatforms} offers: the server's validation. */
 export function isOfferedSelection(
   alertable: AlertablePlatforms<PlatformLike>,
   platforms: AlertPlatforms,

@@ -15,6 +15,7 @@ export {
   compareReleaseDates,
   gameReleaseDate,
   isOfferedSelection,
+  platformDateBreakdown,
   platformReleaseDates,
   type AlertablePlatforms,
   type AlertPlatforms,

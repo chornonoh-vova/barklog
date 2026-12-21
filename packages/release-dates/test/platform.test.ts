@@ -10,8 +10,10 @@ import {
   gameReleaseDate,
   isOfferedSelection,
   isUpcoming,
+  platformDateBreakdown,
   platformReleaseDates,
   releaseDisplay,
+  toCalendarDay,
   toReleaseDate,
   type GameReleases,
 } from "../src/index.js";
@@ -22,7 +24,7 @@ const PS5 = { id: 167, name: "PlayStation 5" };
 const XBOX = { id: 169, name: "Xbox Series X|S" };
 const SWITCH = { id: 130, name: "Nintendo Switch" };
 
-const TODAY = "2026-12-21";
+const TODAY = toCalendarDay("2026-12-21");
 
 /** Forza Horizon 6: out on PC and Xbox in May 2026, PS5 in January 2027. */
 const FORZA: GameReleases = {
@@ -89,8 +91,37 @@ describe("platformReleaseDates", () => {
     expect(ids(platformReleaseDates(game))).toEqual([PC.id, twin.id, PS5.id]);
   });
 
-  test("an older server without platform releases has none", () => {
-    expect(platformReleaseDates({ firstReleaseDate: null })).toEqual([]);
+  test("no platform releases means none", () => {
+    expect(platformReleaseDates({ firstReleaseDate: null, platformReleases: [] })).toEqual([]);
+  });
+});
+
+describe("platformDateBreakdown", () => {
+  test("lists the platforms when their dates differ", () => {
+    expect(ids(platformDateBreakdown(FORZA) ?? [])).toEqual([PC.id, XBOX.id, PS5.id]);
+  });
+
+  test("is null for one shared date or no platforms", () => {
+    const shared: GameReleases = {
+      firstReleaseDate: null,
+      platformReleases: [
+        { platform: PC, date: "2026-05-19T00:00:00Z", precision: "day" },
+        { platform: PS5, date: "2026-05-19T00:00:00Z", precision: "day" },
+      ],
+    };
+    expect(platformDateBreakdown(shared)).toBeNull();
+    expect(platformDateBreakdown({ firstReleaseDate: null, platformReleases: [] })).toBeNull();
+  });
+
+  test("the same day at another precision counts as a different date", () => {
+    const game: GameReleases = {
+      firstReleaseDate: null,
+      platformReleases: [
+        { platform: PC, date: "2027-06-30T00:00:00Z", precision: "day" },
+        { platform: PS5, date: "2027-06-01T00:00:00Z", precision: "month" },
+      ],
+    };
+    expect(platformDateBreakdown(game)).not.toBeNull();
   });
 });
 
@@ -174,7 +205,7 @@ describe("alertablePlatforms", () => {
 
   test('an unannounced game without platform rows still offers "any"', () => {
     const alertable = alertablePlatforms(
-      { firstReleaseDate: null, releaseDatePrecision: "none" },
+      { firstReleaseDate: null, releaseDatePrecision: "none", platformReleases: [] },
       TODAY,
     );
     expect(alertable).toEqual({ any: true, platforms: [] });
