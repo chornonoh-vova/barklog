@@ -10,6 +10,7 @@ import {
 import {
   accessibilityElement,
   accessibilityLabel,
+  foregroundStyle,
   lineLimit,
   multilineTextAlignment,
   padding,
@@ -18,16 +19,10 @@ import type { GameDetailResponse } from "@repo/contracts";
 import type { CalendarDay } from "@repo/release-dates";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native";
+import { PlatformColor, StyleSheet } from "react-native";
 
 import { GroupedSection } from "@/components/grouped/grouped-section";
-import {
-  GroupedCards,
-  PRIMARY,
-  ROW_INSET,
-  SECONDARY,
-  useRowShape,
-} from "@/components/grouped/row-styles";
+import { GroupedCards, ROW_INSET, SECONDARY, useRowShape } from "@/components/grouped/row-styles";
 import {
   backlogDateRows,
   namesLine,
@@ -38,6 +33,12 @@ import {
 } from "@/features/game/format";
 
 const SECTION_SPACING = 24;
+/**
+ * Fixed colours for the disclosure's label: SwiftUI draws it as a button, which
+ * resolves hierarchical styles to the tint and would turn the row blue.
+ */
+const LABEL = foregroundStyle(PlatformColor("label"));
+const SECONDARY_LABEL = foregroundStyle(PlatformColor("secondaryLabel"));
 /** On the detail screen's `systemBackground`, not a grouped one. */
 const CARD_COLOR = "secondarySystemBackground";
 
@@ -132,10 +133,10 @@ function PlatformDates({
     >
       <DisclosureGroup.Label>
         <HStack>
-          <Text modifiers={[PRIMARY]}>{title}</Text>
+          <Text modifiers={[LABEL]}>{title}</Text>
           <Spacer />
           {names === null || expanded ? null : (
-            <Text modifiers={[SECONDARY, lineLimit(1)]}>{names}</Text>
+            <Text modifiers={[SECONDARY_LABEL, lineLimit(1)]}>{names}</Text>
           )}
         </HStack>
       </DisclosureGroup.Label>
