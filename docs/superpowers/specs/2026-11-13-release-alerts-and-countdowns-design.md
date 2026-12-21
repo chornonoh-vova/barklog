@@ -1,7 +1,9 @@
 # Release alerts, countdowns and the Profile tab
 
-Designed on 2026-11-13. Status: **agreed design, not implemented**. Tracking
-epics live in GitHub issues (linked from each section once filed).
+Designed on 2026-11-13; amended on 2026-12-21 so alerts follow the platforms a
+user plays on (see _Release dates per platform_). Status: **agreed design,
+partially implemented**. Tracking epics live in GitHub issues (linked from each
+section once filed).
 [ADR-0009](../../adr/0009-server-push-release-alerts.md) records the push
 delivery decision, [ADR-0010](../../adr/0010-release-date-state-functions.md)
 the single definition of release-date state, and
@@ -50,8 +52,10 @@ reason to come back to the app between play sessions. Four user-facing pieces:
 - Alerts for games not in the user's backlog. Removing the entry removes the
   alert. This is a hard rule, not a default.
 - Notifications for a vague date getting narrower ("2027" → "March 2027").
-- Per-platform or per-region release dates. `first_release_date` (the earliest)
-  is the release date.
+- Per-region release dates. A platform's release date is its earliest
+  region's (see _Release dates per platform_).
+- Alerts for a platform IGDB does not list for the game yet (for example a
+  PC version nobody has announced). Such a platform cannot be picked.
 - A widget that fetches on its own. Like the backlog widget, it updates when
   the app publishes a snapshot; a date announced while the app stays closed
   shows in the widget after the next app open.
@@ -111,6 +115,54 @@ for users who decline notifications. Restricting it to alerted games would
 leave the picker empty for new users.
 
 **Stats placement**: inside Profile rather than a fifth tab.
+
+## Release dates per platform
+
+Agreed on 2026-12-21 ([#157](https://github.com/chornonoh-vova/barklog/issues/157)).
+A game can be out on some platforms and still upcoming on others: Forza
+Horizon 6 shipped on PC and Xbox and comes to PS5 later. A single
+`first_release_date` cannot tell a PS5 player anything about the PS5 version,
+so the mirror keeps one release date per platform and a release alert follows
+the platforms the user picks.
+
+- **Game release date** stays `first_release_date` with its precision. Explore
+  shelves, list rows, the hero meta line and "Any platform" alerts keep using
+  it.
+- **Platform release date**: one per platform the game has release-date
+  entries for ([#154](https://github.com/chornonoh-vova/barklog/issues/154)).
+  Regions collapse to the earliest. IGDB release statuses are tiered the way
+  IGDB's own `first_release_date` treats them (checked 2026-12-21: the rule
+  reproduces `first_release_date` for 1,194 of 1,196 sampled games): dated
+  full releases (or entries without a status) first, then early access, then
+  digital compatibility and next-gen patch releases. Alpha, beta and advanced
+  access dates are never a release; a platform with only those, or only `TBD`
+  entries, has no date yet (`none`). A platform whose entries are all
+  cancelled or offline has no platform release date. A platform listed on the
+  game without any entry has none either, so old games with sparse data never
+  look upcoming. On the same timestamp the most precise format wins, as for
+  the game release date.
+- **Alert platforms**: an alert stores either "Any platform" or a non-empty
+  set of platform ids. Its release date
+  (`alertReleaseDate` in `@repo/release-dates`,
+  [#155](https://github.com/chornonoh-vova/barklog/issues/155)) is the game
+  release date for "Any platform", and otherwise the earliest picked platform
+  release date (the more precise on the same day; `none` only when every pick
+  is undated; a pick the game no longer lists counts as undated). With several
+  platforms picked the alert is about the first moment the user can play on
+  any of them, so it is done once one of them releases.
+- **Offered platforms** (`alertablePlatforms`): the platforms whose release
+  date is upcoming, plus "Any platform" when the game release date is
+  upcoming. The alert control shows when anything is offered, or while an
+  alert is on (to turn it off). "Any platform" is the default when offered;
+  for a game already out somewhere it is not offered and the user picks.
+- **Unchanged**: `evaluateAlert`, `initialAlert`, last-told and the scenario
+  table are unaware of platforms. Callers pass the alert's release date as the
+  mirror. Changing an alert's platforms restarts it from `initialAlert`, like
+  turning it off and on.
+- **Compatibility**: no shipped build (1.3.x and earlier) can turn an alert
+  on; the alert UI ships in 1.4.0. Alert wire shapes need no compatibility
+  with older builds. Endpoints and fields those builds already use must keep
+  working.
 
 ## Shared foundations
 
@@ -293,14 +345,17 @@ An alert is done when `completed_at` is set. Cases 6–7 set both columns;
 case 8 and an opt-in that starts done set only `completed_at`. Re-arming
 (row 10) clears `completed_at` and keeps the others as history.
 
-Write: `backlogUpsertSchema` gains `releaseAlert: v.optional(v.boolean())`,
+Alert platforms are stored in `platforms integer[]`, null for "Any platform".
+
+Write: `backlogUpsertSchema` gains
+`releaseAlert: v.optional(false | { platforms: "any" | number[] })`,
 and `status` becomes optional **only for an alert-only write**, a body of just
 `{ releaseAlert }`. A body without `status` must not carry `rating`. The
 server, not the device's cache, decides what an alert-only write does:
 
-- entry exists: toggle the alert, keep the stored status, skip the slot check
+- entry exists: turn the alert on or off or change its platforms, keep the stored status, skip the slot check
   and do not bump `updatedAt`;
-- no entry and `true`: add the game as Waiting with the alert, through the
+- no entry and turning on: add the game as Waiting with the alert, through the
   slot check like any add (402 on a full free account);
 - no entry and `false`: 404 `backlog_entry_not_found`.
 
@@ -308,9 +363,12 @@ The app sends only alert-only writes from the bell and the Home menu, so a
 stale cached status can never move an entry back to Waiting.
 
 - Omitted: alert unchanged (same convention as `rating`).
-- `true`: create if absent, in the state `initialAlert(mirror, today)`
-  returns, where `today` is the user's local day (`users.time_zone`, UTC
-  when unknown). No notification on opt-in. If present, no-op (do not reset).
+- `{ platforms }`: validated against `alertablePlatforms` (400
+  `release_alert_platforms_invalid` otherwise). Create if absent, in the state
+  `initialAlert(alertReleaseDate(game, platforms), today)` returns, where `today` is the user's local day (`users.time_zone`, UTC
+  when unknown). No notification on opt-in. If present with the same
+  platforms, no-op (do not reset); with other platforms, restart from
+  `initialAlert`.
 - `false`: delete.
 - A write to an existing entry whose only effect is the alert does **not**
   bump the entry's `updatedAt`, so Home order and the backlog widget's "most
@@ -323,9 +381,8 @@ stale cached status can never move an entry back to Waiting.
 The server is deployed before any app sends the field. Older servers' strict
 schema would reject it, so the app must not ship alert UI ahead of the server.
 
-Read: `BacklogEntryWire.releaseAlert?: boolean` on every entry the server
-returns (list, detail, write responses). Optional in the type only for the
-mobile build reading a not-yet-updated server during rollout.
+Read: `BacklogEntryWire.releaseAlert: { platforms: "any" | number[] } | null`
+on every entry the server returns (list, detail, write responses).
 
 ### Push devices and settings (`packages/db`, `apps/api`)
 
@@ -366,8 +423,9 @@ cascades from `users`.
   day's window (the last-told comparison keeps them correct); a release-day
   notification missed for the whole window is lost (case 8 the next day),
   recorded as a known limit in ADR-0009.
-- For each due user and each alert (done or not), compare the mirror
-  (`first_release_date` as a UTC calendar day + precision) with last-told,
+- For each due user and each alert (done or not), compare the alert's
+  release date (`alertReleaseDate`: the game release date for "Any platform",
+  else the picked platforms') with last-told,
   using the user's local date as "today":
 
 | #   | Last told → mirror now                                     | Notification                                                                     |
@@ -431,6 +489,10 @@ day that is case 8. This is the same known limit as a missed window.
   | movedUp         | "Good news: coming earlier, on 2 March 2027."       | passive      |
   | dateUnconfirmed | "The release date is no longer confirmed: Q3 2027." | passive      |
   | releaseDay      | "It's release day! Enjoy 🎉"                        | active       |
+
+  An alert on specific platforms names them in the body, joined with the
+  locale's list format ("Release date announced for PlayStation 5: 15 January
+  2027."); "Any platform" keeps the bodies above.
 
   `dateUnconfirmed` does not say "delayed": the new period can end before the
   old day. With precision `none` its body ends "…no longer confirmed." with
@@ -507,6 +569,8 @@ UTC calendar day of `firstReleaseDate`.
   moves a vague date to the last day of its period, because IGDB puts month
   placeholders on the 1st; see _IGDB placeholder dates_). After that the game is **lapsed**, not released: it
   keeps its vague label and the "Release date" caption.
+- The same rule applies to each platform release date; the alert control
+  follows `alertablePlatforms` (see _Release dates per platform_).
 - Released and lapsed games get no countdown and cannot have an alert turned
   on. An alert that is already on stays visible and can be turned off (see
   below).
@@ -514,10 +578,11 @@ UTC calendar day of `firstReleaseDate`.
 ### Release alert UI
 
 - **Visibility** (detail bell, Home glyph and Home menu item alike): shown
-  when the game is **upcoming** (rule above), or when it is **lapsed** and
-  its alert is on, so an alert that can still fire is never stranded. A
+  when `alertablePlatforms` offers anything (the game, or at least one
+  platform, is **upcoming**), or when the alert's release date is **lapsed**
+  and the alert is on, so an alert that can still fire is never stranded. A
   lapsed game offers only turning off; once off, the control disappears.
-  Released games never show it: their alert is done or about to complete,
+  Games released on every platform never show it: their alert is done or about to complete,
   and re-arming (scheduler row 10) makes the game upcoming again.
 - **Detail screen**: a third, icon-only button to the right of the status and
   rating controls, shown per the visibility rule. It is a button that
@@ -525,24 +590,33 @@ UTC calendar day of `firstReleaseDate`.
   off is `bell` in the bordered style, on is `bell.fill` (a checkmark-badged
   bell if SF Symbols offers one) in the prominent glass style, so state is
   shown by shape and fill, not color alone. VoiceOver: "Release alert",
-  value "On"/"Off". Tapping:
+  value "On"/"Off". Tapping opens the **platform picker**, a sheet with a
+  multi-select list: "Any platform" first and selected by default when
+  offered, then each platform release date as a preview of what the alert will
+  follow; released platforms are shown but cannot be picked. Picking a
+  platform clears "Any platform" and the reverse. When "Any platform" is not
+  offered nothing is preselected and "Turn On" stays disabled until a platform
+  is picked. With the alert on, the sheet shows the current picks, saves
+  changes and offers "Turn Off Release Alert". "Turn On":
   1. requests permission if undetermined;
-  2. sends the alert-only `{ releaseAlert: true }`; the server adds the game
+  2. sends the alert-only `{ releaseAlert: { platforms } }`; the server adds the game
      as Waiting if it is not in the backlog, whatever the cache says;
   3. a 402 opens the paywall as for any slot-consuming write;
   4. on success, the success haptic (see Haptics). When the game was just added, the status
      capsule now reading "Waiting" is the visible sign of the side effect.
 
-  Turning off sends `releaseAlert: false` with no confirmation (HIG: no alerts
+  Turning off (from the sheet) sends `releaseAlert: false` with no confirmation (HIG: no alerts
   for common, undoable actions) and no haptic. Refetch, no optimistic update
   (ADR-0002).
 
 - **Home**: alerted rows show a small secondary `bell.fill` glyph (never
   styled like a count badge) and the row's accessibility label includes
   "release alert on"; both follow the visibility rule. The row's "…" menu
-  gains "Turn On Release Alert" (upcoming games) / "Turn Off Release Alert"
-  (title case, no ellipsis: nothing confirms), sending the alert-only write,
-  with the same permission and haptic behavior as the detail button.
+  gains "Turn On Release Alert…" (opens the platform picker; the ellipsis
+  says it asks for more input), and with the alert on "Edit Release Alert…"
+  and "Turn Off Release Alert" (no ellipsis: nothing confirms, sends the
+  alert-only write), with the same permission and haptic behavior as the
+  detail button.
 - **Permission**: requested by the bell tap itself, no explainer screen
   before it (the tap is the context). If notifications are denied, the alert
   is still saved and the bell shows on, and every turn-on shows an alert:
@@ -613,9 +687,20 @@ Ships with date precision, before alerts:
 - The hero meta line and list rows keep showing the year, which is correct for
   every precision; "TBA" when there is no date.
 
+### Release dates by platform on the detail screen
+
+When the platform release dates do not all share one date, the release date
+row is a disclosure that expands into one row per platform, in
+`platformReleaseDates` order, each worded by `formatReleaseDate` and captioned
+per its own `releaseDisplay`
+([#156](https://github.com/chornonoh-vova/barklog/issues/156)). Platforms an
+alert follows carry a small `bell.fill` glyph.
+
 ### Detail-screen countdown
 
-Independent of alerts. Under the hero for unreleased games: "In 12 days" for
+Independent of alerts, except that an alert on specific platforms makes the
+countdown follow `alertReleaseDate` and name those platforms, so a game
+already out elsewhere still counts down. Under the hero for unreleased games: "In 12 days" for
 a precise future date, "Release day 🎉" on the day, nothing once released.
 Vague dates show "2027" / "Q3 2027" (no day count). All of it is rendered from
 `releaseDisplay`; the screen computes no dates itself.
@@ -625,8 +710,9 @@ Vague dates show "2027" / "Q3 2027" (no day count). All of it is rendered from
 - New `expo-widgets` widget `CountdownWidget`, `systemSmall` only.
 - Configuration parameter `game`: static fallback value "Soonest upcoming";
   the app sets runtime options with `setConfigurationParameterEnum` to every
-  upcoming backlog game (any status, alerted or not), refreshed on each
-  publish.
+  upcoming backlog game (any status, alerted or not), plus games out elsewhere
+  whose alert platforms are still upcoming, refreshed on each publish. A game
+  with an alert on specific platforms uses `alertReleaseDate`.
 - States (artwork on the left, as in the backlog widget):
   - countdown: "12 days" (precise) or "Q3 2027" (vague);
   - release day: "Release day 🎉" with the mascot;
@@ -664,6 +750,11 @@ Vague dates show "2027" / "Q3 2027" (no day count). All of it is rendered from
 3. Scheduler/delivery, enabled only after step 1's backfill finished.
 4. App release: notifications plumbing, Profile tab, alert UI, countdowns,
    widget (can split across app versions; each depends only on steps 1–2).
+   The alert UI ships in 1.4.0.
+
+Platform release dates (2026-12-21) follow the same pattern as step 1: the
+table and wire field ship, then `worker --full` backfills them before the
+platform picker relies on them.
 
 ## Left to the builder
 

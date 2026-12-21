@@ -48,8 +48,12 @@ _Avoid_: status update, transition
 Any add, move, re-rating or removal of a backlog entry. The server applies it under the free-tier cap; the device shows it once the server has, by refetching.
 _Avoid_: upsert (outside the db query), mutation
 
+**Platform release date**:
+When a game releases on one platform: the earliest region's full release (or early access when there is none). Alpha, beta and advanced-access dates are not releases. The game's own release date is the earliest of all releases.
+_Avoid_: port date, regional date
+
 **Release alert**:
-A user's opt-in, on one backlog entry, to be notified when the game's precise release date is announced, changes or arrives. It is deleted with the entry, so only backlog games can notify.
+A user's opt-in, on one backlog entry, to be notified when a precise release date is announced, changes or arrives: the game's own, for "Any platform", or the earliest of the platforms the user picked. It is deleted with the entry, so only backlog games can notify.
 _Avoid_: subscription (that is the App Store purchase), notification (a release alert produces notifications)
 
 **Alert time**:
