@@ -1,6 +1,13 @@
-import { RATING_MAX, type BacklogStatus, type GameSummaryWire } from "@repo/contracts";
+import {
+  RATING_MAX,
+  type BacklogStatus,
+  type GameDetailWire,
+  type GameSummaryWire,
+} from "@repo/contracts";
 import { formatReleaseDate, formatReleaseYear } from "@repo/i18n";
 import {
+  compareReleaseDates,
+  platformReleaseDates,
   releaseDisplay,
   toReleaseDate,
   type CalendarDay,
@@ -80,6 +87,57 @@ export function countdownLine(game: Dated, today: CalendarDay): string | null {
     default:
       return null;
   }
+}
+
+export interface PlatformReleaseRow {
+  platformId: number;
+  platform: string;
+  value: string;
+  released: boolean;
+  /** For VoiceOver: "PS5, release date, 27 January 2027". */
+  spoken: string;
+}
+
+/**
+ * One row per platform, earliest first, when the platforms do not all share one
+ * date; `null` otherwise (a single date needs no breakdown). A malformed date
+ * drops the breakdown rather than throwing during render.
+ */
+export function platformReleaseRows(
+  game: Pick<GameDetailWire, "firstReleaseDate" | "platformReleases">,
+  today: CalendarDay,
+): PlatformReleaseRow[] | null {
+  let releases;
+  try {
+    releases = platformReleaseDates(game);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return null;
+  }
+
+  const first = releases[0];
+  const last = releases.at(-1);
+  if (
+    first === undefined ||
+    last === undefined ||
+    compareReleaseDates(first.date, last.date) === 0
+  ) {
+    return null;
+  }
+
+  return releases.map(({ platform, date }) => {
+    const released = releaseDisplay(date, today).kind === "released";
+    const name = platform.abbreviation ?? platform.name;
+    const value = formatReleaseDate(date, currentLanguage());
+    const caption = i18n.t(released ? "game.released" : "game.releaseDate");
+    return {
+      platformId: platform.id,
+      platform: name,
+      value,
+      released,
+      spoken: `${name}, ${caption}, ${value}`,
+    };
+  });
 }
 
 /** "12,481 ratings" — shared by the visible and spoken rating lines. */
