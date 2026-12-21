@@ -33,21 +33,12 @@ import {
 } from "@/features/game/format";
 
 const SECTION_SPACING = 24;
-/**
- * Fixed colours for the disclosure's label: SwiftUI draws it as a button, which
- * resolves hierarchical styles to the tint and would turn the row blue.
- */
+/** SwiftUI draws the disclosure label as a button, which tints hierarchical styles. */
 const LABEL = foregroundStyle(PlatformColor("label"));
 const SECONDARY_LABEL = foregroundStyle(PlatformColor("secondaryLabel"));
-/** On the detail screen's `systemBackground`, not a grouped one. */
 const CARD_COLOR = "secondarySystemBackground";
 
-/**
- * The game's facts as grouped sections, the same building blocks as Profile:
- * the release (with each platform's date when they differ), the details, and
- * the user's own backlog entry. Cards, not a `Form`: a `Form` scrolls by itself
- * and cannot sit inside the detail screen's scroll view.
- */
+/** Cards, not a `Form`: a `Form` scrolls by itself and cannot sit in the screen's scroll view. */
 export function GameFacts({ game, today }: { game: GameDetailResponse; today: CalendarDay }) {
   const { t } = useTranslation();
   const release = releaseDateRow(game, today);
@@ -95,7 +86,6 @@ export function GameFacts({ game, today }: { game: GameDetailResponse; today: Ca
   );
 }
 
-/** A label and its value, read as one element. */
 function Fact({ label, value }: { label: string; value: string }) {
   const rowShape = useRowShape();
 
@@ -113,7 +103,6 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** The platforms row, disclosing each platform's date; SwiftUI draws the chevron. */
 function PlatformDates({
   title,
   names,

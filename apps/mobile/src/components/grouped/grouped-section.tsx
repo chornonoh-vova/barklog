@@ -14,14 +14,12 @@ import { ROW_INSET, SECONDARY, useCards } from "@/components/grouped/row-styles"
 
 /** iOS 26's inset-grouped corner radius. */
 const CARD_RADIUS = 26;
-/** A card's fill: the grouped one on a grouped background, the plain one on `systemBackground`. */
 export type CardColor = "secondarySystemGroupedBackground" | "secondarySystemBackground";
 
 const card = (color: CardColor) => [
   background(PlatformColor(color), shapes.roundedRectangle({ cornerRadius: CARD_RADIUS })),
 ];
 const CAPTION_INSET = padding({ horizontal: 20 });
-// A header for VoiceOver, as a `Form` section's title is.
 const TITLE = [
   font({ textStyle: "subheadline", weight: "semibold" }),
   SECONDARY,
@@ -34,11 +32,7 @@ function Caption({ modifiers, text }: { modifiers: ModifierConfig[]; text?: stri
   return text === undefined ? null : <Text modifiers={modifiers}>{text}</Text>;
 }
 
-/**
- * A native `Section` in a `Form`, or a grouped card when `GroupedCards` is on.
- * In a card, separators start `separatorInset` points in: under the title, past
- * any icon, as in Settings.
- */
+/** A native `Section` in a `Form`, or a grouped card when `GroupedCards` is on. */
 export function GroupedSection({
   title,
   footer,

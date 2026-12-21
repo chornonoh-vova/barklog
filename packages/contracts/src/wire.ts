@@ -33,8 +33,7 @@ export interface PlatformReleaseWire {
 export interface GameDetailWire extends GameSummaryWire {
   summary: string | null;
   gameType: { id: number; name: string } | null;
-  /** The base game of a DLC or expansion. Older servers send only `id` and `name`. */
-  parentGame: (Pick<GameSummaryWire, "id" | "name"> & Partial<GameSummaryWire>) | null;
+  parentGame: GameSummaryWire | null;
   screenshots: string[];
   genres: NamedRef[];
   platforms: PlatformRef[];

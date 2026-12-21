@@ -85,7 +85,6 @@ export const PLATFORM_RELEASE_ORDER = asc(platforms.name);
 export interface GameDetail extends GameSummary {
   summary: string | null;
   gameType: { id: number; name: string } | null;
-  /** The base game of a DLC or expansion, as a summary so the app can show it as a tile. */
   parentGame: GameSummary | null;
   screenshots: string[];
   genres: NamedRef[];
@@ -319,7 +318,6 @@ export async function getGameDetail(db: Queryable, gameId: number): Promise<Game
       row.gameTypeId === null || row.gameTypeName === null
         ? null
         : { id: row.gameTypeId, name: row.gameTypeName },
-    // A left join yields every column null when the parent is not mirrored.
     parentGame: row.parentGame,
     screenshots: screenshotRows.map((screenshot) => screenshot.imageId),
     genres: genreRows,
@@ -330,15 +328,9 @@ export async function getGameDetail(db: Queryable, gameId: number): Promise<Game
   };
 }
 
-/**
- * IGDB game types that are content for a base game (checked 2026-12-21): DLC,
- * Expansion, Standalone Expansion, Episode, Season, Expanded Game and Pack /
- * Addon. Mods, updates, bundles, ports and forks also point at their base game
- * through `parent_game`, but they are not what a player buys for it.
- */
+/** DLC, Expansion, Standalone Expansion, Episode, Season, Expanded Game, Pack / Addon; not mods or updates. */
 export const ADD_ON_GAME_TYPE_IDS = [1, 2, 4, 6, 7, 10, 13] as const;
 
-/** A game's DLC and expansions, oldest first, undated last. */
 export async function gameExpansions(
   db: Queryable,
   options: { gameId: number; limit: number },

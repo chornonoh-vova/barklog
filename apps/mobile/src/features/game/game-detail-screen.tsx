@@ -8,13 +8,12 @@ import { QueryBoundary } from "@/components/query-boundary";
 import { EntryActions } from "@/features/game/entry-actions";
 import { ExpandableSummary } from "@/features/game/expandable-summary";
 import { GameFacts } from "@/features/game/game-facts";
-import { GameShelf } from "@/features/game/game-shelf";
 import { Hero } from "@/features/game/hero";
 import { IgdbAttribution } from "@/features/game/igdb-attribution";
 import { Screenshots } from "@/features/game/screenshots";
 import { confirmRemove } from "@/features/game/confirm-remove";
 import { shareGame } from "@/features/game/share-game";
-import { Expansions, SimilarGames } from "@/features/game/similar-games";
+import { Expansions, MainGame, SimilarGames } from "@/features/game/game-shelves";
 import { COLUMN_GAP, detailIsSplit } from "@/ui/columns";
 import { useLocalToday } from "@/lib/use-local-today";
 import { useMeasuredWidth } from "@/ui/use-measured-width";
@@ -112,13 +111,11 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
                 </View>
               )}
 
-              {/* A DLC leads back to its base game; a base game lists its add-ons. */}
-              <GameShelf
-                title={t("game.mainGame")}
-                items={data.parentGame === null ? [] : [data.parentGame]}
-                onPressGame={onOpenGame}
-              />
-              <Expansions gameId={gameId} onPressGame={onOpenGame} />
+              {data.parentGame === null ? (
+                <Expansions gameId={gameId} onPressGame={onOpenGame} />
+              ) : (
+                <MainGame game={data.parentGame} onPressGame={onOpenGame} />
+              )}
               <SimilarGames gameId={gameId} onPressGame={onOpenGame} />
 
               <View style={sideInsets}>

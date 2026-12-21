@@ -5,7 +5,7 @@ import {
 } from "@repo/contracts";
 import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 
-import { Expansions, SimilarGames } from "@/features/game/similar-games";
+import { Expansions, SimilarGames } from "@/features/game/game-shelves";
 import { gameList, gameSummary } from "@test/fixtures";
 import { shelfInsets } from "@test/queries";
 import { fakeEndpoints, renderWithProviders } from "@test/render";

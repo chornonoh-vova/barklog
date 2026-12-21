@@ -157,7 +157,6 @@ export function gamesRoutes(deps: AppDeps) {
         const { id } = c.req.valid("param");
         const { limit } = c.req.valid("query");
 
-        // Versioned like similar games, so a sync that adds a DLC shows it.
         const items = await withCache<GameSummaryWire[]>(
           deps.cache,
           expansionsKey(await searchVersion(), id, limit),

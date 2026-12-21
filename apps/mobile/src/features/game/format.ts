@@ -14,7 +14,8 @@ import {
 } from "@repo/release-dates";
 import type { SFSymbol } from "sf-symbols-typescript";
 
-import { currentLanguage, formatLocale, i18n } from "@/lib/i18n/instance";
+import { currentLanguage, i18n } from "@/lib/i18n/instance";
+import { localToday } from "@/lib/today";
 
 const STATUS_SYMBOLS: Record<BacklogStatus, SFSymbol> = {
   waiting: "clock",
@@ -98,7 +99,6 @@ export interface PlatformReleaseRow {
   platformId: number;
   platform: string;
   value: string;
-  released: boolean;
   spoken: string;
 }
 
@@ -124,30 +124,21 @@ export function platformReleaseRows(
         platformId: platform.id,
         platform: name,
         value,
-        released,
         spoken: `${name}, ${releaseCaption(released)}, ${value}`,
       };
     }) ?? null
   );
 }
 
-/**
- * When the entry was added and last changed, in the device's time zone: these
- * are instants, not release dates, so they are formatted here rather than
- * through `@repo/release-dates`. A malformed timestamp is left out.
- */
 export function backlogDateRows(entry: {
   addedAt: string;
   updatedAt: string;
 }): { label: string; value: string }[] {
-  const format = new Intl.DateTimeFormat(formatLocale(), {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
   const row = (label: string, iso: string) => {
-    const date = new Date(iso);
-    return Number.isNaN(date.getTime()) ? [] : [{ label, value: format.format(date) }];
+    const at = new Date(iso);
+    if (Number.isNaN(at.getTime())) return [];
+    const date = { day: localToday(at), precision: "day" } as const;
+    return [{ label, value: formatReleaseDate(date, currentLanguage()) }];
   };
 
   return [
