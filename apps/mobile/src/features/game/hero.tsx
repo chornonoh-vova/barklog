@@ -2,7 +2,8 @@ import type { GameDetailResponse } from "@repo/contracts";
 import { PlatformColor, StyleSheet, Text, View } from "react-native";
 
 import { Cover } from "@/components/cover";
-import { metaLine, ratingLine, ratingLineSpoken } from "@/features/game/format";
+import { countdownLine, metaLine, ratingLine, ratingLineSpoken } from "@/features/game/format";
+import { useLocalToday } from "@/lib/use-local-today";
 import { Type } from "@/ui/theme";
 import { useIsAccessibilitySize } from "@/ui/use-accessibility-size";
 
@@ -11,6 +12,7 @@ const COVER_WIDTH = 132;
 export function Hero({ game }: { game: GameDetailResponse }) {
   const meta = metaLine(game);
   const rating = ratingLine(game);
+  const countdown = countdownLine(game, useLocalToday());
   const developer = game.developers[0]?.name ?? null;
   const ax = useIsAccessibilitySize();
 
@@ -30,6 +32,7 @@ export function Hero({ game }: { game: GameDetailResponse }) {
               {rating}
             </Text>
           )}
+          {countdown === null ? null : <Text style={styles.countdown}>{countdown}</Text>}
         </View>
       </View>
     </View>
@@ -46,4 +49,5 @@ const styles = StyleSheet.create({
   name: { ...Type.title2, color: PlatformColor("label") },
   developer: { ...Type.headline, color: PlatformColor("label") },
   meta: { ...Type.subheadline, color: PlatformColor("secondaryLabel") },
+  countdown: { ...Type.headline, color: PlatformColor("label") },
 });

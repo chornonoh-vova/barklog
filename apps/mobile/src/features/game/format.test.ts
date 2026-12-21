@@ -2,6 +2,7 @@ import { BACKLOG_STATUSES, type DatePrecision } from "@repo/contracts";
 import { toCalendarDay } from "@repo/release-dates";
 
 import {
+  countdownLine,
   metaLine,
   ratingButtonLabel,
   ratingButtonSymbol,
@@ -230,5 +231,31 @@ describe("ratingLineSpoken", () => {
 
   it("returns null for an unrated game", () => {
     expect(ratingLineSpoken({ totalRating: null, totalRatingCount: 0 })).toBeNull();
+  });
+});
+
+describe("countdownLine", () => {
+  const today = toCalendarDay("2026-12-21");
+  const line = (firstReleaseDate: string | null, releaseDatePrecision?: DatePrecision | null) =>
+    countdownLine({ firstReleaseDate, releaseDatePrecision }, today);
+
+  it.each([
+    ["a precise date tomorrow", "2026-12-22T00:00:00.000Z", "day", "In 1 day"],
+    ["a precise date in 37 days", "2027-01-27T00:00:00.000Z", "day", "In 37 days"],
+    ["release day", "2026-12-21T00:00:00.000Z", "day", "Release day 🎉"],
+    ["a quarter", "2027-07-01T00:00:00.000Z", "quarter", "Q3 2027"],
+    ["a year", "2027-12-31T00:00:00.000Z", "year", "2027"],
+    ["an unclassified future date", "2027-06-05T00:00:00.000Z", null, "2027"],
+  ] as const)("%s", (_, date, precision, expected) => {
+    expect(line(date, precision)).toBe(expected);
+  });
+
+  it.each([
+    ["released", "2020-03-01T00:00:00.000Z", "day"],
+    ["lapsed", "2026-07-01T00:00:00.000Z", "quarter"],
+    ["no date", null, null],
+    ["precision none", "2027-12-31T00:00:00.000Z", "none"],
+  ] as const)("is empty when %s", (_, date, precision) => {
+    expect(line(date, precision)).toBeNull();
   });
 });

@@ -60,4 +60,31 @@ describe("Hero", () => {
     // Name → info column → the cover-and-info row.
     expect(name.parent?.parent).toHaveStyle({ flexDirection: "column" });
   });
+
+  it("counts down to a precise future date and says nothing once released", async () => {
+    jest.useFakeTimers({ now: new Date("2026-12-21T12:00:00Z") });
+    try {
+      await render(
+        <Hero
+          game={gameDetail({
+            firstReleaseDate: "2027-01-27T00:00:00.000Z",
+            releaseDatePrecision: "day",
+          })}
+        />,
+      );
+      expect(screen.getByText("In 37 days")).toBeOnTheScreen();
+
+      await render(
+        <Hero
+          game={gameDetail({
+            firstReleaseDate: "2020-09-17T00:00:00.000Z",
+            releaseDatePrecision: "day",
+          })}
+        />,
+      );
+      expect(screen.queryByText(/^In \d+ days?$/)).not.toBeOnTheScreen();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
