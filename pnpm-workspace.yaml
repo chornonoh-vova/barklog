@@ -15,7 +15,7 @@ catalog:
   "@logtape/logtape": ^2.4.3
   drizzle-orm: ^0.45.4
   pg: ^8.23.1
-  valibot: ^1.5.0
+  valibot: ^1.6.0
 
   # Toolchain, shared by every workspace
   eslint: ^10.12.0
@@ -25,10 +25,10 @@ catalog:
   "@vitest/coverage-v8": ^5.1.2
 
   # Dev-only, shared by a subset
-  "@types/node": ^26.6.11
+  "@types/node": ^26.6.12
   "@types/pg": ^8.23.1
   eslint-plugin-astro: ^3.2.3
-  tsx: ^4.23.15
+  tsx: ^4.23.16
 
 # apps/mobile cannot move to ESLint 10 yet. eslint-config-expo depends on
 # eslint-plugin-react, whose latest release (7.37.5, April 2025) peers on
