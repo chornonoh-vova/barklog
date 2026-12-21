@@ -22,7 +22,7 @@ if (!reduced) {
         observer.unobserve(entry.target);
         void animate(
           entry.target,
-          { opacity: [0, 1], transform: [`translateY(${DISTANCE}px)`, "translateY(0)"] },
+          { opacity: [0, 1], transform: [`translateY(${DISTANCE}px)`, "translateY(0px)"] },
           { duration: DURATION, ease: [0.22, 1, 0.36, 1] },
         );
       }

@@ -17,7 +17,7 @@ vi.mock("motion", () => ({
   // observe what reveal.ts intended to happen.
   animate: vi.fn((target: HTMLElement) => {
     target.style.opacity = "1";
-    target.style.transform = "translateY(0)";
+    target.style.transform = "translateY(0px)";
   }),
 }));
 
@@ -137,9 +137,9 @@ test("a revealed section fires once, unobserves, and only touches opacity and tr
 
   expect(unobserved).toEqual([offscreen]);
   expect(offscreen.style.opacity).toBe("1");
-  expect(offscreen.style.transform).toBe("translateY(0)");
+  expect(offscreen.style.transform).toBe("translateY(0px)");
   // Nothing beyond opacity/transform was written to the element.
-  expect(offscreen.getAttribute("style")).toBe("opacity: 1; transform: translateY(0);");
+  expect(offscreen.getAttribute("style")).toBe("opacity: 1; transform: translateY(0px);");
 });
 
 /**
