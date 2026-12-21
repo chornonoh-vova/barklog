@@ -387,6 +387,12 @@ test("game details gather every child collection and split the companies", async
   ]);
   await db.insert(schema.gameGenres).values({ gameId: 1942, genreId: 12 });
   await db.insert(schema.gamePlatforms).values({ gameId: 1942, platformId: 6 });
+  await db.insert(schema.gameReleaseDates).values({
+    gameId: 1942,
+    platformId: 6,
+    releaseDate: new Date("2015-05-19T00:00:00.000Z"),
+    precision: "day",
+  });
   await db.insert(schema.gameCompanies).values([
     { gameId: 1942, companyId: 908, isDeveloper: true, isPublisher: true },
     { gameId: 1942, companyId: 42, isDeveloper: false, isPublisher: true },
@@ -409,6 +415,13 @@ test("game details gather every child collection and split the companies", async
   expect(detail?.developers.map((company) => company.id)).toEqual([908]);
   expect(detail?.publishers.map((company) => company.id)).toEqual([42, 908]);
   expect(detail?.parentGame).toBeNull();
+  expect(detail?.platformReleases).toEqual([
+    {
+      platform: { id: 6, name: "PC (Microsoft Windows)", abbreviation: "PC", slug: "win" },
+      releaseDate: new Date("2015-05-19T00:00:00.000Z"),
+      precision: "day",
+    },
+  ]);
 });
 
 test("a parent_game_id pointing at a game we have not mirrored resolves to null", async () => {

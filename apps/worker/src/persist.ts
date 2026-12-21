@@ -83,6 +83,9 @@ export async function persistPage(db: Db, page: MappedPage): Promise<void> {
     await tx.delete(schema.gameScreenshots).where(inArray(schema.gameScreenshots.gameId, gameIds));
     await tx.delete(schema.gameGenres).where(inArray(schema.gameGenres.gameId, gameIds));
     await tx.delete(schema.gamePlatforms).where(inArray(schema.gamePlatforms.gameId, gameIds));
+    await tx
+      .delete(schema.gameReleaseDates)
+      .where(inArray(schema.gameReleaseDates.gameId, gameIds));
     await tx.delete(schema.gameCompanies).where(inArray(schema.gameCompanies.gameId, gameIds));
     await tx.delete(schema.gameSimilar).where(inArray(schema.gameSimilar.gameId, gameIds));
 
@@ -94,6 +97,9 @@ export async function persistPage(db: Db, page: MappedPage): Promise<void> {
     }
     if (page.gamePlatforms.length > 0) {
       await tx.insert(schema.gamePlatforms).values(page.gamePlatforms);
+    }
+    if (page.gameReleaseDates.length > 0) {
+      await tx.insert(schema.gameReleaseDates).values(page.gameReleaseDates);
     }
     if (page.gameCompanies.length > 0) {
       await tx.insert(schema.gameCompanies).values(page.gameCompanies);

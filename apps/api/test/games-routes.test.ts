@@ -451,3 +451,38 @@ test("an unclassified date is sent as an explicit null, not omitted", async () =
   >;
   expect(detail).toHaveProperty("releaseDatePrecision", null);
 });
+
+test("game details carry release dates per platform on the wire", async () => {
+  await seedGame(harness.db, { id: 348330, name: "Forza Horizon 6" });
+  await harness.db.insert(schema.platforms).values([
+    { id: 6, name: "PC (Microsoft Windows)", abbreviation: "PC", slug: "win" },
+    { id: 167, name: "PlayStation 5", abbreviation: "PS5", slug: "ps5" },
+  ]);
+  await harness.db.insert(schema.gameReleaseDates).values([
+    {
+      gameId: 348330,
+      platformId: 6,
+      releaseDate: new Date("2026-05-19T00:00:00Z"),
+      precision: "day",
+    },
+    { gameId: 348330, platformId: 167, releaseDate: null, precision: "none" },
+  ]);
+
+  const detail = (await (await callApi(harness.app, "/api/games/348330")).json()) as Record<
+    string,
+    unknown
+  >;
+
+  expect(detail.platformReleases).toEqual([
+    {
+      platform: { id: 6, name: "PC (Microsoft Windows)", abbreviation: "PC", slug: "win" },
+      date: "2026-05-19T00:00:00.000Z",
+      precision: "day",
+    },
+    {
+      platform: { id: 167, name: "PlayStation 5", abbreviation: "PS5", slug: "ps5" },
+      date: null,
+      precision: "none",
+    },
+  ]);
+});

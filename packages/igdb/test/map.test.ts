@@ -52,6 +52,48 @@ test("maps a fully populated game", () => {
   expect(page.screenshots).toEqual([{ gameId: 1942, imageId: "sc6l7z" }]);
   expect(page.gameGenres).toEqual([{ gameId: 1942, genreId: 12 }]);
   expect(page.gamePlatforms).toEqual([{ gameId: 1942, platformId: 6 }]);
+  expect(page.gameReleaseDates).toEqual([]);
+});
+
+test("maps release dates per listed platform", () => {
+  const page = mapGames([
+    {
+      ...FULL_GAME,
+      release_dates: [
+        {
+          id: 1,
+          date: 1431993600,
+          date_format: { id: 0, format: "YYYYMMDD" },
+          platform: 6,
+          status: 6,
+        },
+        { id: 2, date_format: { id: 7, format: "TBD" }, platform: 6, status: 1 },
+        { id: 3, date: 1431993600, date_format: { id: 0, format: "YYYYMMDD" }, platform: 48 },
+      ],
+    },
+  ]);
+
+  expect(page.gameReleaseDates).toEqual([
+    {
+      gameId: 1942,
+      platformId: 6,
+      releaseDate: new Date("2015-05-19T00:00:00.000Z"),
+      precision: "day",
+    },
+  ]);
+});
+
+test("a platform with no dated release maps to an undated row", () => {
+  const page = mapGames([
+    {
+      ...FULL_GAME,
+      release_dates: [{ id: 2, date_format: { id: 7, format: "TBD" }, platform: 6 }],
+    },
+  ]);
+
+  expect(page.gameReleaseDates).toEqual([
+    { gameId: 1942, platformId: 6, releaseDate: null, precision: "none" },
+  ]);
 });
 
 test("IGDB omits absent optional fields entirely", () => {

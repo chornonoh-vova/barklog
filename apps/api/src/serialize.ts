@@ -4,12 +4,14 @@ import type {
   EntitlementWire,
   GameDetailWire,
   GameSummaryWire,
+  PlatformReleaseWire,
 } from "@repo/contracts";
 import type {
   BacklogEntry,
   BacklogListItem,
   GameDetail,
   GameSummary,
+  PlatformRelease,
   SubscriptionRow,
 } from "@repo/db";
 
@@ -37,6 +39,10 @@ export function toGameSummary(row: GameSummary): GameSummaryWire {
   };
 }
 
+export function toPlatformRelease(row: PlatformRelease): PlatformReleaseWire {
+  return { platform: row.platform, date: iso(row.releaseDate), precision: row.precision };
+}
+
 export function toGameDetail(row: GameDetail): GameDetailWire {
   return {
     ...toGameSummary(row),
@@ -48,6 +54,7 @@ export function toGameDetail(row: GameDetail): GameDetailWire {
     platforms: row.platforms,
     developers: row.developers,
     publishers: row.publishers,
+    platformReleases: row.platformReleases.map(toPlatformRelease),
   };
 }
 
@@ -62,7 +69,13 @@ export function toBacklogEntry(entry: BacklogEntry): BacklogEntryWire {
 }
 
 export function toBacklogListItem(item: BacklogListItem): BacklogListItemWire {
-  return { ...toBacklogEntry(item), game: toGameSummary(item.game) };
+  return {
+    ...toBacklogEntry(item),
+    game: {
+      ...toGameSummary(item.game),
+      platformReleases: item.game.platformReleases.map(toPlatformRelease),
+    },
+  };
 }
 
 export function toEntitlement(row: SubscriptionRow): EntitlementWire {

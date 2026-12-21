@@ -110,6 +110,22 @@ export const gamePlatforms = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.platformId] })],
 );
 
+/** One per platform with a release (#154); a null date means the platform is not dated yet. */
+export const gameReleaseDates = pgTable(
+  "game_release_dates",
+  {
+    gameId: integer("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    platformId: integer("platform_id")
+      .notNull()
+      .references(() => platforms.id),
+    releaseDate: timestamp("release_date", { withTimezone: true }),
+    precision: datePrecision("precision").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.gameId, t.platformId] })],
+);
+
 export const gameCompanies = pgTable(
   "game_companies",
   {

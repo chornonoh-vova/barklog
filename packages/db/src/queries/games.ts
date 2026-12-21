@@ -7,6 +7,7 @@ import {
   gameCompanies,
   gameGenres,
   gamePlatforms,
+  gameReleaseDates,
   games,
   gameScreenshots,
   gameSimilar,
@@ -55,6 +56,42 @@ export interface PlatformRef extends NamedRef {
   abbreviation: string | null;
 }
 
+export interface PlatformRelease {
+  platform: PlatformRef;
+  releaseDate: Date | null;
+  precision: DatePrecisionValue;
+}
+
+export const PLATFORM_RELEASE_COLUMNS = {
+  gameId: gameReleaseDates.gameId,
+  platformId: platforms.id,
+  platformName: platforms.name,
+  platformAbbreviation: platforms.abbreviation,
+  platformSlug: platforms.slug,
+  releaseDate: gameReleaseDates.releaseDate,
+  precision: gameReleaseDates.precision,
+};
+
+export function toPlatformRelease(row: {
+  platformId: number;
+  platformName: string;
+  platformAbbreviation: string | null;
+  platformSlug: string;
+  releaseDate: Date | null;
+  precision: DatePrecisionValue;
+}): PlatformRelease {
+  return {
+    platform: {
+      id: row.platformId,
+      name: row.platformName,
+      abbreviation: row.platformAbbreviation,
+      slug: row.platformSlug,
+    },
+    releaseDate: row.releaseDate,
+    precision: row.precision,
+  };
+}
+
 export interface GameDetail extends GameSummary {
   summary: string | null;
   gameType: { id: number; name: string } | null;
@@ -64,6 +101,7 @@ export interface GameDetail extends GameSummary {
   platforms: PlatformRef[];
   developers: NamedRef[];
   publishers: NamedRef[];
+  platformReleases: PlatformRelease[];
 }
 
 export const GAME_SUMMARY_COLUMNS = {
@@ -222,7 +260,7 @@ export async function getGameDetail(db: Queryable, gameId: number): Promise<Game
   const row = rows[0];
   if (!row) return null;
 
-  const [screenshotRows, genreRows, platformRows, companyRows] = await Promise.all([
+  const [screenshotRows, genreRows, platformRows, companyRows, releaseRows] = await Promise.all([
     db
       .select({ imageId: gameScreenshots.imageId })
       .from(gameScreenshots)
@@ -257,6 +295,12 @@ export async function getGameDetail(db: Queryable, gameId: number): Promise<Game
       .innerJoin(companies, eq(gameCompanies.companyId, companies.id))
       .where(eq(gameCompanies.gameId, gameId))
       .orderBy(asc(companies.name)),
+    db
+      .select(PLATFORM_RELEASE_COLUMNS)
+      .from(gameReleaseDates)
+      .innerJoin(platforms, eq(gameReleaseDates.platformId, platforms.id))
+      .where(eq(gameReleaseDates.gameId, gameId))
+      .orderBy(asc(platforms.name)),
   ]);
 
   const toRef = (company: (typeof companyRows)[number]): NamedRef => ({
@@ -288,6 +332,7 @@ export async function getGameDetail(db: Queryable, gameId: number): Promise<Game
     platforms: platformRows,
     developers: companyRows.filter((company) => company.isDeveloper).map(toRef),
     publishers: companyRows.filter((company) => company.isPublisher).map(toRef),
+    platformReleases: releaseRows.map(toPlatformRelease),
   };
 }
 

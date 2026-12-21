@@ -30,6 +30,8 @@ export const igdbGameSchema = v.object({
         id: int,
         date: v.optional(int),
         date_format: v.optional(v.object({ id: int, format: v.string() })),
+        platform: v.optional(int),
+        status: v.optional(int),
       }),
     ),
   ),

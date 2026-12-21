@@ -1,5 +1,6 @@
 /**
- * Non-deprecated fields only — never add `category` or `status` back. The
+ * Non-deprecated fields only — never add the game's `category` or `status` back
+ * (`release_dates.status` is the current release status, not the deprecated one). The
  * nightly contract test fails the build if IGDB rejects anything here.
  */
 import { EROTIC_THEME_ID } from "./erotic-theme.js";
@@ -18,6 +19,8 @@ export const GAME_FIELDS = [
   "themes",
   "release_dates.date",
   "release_dates.date_format.format",
+  "release_dates.platform",
+  "release_dates.status",
   "game_type.id",
   "game_type.type",
   "cover.image_id",
