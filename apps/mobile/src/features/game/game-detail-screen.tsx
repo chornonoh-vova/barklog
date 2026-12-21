@@ -15,6 +15,7 @@ import { confirmRemove } from "@/features/game/confirm-remove";
 import { shareGame } from "@/features/game/share-game";
 import { SimilarGames } from "@/features/game/similar-games";
 import { COLUMN_GAP, detailIsSplit } from "@/ui/columns";
+import { useLocalToday } from "@/lib/use-local-today";
 import { useMeasuredWidth } from "@/ui/use-measured-width";
 
 export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => void }) {
@@ -25,6 +26,7 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
   const { width, fontScale, onLayout, sideInsets } = useMeasuredWidth();
   const split = detailIsSplit(width, fontScale);
   const { t } = useTranslation();
+  const today = useLocalToday();
 
   const gameData = game.data;
   const onShare = useCallback(() => {
@@ -61,7 +63,7 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
         {(data) => {
           const overview = (
             <>
-              <Hero game={data} />
+              <Hero game={data} today={today} />
 
               <EntryActions
                 entry={data.backlogEntry}

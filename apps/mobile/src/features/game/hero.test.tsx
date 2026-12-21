@@ -1,13 +1,18 @@
 import { render, screen } from "@testing-library/react-native";
 
 import { Hero } from "@/features/game/hero";
+import { toCalendarDay } from "@repo/release-dates";
+
 import { gameDetail } from "@test/fixtures";
 import { setWindow } from "@test/window";
+
+const TODAY = toCalendarDay("2026-12-21");
 
 describe("Hero", () => {
   it("shows the name, lead developer, year and genres, and rating", async () => {
     await render(
       <Hero
+        today={TODAY}
         game={gameDetail({
           name: "Hades",
           developers: [
@@ -28,7 +33,9 @@ describe("Hero", () => {
   });
 
   it("reads the rating out of 100 instead of the star glyph", async () => {
-    await render(<Hero game={gameDetail({ totalRating: 85, totalRatingCount: 1 })} />);
+    await render(
+      <Hero today={TODAY} game={gameDetail({ totalRating: 85, totalRatingCount: 1 })} />,
+    );
 
     expect(screen.getByLabelText("Rated 85 out of 100, from 1 rating")).toBeOnTheScreen();
   });
@@ -36,6 +43,7 @@ describe("Hero", () => {
   it("leaves out the lines IGDB has nothing for, and says TBA for no date", async () => {
     await render(
       <Hero
+        today={TODAY}
         game={gameDetail({
           name: "Mystery",
           developers: [],
@@ -54,10 +62,34 @@ describe("Hero", () => {
 
   it("puts the cover above the text at accessibility sizes", async () => {
     await setWindow({ fontScale: 2 });
-    await render(<Hero game={gameDetail({ name: "Hades" })} />);
+    await render(<Hero today={TODAY} game={gameDetail({ name: "Hades" })} />);
 
     const name = screen.getByText("Hades");
     // Name → info column → the cover-and-info row.
     expect(name.parent?.parent).toHaveStyle({ flexDirection: "column" });
+  });
+
+  it("counts down to a precise future date and says nothing once released", async () => {
+    await render(
+      <Hero
+        today={TODAY}
+        game={gameDetail({
+          firstReleaseDate: "2027-01-27T00:00:00.000Z",
+          releaseDatePrecision: "day",
+        })}
+      />,
+    );
+    expect(screen.getByText("In 37 days")).toBeOnTheScreen();
+
+    await render(
+      <Hero
+        today={TODAY}
+        game={gameDetail({
+          firstReleaseDate: "2020-09-17T00:00:00.000Z",
+          releaseDatePrecision: "day",
+        })}
+      />,
+    );
+    expect(screen.queryByText(/^In \d+ days?$/)).not.toBeOnTheScreen();
   });
 });

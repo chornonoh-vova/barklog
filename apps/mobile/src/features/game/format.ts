@@ -65,6 +65,23 @@ export function releaseDateRow(game: Dated, today: CalendarDay): { label: string
   };
 }
 
+/** Nothing when there is no date: the release date row already says "TBA". */
+export function countdownLine(game: Dated, today: CalendarDay): string | null {
+  const date = releaseDateOf(game);
+  const display = releaseDisplay(date, today);
+
+  switch (display.kind) {
+    case "countdown":
+      return i18n.t("game.countdown", { count: display.days });
+    case "releaseDay":
+      return i18n.t("game.releaseDay");
+    case "vague":
+      return formatReleaseDate(date, currentLanguage());
+    default:
+      return null;
+  }
+}
+
 /** "12,481 ratings" — shared by the visible and spoken rating lines. */
 const ratingsCount = (count: number) => i18n.t("game.ratingsCount", { count });
 
