@@ -1,18 +1,18 @@
 import type { GameDetailResponse } from "@repo/contracts";
+import type { CalendarDay } from "@repo/release-dates";
 import { PlatformColor, StyleSheet, Text, View } from "react-native";
 
 import { Cover } from "@/components/cover";
 import { countdownLine, metaLine, ratingLine, ratingLineSpoken } from "@/features/game/format";
-import { useLocalToday } from "@/lib/use-local-today";
 import { Type } from "@/ui/theme";
 import { useIsAccessibilitySize } from "@/ui/use-accessibility-size";
 
 const COVER_WIDTH = 132;
 
-export function Hero({ game }: { game: GameDetailResponse }) {
+export function Hero({ game, today }: { game: GameDetailResponse; today: CalendarDay }) {
   const meta = metaLine(game);
   const rating = ratingLine(game);
-  const countdown = countdownLine(game, useLocalToday());
+  const countdown = countdownLine(game, today);
   const developer = game.developers[0]?.name ?? null;
   const ax = useIsAccessibilitySize();
 

@@ -65,11 +65,7 @@ export function releaseDateRow(game: Dated, today: CalendarDay): { label: string
   };
 }
 
-/**
- * The line under the hero: "In 12 days", "Release day 🎉" or the vague label
- * ("Q3 2027"). Nothing once released, lapsed or when there is no date at all
- * (the release date row already says "TBA").
- */
+/** Nothing when there is no date: the release date row already says "TBA". */
 export function countdownLine(game: Dated, today: CalendarDay): string | null {
   const date = releaseDateOf(game);
   const display = releaseDisplay(date, today);
