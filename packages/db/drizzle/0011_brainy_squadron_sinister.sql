@@ -1,0 +1,1 @@
+CREATE INDEX "games_parent_game_idx" ON "games" USING btree ("parent_game_id") WHERE "games"."parent_game_id" is not null;

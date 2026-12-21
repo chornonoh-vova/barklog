@@ -13,7 +13,7 @@
  * these over the real module, so the rest pass through.
  * An `@expo/ui` upgrade that changes a prop's name changes it here too.
  */
-import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
+import { Children, isValidElement, useState, type ReactElement, type ReactNode } from "react";
 import { Pressable, Text as RNText, View } from "react-native";
 
 type Modifier = { $type: string; [param: string]: unknown };
@@ -49,10 +49,22 @@ function container(name: string) {
   return Container;
 }
 
+const isHeader = (modifiers?: Modifier[]) =>
+  (modifier(modifiers, "accessibilityAddTraits")?.traits as string[] | undefined)?.includes(
+    "isHeader",
+  ) === true;
+
 function Text({ modifiers, children }: Base) {
   if (isHidden(modifiers)) return null;
 
-  return <RNText accessibilityLabel={labelOf(modifiers)}>{children}</RNText>;
+  return (
+    <RNText
+      accessibilityLabel={labelOf(modifiers)}
+      accessibilityRole={isHeader(modifiers) ? "header" : undefined}
+    >
+      {children}
+    </RNText>
+  );
 }
 
 /** `children` is the custom title view and wins over `title`, as natively. */
@@ -206,6 +218,64 @@ function Picker({
   );
 }
 
+/** The label and value side by side, read as one element the way SwiftUI reads them. */
+function LabeledContent({ label, modifiers, children }: Base & { label?: string | ReactNode }) {
+  if (isHidden(modifiers)) return null;
+
+  return (
+    <View testID="swiftui-labeled-content" accessibilityLabel={labelOf(modifiers)}>
+      {typeof label === "string" ? <RNText>{label}</RNText> : label}
+      {children}
+    </View>
+  );
+}
+
+function DisclosureGroupLabel({ children }: { children?: ReactNode }) {
+  return <>{children}</>;
+}
+
+/** A button that shows its content when expanded, controlled or not, like SwiftUI's. */
+function DisclosureGroupView({
+  label,
+  isExpanded,
+  onIsExpandedChange,
+  modifiers,
+  children,
+}: Base & {
+  label?: string;
+  isExpanded?: boolean;
+  onIsExpandedChange?: (isExpanded: boolean) => void;
+}) {
+  const [own, setOwn] = useState(false);
+  if (isHidden(modifiers)) return null;
+
+  const expanded = isExpanded ?? own;
+  const items = Children.toArray(children);
+  const custom = items.find(
+    (child) => isValidElement(child) && child.type === DisclosureGroupLabel,
+  );
+  const content = items.filter((child) => child !== custom);
+
+  return (
+    <View testID="swiftui-disclosure-group">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={labelOf(modifiers)}
+        accessibilityState={{ expanded }}
+        onPress={() => {
+          setOwn(!expanded);
+          onIsExpandedChange?.(!expanded);
+        }}
+      >
+        {label === undefined ? custom : <RNText>{label}</RNText>}
+      </Pressable>
+      {expanded ? content : null}
+    </View>
+  );
+}
+
+const DisclosureGroup = Object.assign(DisclosureGroupView, { Label: DisclosureGroupLabel });
+
 function ProgressView() {
   return <View accessible accessibilityRole="progressbar" />;
 }
@@ -238,9 +308,11 @@ export const Form = container("Form");
 export const ScrollView = container("ScrollView");
 export {
   Button,
+  DisclosureGroup,
   Divider,
   Image,
   Label,
+  LabeledContent,
   Link,
   Menu,
   Picker,

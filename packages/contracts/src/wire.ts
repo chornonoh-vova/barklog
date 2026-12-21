@@ -33,7 +33,7 @@ export interface PlatformReleaseWire {
 export interface GameDetailWire extends GameSummaryWire {
   summary: string | null;
   gameType: { id: number; name: string } | null;
-  parentGame: { id: number; name: string } | null;
+  parentGame: GameSummaryWire | null;
   screenshots: string[];
   genres: NamedRef[];
   platforms: PlatformRef[];

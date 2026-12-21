@@ -1,8 +1,12 @@
-import { SIMILAR_LIMIT_DEFAULT, type GameListResponse } from "@repo/contracts";
+import {
+  EXPANSIONS_LIMIT_DEFAULT,
+  SIMILAR_LIMIT_DEFAULT,
+  type GameListResponse,
+} from "@repo/contracts";
 import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 
-import { SimilarGames } from "@/features/game/similar-games";
-import { gameList } from "@test/fixtures";
+import { Expansions, SimilarGames } from "@/features/game/game-shelves";
+import { gameList, gameSummary } from "@test/fixtures";
 import { shelfInsets } from "@test/queries";
 import { fakeEndpoints, renderWithProviders } from "@test/render";
 import { DUO_INSETS } from "@test/window";
@@ -63,5 +67,28 @@ describe("SimilarGames", () => {
       content: { left: 16, right: 76 },
       title: { left: 16, right: 76 },
     });
+  });
+});
+
+describe("Expansions", () => {
+  it("asks for the game's expansions and shows them under their own title", async () => {
+    const api = fakeEndpoints({
+      gameExpansions: async () =>
+        gameList(
+          gameSummary({
+            id: 12503,
+            name: "Blood and Wine",
+            firstReleaseDate: "2016-05-31T00:00:00.000Z",
+          }),
+        ),
+    });
+    const onPressGame = jest.fn();
+    await renderWithProviders(<Expansions gameId={1942} onPressGame={onPressGame} />, { api });
+
+    expect(await screen.findByRole("header", { name: "Expansions & DLC" })).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole("button", { name: "Blood and Wine, 2016" }));
+
+    expect(onPressGame).toHaveBeenCalledWith(12503);
+    expect(api.gameExpansions).toHaveBeenCalledWith(1942, { limit: EXPANSIONS_LIMIT_DEFAULT });
   });
 });

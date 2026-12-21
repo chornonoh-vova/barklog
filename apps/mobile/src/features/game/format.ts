@@ -15,6 +15,7 @@ import {
 import type { SFSymbol } from "sf-symbols-typescript";
 
 import { currentLanguage, i18n } from "@/lib/i18n/instance";
+import { localToday } from "@/lib/today";
 
 const STATUS_SYMBOLS: Record<BacklogStatus, SFSymbol> = {
   waiting: "clock",
@@ -98,7 +99,6 @@ export interface PlatformReleaseRow {
   platformId: number;
   platform: string;
   value: string;
-  released: boolean;
   spoken: string;
 }
 
@@ -124,11 +124,27 @@ export function platformReleaseRows(
         platformId: platform.id,
         platform: name,
         value,
-        released,
         spoken: `${name}, ${releaseCaption(released)}, ${value}`,
       };
     }) ?? null
   );
+}
+
+export function backlogDateRows(entry: {
+  addedAt: string;
+  updatedAt: string;
+}): { label: string; value: string }[] {
+  const row = (label: string, iso: string) => {
+    const at = new Date(iso);
+    if (Number.isNaN(at.getTime())) return [];
+    const date = { day: localToday(at), precision: "day" } as const;
+    return [{ label, value: formatReleaseDate(date, currentLanguage()) }];
+  };
+
+  return [
+    ...row(i18n.t("game.added"), entry.addedAt),
+    ...row(i18n.t("game.lastChanged"), entry.updatedAt),
+  ];
 }
 
 /** "12,481 ratings" — shared by the visible and spoken rating lines. */

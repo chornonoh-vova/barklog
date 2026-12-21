@@ -36,8 +36,8 @@ import {
   ROW_SPACING,
   SECONDARY,
   useRowShape,
-} from "@/features/profile/row-styles";
-import { ActionRow, Chevron, ExternalLinkRow, NavigationRow } from "@/features/profile/rows";
+} from "@/components/grouped/row-styles";
+import { ActionRow, Chevron, ExternalLinkRow, NavigationRow } from "@/components/grouped/rows";
 import { SettingsIcon } from "@/features/profile/settings-icon";
 import { StatsSection } from "@/features/profile/stats-section";
 import { useAccountActions } from "@/features/profile/use-account-actions";

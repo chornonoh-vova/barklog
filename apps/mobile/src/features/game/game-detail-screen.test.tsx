@@ -252,6 +252,29 @@ describe("GameDetailScreen", () => {
     expect(onOpenGame).toHaveBeenCalledWith(3);
   });
 
+  it("leads a DLC back to its main game", async () => {
+    const api = fakeEndpoints({
+      getGame: async () =>
+        gameDetail({
+          id: 12503,
+          name: "Blood and Wine",
+          parentGame: gameSummary({
+            id: 1942,
+            name: "The Witcher 3",
+            firstReleaseDate: "2015-05-19T00:00:00.000Z",
+          }),
+        }),
+      similarGames: async () => gameList(),
+      gameExpansions: async () => gameList(),
+    });
+    await renderRouterWithProviders(routes, { initialUrl: "/game/12503", api });
+
+    expect(await screen.findByRole("header", { name: "Main Game" })).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole("button", { name: "The Witcher 3, 2015" }));
+
+    expect(onOpenGame).toHaveBeenCalledWith(1942);
+  });
+
   it("stacks the facts below the screenshots on a phone", async () => {
     await renderDetail([gameDetail({ id: 7, screenshots: ["shot"] })]);
     await screen.findByText("Summary");

@@ -12,8 +12,8 @@ import { StyleSheet } from "react-native";
 import { Mascot } from "@/components/mascot";
 import { ABOUT_LINKS } from "@/features/profile/about-links";
 import { versionLine } from "@/features/profile/profile-rows";
-import { PRIMARY, SECONDARY } from "@/features/profile/row-styles";
-import { ExternalLinkRow } from "@/features/profile/rows";
+import { PRIMARY, SECONDARY } from "@/components/grouped/row-styles";
+import { ExternalLinkRow } from "@/components/grouped/rows";
 
 /** The version is the binary's (`expo-application`), so an OTA update never changes it. */
 export function AboutScreen() {

@@ -283,14 +283,12 @@ describe("platformReleaseRows", () => {
         platformId: 6,
         platform: "PC",
         value: "19 May 2026",
-        released: true,
         spoken: "PC, Released, 19 May 2026",
       },
       {
         platformId: 130,
         platform: "Nintendo Switch",
         value: "Q3 2027",
-        released: false,
         spoken: "Nintendo Switch, Release date, Q3 2027",
       },
     ]);

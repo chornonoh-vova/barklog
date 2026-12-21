@@ -1,10 +1,11 @@
 import { daysBetween, localDay, releaseDisplay, toReleaseDate } from "@repo/release-dates";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, expect, inject, test } from "vitest";
 
 import { createDb } from "../src/client.js";
 import {
   gameExists,
+  gameExpansions,
   gamesBySlug,
   getGameDetail,
   popularGames,
@@ -538,4 +539,74 @@ test("gamesBySlug honours the limit and returns nothing for an unmirrored slug",
 
   expect(await gamesBySlug(db, "same", 1)).toHaveLength(1);
   expect(await gamesBySlug(db, "never-mirrored", 15)).toEqual([]);
+});
+
+test("details carry the base game as a summary", async () => {
+  await seed([
+    {
+      id: 1942,
+      name: "The Witcher 3: Wild Hunt",
+      count: 4021,
+      releaseDate: new Date("2015-05-19T00:00:00Z"),
+    },
+    { id: 12503, name: "Blood and Wine", count: 900, typeId: 1 },
+  ]);
+  await db.update(schema.games).set({ parentGameId: 1942 }).where(eq(schema.games.id, 12503));
+
+  const detail = await getGameDetail(db, 12503);
+
+  expect(detail?.parentGame).toEqual({
+    id: 1942,
+    name: "The Witcher 3: Wild Hunt",
+    slug: "the-witcher-3-wild-hunt",
+    coverImageId: "co1942",
+    firstReleaseDate: new Date("2015-05-19T00:00:00Z"),
+    releaseDatePrecision: "day",
+    totalRating: 85,
+    totalRatingCount: 4021,
+  });
+});
+
+test("expansions are a game's DLC and expansions only, oldest first, undated last", async () => {
+  await db
+    .insert(schema.gameTypes)
+    .values([
+      { id: 2, name: "Expansion" },
+      { id: 5, name: "Mod" },
+      { id: 14, name: "Update" },
+    ])
+    .onConflictDoNothing();
+  await seed([
+    { id: 1942, name: "The Witcher 3: Wild Hunt", count: 4021 },
+    {
+      id: 1,
+      name: "Blood and Wine",
+      count: 900,
+      typeId: 2,
+      releaseDate: new Date("2016-05-31T00:00:00Z"),
+    },
+    {
+      id: 2,
+      name: "Hearts of Stone",
+      count: 900,
+      typeId: 2,
+      releaseDate: new Date("2015-10-13T00:00:00Z"),
+    },
+    { id: 3, name: "New Quest Contract", count: 10, typeId: 1 },
+    { id: 4, name: "Redux", count: 50, typeId: 5 },
+    { id: 5, name: "Next-Gen Update", count: 50, typeId: 14 },
+    { id: 6, name: "Someone Else's DLC", count: 50, typeId: 1 },
+  ]);
+  await db
+    .update(schema.games)
+    .set({ parentGameId: 1942 })
+    .where(sql`${schema.games.id} in (1, 2, 3, 4, 5)`);
+
+  const expansions = await gameExpansions(db, { gameId: 1942, limit: 10 });
+  expect(expansions.map((game) => game.name)).toEqual([
+    "Hearts of Stone",
+    "Blood and Wine",
+    "New Quest Contract",
+  ]);
+  expect(await gameExpansions(db, { gameId: 1942, limit: 1 })).toHaveLength(1);
 });

@@ -67,6 +67,9 @@ export const games = pgTable(
     index("games_popular_idx")
       .on(sql`${t.totalRatingCount} DESC`)
       .where(sql`${t.totalRatingCount} > 50`),
+    index("games_parent_game_idx")
+      .on(t.parentGameId)
+      .where(sql`${t.parentGameId} is not null`),
     index("games_release_date_idx")
       .on(t.firstReleaseDate)
       .where(sql`${t.firstReleaseDate} is not null`),

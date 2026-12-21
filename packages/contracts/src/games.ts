@@ -36,6 +36,12 @@ export const gameIdPathSchema = v.object({ gameId });
 
 export const SIMILAR_LIMIT_DEFAULT = 12;
 
+export const EXPANSIONS_LIMIT_DEFAULT = 20;
+
+export const expansionsQuerySchema = v.object({
+  limit: v.optional(integerFrom(1, SEARCH_LIMIT_MAX), EXPANSIONS_LIMIT_DEFAULT),
+});
+
 export const similarQuerySchema = v.object({
   limit: v.optional(integerFrom(1, SEARCH_LIMIT_MAX), SIMILAR_LIMIT_DEFAULT),
 });

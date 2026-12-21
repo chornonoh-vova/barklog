@@ -5,15 +5,15 @@ import { PlatformColor, ScrollView, StyleSheet, View } from "react-native";
 
 import { useBacklogEntry, useGame } from "@/lib/api/hooks";
 import { QueryBoundary } from "@/components/query-boundary";
-import { DetailRows } from "@/features/game/detail-rows";
 import { EntryActions } from "@/features/game/entry-actions";
 import { ExpandableSummary } from "@/features/game/expandable-summary";
+import { GameFacts } from "@/features/game/game-facts";
 import { Hero } from "@/features/game/hero";
 import { IgdbAttribution } from "@/features/game/igdb-attribution";
 import { Screenshots } from "@/features/game/screenshots";
 import { confirmRemove } from "@/features/game/confirm-remove";
 import { shareGame } from "@/features/game/share-game";
-import { SimilarGames } from "@/features/game/similar-games";
+import { Expansions, MainGame, SimilarGames } from "@/features/game/game-shelves";
 import { COLUMN_GAP, detailIsSplit } from "@/ui/columns";
 import { useLocalToday } from "@/lib/use-local-today";
 import { useMeasuredWidth } from "@/ui/use-measured-width";
@@ -95,7 +95,7 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
                   <View style={styles.split}>
                     <View style={styles.primary}>{overview}</View>
                     <View style={styles.secondary}>
-                      <DetailRows game={data} today={today} />
+                      <GameFacts game={data} today={today} />
                     </View>
                   </View>
                 ) : (
@@ -107,10 +107,15 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
 
               {split ? null : (
                 <View style={sideInsets}>
-                  <DetailRows game={data} today={today} />
+                  <GameFacts game={data} today={today} />
                 </View>
               )}
 
+              {data.parentGame === null ? (
+                <Expansions gameId={gameId} onPressGame={onOpenGame} />
+              ) : (
+                <MainGame game={data.parentGame} onPressGame={onOpenGame} />
+              )}
               <SimilarGames gameId={gameId} onPressGame={onOpenGame} />
 
               <View style={sideInsets}>

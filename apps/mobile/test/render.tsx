@@ -31,6 +31,7 @@ export function fakeEndpoints(overrides: Partial<Endpoints> = {}): FakeEndpoints
     gameFeed: unexpected("gameFeed"),
     getGame: unexpected("getGame"),
     similarGames: unexpected("similarGames"),
+    gameExpansions: unexpected("gameExpansions"),
     identifyShare: unexpected("identifyShare"),
     listBacklog: jest.fn(async () => backlogList()),
     upsertBacklogEntry: unexpected("upsertBacklogEntry"),

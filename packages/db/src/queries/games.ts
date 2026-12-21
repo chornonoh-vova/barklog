@@ -85,7 +85,7 @@ export const PLATFORM_RELEASE_ORDER = asc(platforms.name);
 export interface GameDetail extends GameSummary {
   summary: string | null;
   gameType: { id: number; name: string } | null;
-  parentGame: { id: number; name: string } | null;
+  parentGame: GameSummary | null;
   screenshots: string[];
   genres: NamedRef[];
   platforms: PlatformRef[];
@@ -238,8 +238,16 @@ export async function getGameDetail(db: Queryable, gameId: number): Promise<Game
       summary: games.summary,
       gameTypeId: gameTypes.id,
       gameTypeName: gameTypes.name,
-      parentGameId: parent.id,
-      parentGameName: parent.name,
+      parentGame: {
+        id: parent.id,
+        name: parent.name,
+        slug: parent.slug,
+        coverImageId: parent.coverImageId,
+        firstReleaseDate: parent.firstReleaseDate,
+        releaseDatePrecision: parent.releaseDatePrecision,
+        totalRating: parent.totalRating,
+        totalRatingCount: parent.totalRatingCount,
+      },
     })
     .from(games)
     .leftJoin(gameTypes, eq(games.gameTypeId, gameTypes.id))
@@ -310,10 +318,7 @@ export async function getGameDetail(db: Queryable, gameId: number): Promise<Game
       row.gameTypeId === null || row.gameTypeName === null
         ? null
         : { id: row.gameTypeId, name: row.gameTypeName },
-    parentGame:
-      row.parentGameId === null || row.parentGameName === null
-        ? null
-        : { id: row.parentGameId, name: row.parentGameName },
+    parentGame: row.parentGame,
     screenshots: screenshotRows.map((screenshot) => screenshot.imageId),
     genres: genreRows,
     platforms: platformRows,
@@ -321,6 +326,26 @@ export async function getGameDetail(db: Queryable, gameId: number): Promise<Game
     publishers: companyRows.filter((company) => company.isPublisher).map(toRef),
     platformReleases: releaseRows.map(({ gameId: _gameId, ...release }) => release),
   };
+}
+
+/** DLC, Expansion, Standalone Expansion, Episode, Season, Expanded Game, Pack / Addon; not mods or updates. */
+export const ADD_ON_GAME_TYPE_IDS = [1, 2, 4, 6, 7, 10, 13] as const;
+
+export async function gameExpansions(
+  db: Queryable,
+  options: { gameId: number; limit: number },
+): Promise<GameSummary[]> {
+  return db
+    .select(GAME_SUMMARY_COLUMNS)
+    .from(games)
+    .where(
+      and(
+        eq(games.parentGameId, options.gameId),
+        inArray(games.gameTypeId, [...ADD_ON_GAME_TYPE_IDS]),
+      ),
+    )
+    .orderBy(sql`${games.firstReleaseDate} ASC NULLS LAST`, asc(games.id))
+    .limit(options.limit);
 }
 
 export async function similarGames(
