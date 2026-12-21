@@ -10,12 +10,16 @@ Release alerts are delivered by the server through the Expo Push Service, not sc
 
 A release alert belongs to a backlog entry and is deleted with it, so only backlog games can produce notifications. Each alert records what the user was last told; a scheduler compares the mirror against that record inside the user's alert window (the chosen local time to four hours later, never past midnight), rather than diffing consecutive syncs. Missed runs and failed sends retry within the window, several changes between runs produce one notification about the final state, a game is notified at most once per local day, and nothing is sent at night. A finished alert re-arms silently when the game gets a precise date in the future again, so a delay after release day is still covered. Only a precise (day) release date is ever announced or counted down; vague dates are never presented as a day.
 
+Amended on 2026-12-21 ([#157](https://github.com/chornonoh-vova/barklog/issues/157)): an alert follows either the game's release date ("Any platform", the default) or the earliest release date of the platforms the user picked, because a game can be out on some platforms and still upcoming on others. The scheduler compares that date against last-told exactly as before; platforms never enter the transition rules. Regions are not distinguished, and a platform IGDB does not list for the game cannot be picked.
+
 Push device registrations belong to a user and are reassigned when another account registers the same token; the app registers whenever the signed-in user changes. Sign-out removes the registration on a best-effort basis before the session ends, extending the [account-switch isolation](0004-account-switch-isolation.md) rule to notifications.
 
 ## Rejected alternatives
 
 - Local notifications scheduled on the device: no way to learn date changes while the app is closed, and the 64 pending-notification limit.
 - Diffing each sync's changes into notification events: couples the sync to delivery and loses changes when a send fails.
+- One alert per platform: a user on two platforms would get two notifications about the same game; following the earliest picked platform answers "when can I play it" once.
+- Always following the game's first release: useless for a player whose platform comes later.
 
 ## Known limits
 
