@@ -5,7 +5,7 @@ import { i18n } from "@/lib/i18n/instance";
 // iOS takes the hidden-preview placeholder from the category.
 const CATEGORIES = ["release-day", "release-update"];
 
-export function configureNotifications(): void {
+export async function configureNotifications(): Promise<void> {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: false,
@@ -15,8 +15,9 @@ export function configureNotifications(): void {
     }),
   });
 
+  // One at a time: concurrent calls overwrite each other's category.
   for (const category of CATEGORIES) {
-    Notifications.setNotificationCategoryAsync(category, [], {
+    await Notifications.setNotificationCategoryAsync(category, [], {
       previewPlaceholder: i18n.t("notifications.previewPlaceholder"),
     }).catch(() => {
       // Only the placeholder is lost.

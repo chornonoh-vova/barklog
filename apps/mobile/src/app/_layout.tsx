@@ -24,7 +24,7 @@ import { prefersSheet } from "@/ui/columns";
 import { WidgetSync } from "@/features/widgets/widget-sync";
 
 // At import time: until a handler is set, a notification shows a banner.
-configureNotifications();
+void configureNotifications();
 
 function RootLayout() {
   const colorScheme = useColorScheme();
