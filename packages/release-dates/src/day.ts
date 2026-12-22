@@ -68,6 +68,31 @@ export function localDay(instant: Date | string, timeZone: string): CalendarDay 
   return toCalendarDay(`${fields.year}-${fields.month}-${fields.day}`);
 }
 
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
+function clockFor(timeZone: string): Intl.DateTimeFormat {
+  let clock = clocks.get(timeZone);
+  if (!clock) {
+    clock = new Intl.DateTimeFormat("en-u-nu-latn", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    clocks.set(timeZone, clock);
+  }
+  return clock;
+}
+
+/** The wall-clock time in an IANA zone, as minutes after midnight (0–1439); throws `RangeError`. */
+export function localMinutes(instant: Date | string, timeZone: string): number {
+  const fields: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
+  for (const { type, value } of clockFor(timeZone).formatToParts(toInstant(instant))) {
+    fields[type] = value;
+  }
+  return Number(fields.hour) * 60 + Number(fields.minute);
+}
+
 /** Whole calendar days from `from` to `to`: positive when `to` is later. */
 export function daysBetween(from: CalendarDay, to: CalendarDay): number {
   return (Date.parse(to) - Date.parse(from)) / MS_PER_DAY;

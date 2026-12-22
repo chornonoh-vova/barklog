@@ -12,6 +12,8 @@ Pure functions, no runtime dependencies beyond `@repo/contracts` types.
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `toReleaseDate(firstReleaseDate, precision)` | The wire/DB pair as `{ day, precision }`; `day` is the UTC calendar day, `null` precision is unclassified |
 | `localDay(instant, timeZone)`                | A user's calendar day in an IANA zone (`"UTC"` when unknown)                                              |
+| `localMinutes(instant, timeZone)`            | The wall-clock time in an IANA zone, in minutes after midnight                                            |
+| `dueAlertRun(user, now)`                     | The user's local day when their release alerts should run now, or `null`                                  |
 | `daysBetween(from, to)`                      | Whole calendar days between two days                                                                      |
 | `toCalendarDay(value)`                       | Validates a `YYYY-MM-DD` string, such as a Postgres `date`                                                |
 | `releaseDisplay(date, today)`                | Exactly one of `countdown`, `releaseDay`, `released`, `vague`, `unannounced`, `lapsed`                    |

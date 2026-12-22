@@ -1,7 +1,13 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import { daysBetween, localDay, toCalendarDay, type CalendarDay } from "../src/index.js";
+import {
+  daysBetween,
+  localDay,
+  localMinutes,
+  toCalendarDay,
+  type CalendarDay,
+} from "../src/index.js";
 import { calendarDay, instant } from "./arbitraries.js";
 
 const day = toCalendarDay;
@@ -179,5 +185,37 @@ describe("localDay", () => {
         expect(spread).toBeLessThanOrEqual(2);
       }),
     );
+  });
+});
+
+describe("localMinutes", () => {
+  const morning = "2027-01-15T07:30:00Z";
+
+  it.each([
+    ["UTC", morning, 450],
+    ["Europe/Berlin", morning, 510],
+    ["Asia/Kathmandu", morning, 795],
+    ["UTC", "2027-01-15T00:00:00Z", 0],
+    ["UTC", "2027-01-15T23:59:59Z", 1439],
+    // Berlin skips 02:00–03:00 on 2027-03-28.
+    ["Europe/Berlin", "2027-03-28T00:59:00Z", 119],
+    ["Europe/Berlin", "2027-03-28T01:00:00Z", 180],
+  ] as const)("reads the wall clock in %s at %s", (zone, at, minutes) => {
+    expect(localMinutes(at, zone)).toBe(minutes);
+  });
+
+  it("is always a minute of the day", () => {
+    fc.assert(
+      fc.property(instant, fc.constantFrom(...zones), (at, zone) => {
+        const minutes = localMinutes(at, zone);
+        expect(Number.isInteger(minutes)).toBe(true);
+        expect(minutes).toBeGreaterThanOrEqual(0);
+        expect(minutes).toBeLessThan(1440);
+      }),
+    );
+  });
+
+  it("rejects an unknown zone", () => {
+    expect(() => localMinutes(morning, "Mars/Olympus")).toThrow(RangeError);
   });
 });

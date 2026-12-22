@@ -2,13 +2,14 @@
 export {
   ALERT_WINDOW_MINUTES,
   alertWindow,
+  dueAlertRun,
   evaluateAlert,
   initialAlert,
   type AlertEvaluation,
   type AlertNotification,
   type AlertState,
 } from "./alert.js";
-export { daysBetween, localDay, toCalendarDay, type CalendarDay } from "./day.js";
+export { daysBetween, localDay, localMinutes, toCalendarDay, type CalendarDay } from "./day.js";
 export {
   isUpcoming,
   releaseDisplay,

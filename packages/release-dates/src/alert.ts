@@ -1,4 +1,4 @@
-import { daysBetween, type CalendarDay } from "./day.js";
+import { daysBetween, localDay, localMinutes, type CalendarDay } from "./day.js";
 import type { ReleaseDate } from "./release.js";
 
 /**
@@ -100,4 +100,22 @@ export function alertWindow(alertMinutes: number): { start: number; end: number 
     start: alertMinutes,
     end: Math.min(alertMinutes + ALERT_WINDOW_MINUTES, MINUTES_PER_DAY),
   };
+}
+
+/**
+ * The user's local day when their alerts should run now: inside the alert window and not yet
+ * run that day. `null` otherwise. Throws `RangeError` for an unknown time zone.
+ */
+export function dueAlertRun(
+  user: { alertMinutes: number; timeZone: string; lastRunOn: CalendarDay | null },
+  now: Date,
+): { today: CalendarDay; minutesToMidnight: number } | null {
+  const today = localDay(now, user.timeZone);
+  if (user.lastRunOn !== null && daysBetween(user.lastRunOn, today) <= 0) return null;
+
+  const minutes = localMinutes(now, user.timeZone);
+  const { start, end } = alertWindow(user.alertMinutes);
+  if (minutes < start || minutes >= end) return null;
+
+  return { today, minutesToMidnight: MINUTES_PER_DAY - minutes };
 }
