@@ -176,7 +176,7 @@ const fakeNotification = (data: NotificationData): FakeNotification => ({
   request: { identifier: "notification-1", content: { data } },
 });
 
-const permission = { granted: false };
+const permission = { granted: false, status: "undetermined" };
 
 export const notifications = {
   permission,
@@ -194,6 +194,7 @@ export const notifications = {
 
 export const expoNotifications = {
   DEFAULT_ACTION_IDENTIFIER: DEFAULT_ACTION,
+  PermissionStatus: { DENIED: "denied", GRANTED: "granted", UNDETERMINED: "undetermined" },
   ...notifications,
   addNotificationReceivedListener: (listener: (notification: FakeNotification) => void) => {
     receivedListeners.add(listener);
@@ -238,7 +239,7 @@ export function resetNative(): void {
     imageUrl: "https://img.example/ada.png",
     delete: jest.fn(async () => {}),
   };
-  permission.granted = false;
+  Object.assign(permission, { granted: false, status: "undetermined" });
   receivedListeners.clear();
   responseListeners.clear();
   lastResponse = null;

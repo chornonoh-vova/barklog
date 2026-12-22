@@ -38,6 +38,7 @@ import {
   useRowShape,
 } from "@/components/grouped/row-styles";
 import { ActionRow, Chevron, ExternalLinkRow, NavigationRow } from "@/components/grouped/rows";
+import { ReleaseAlertsSection } from "@/features/profile/release-alerts-section";
 import { SettingsIcon } from "@/features/profile/settings-icon";
 import { StatsSection } from "@/features/profile/stats-section";
 import { useAccountActions } from "@/features/profile/use-account-actions";
@@ -93,6 +94,8 @@ export function ProfileScreen({
           />
         )}
       </ProfileSection>
+
+      <ReleaseAlertsSection />
 
       <StatsSection onOpenStatus={onOpenStatus} onFindGames={onFindGames} />
     </>

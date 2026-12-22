@@ -278,5 +278,13 @@
   },
   "notifications": {
     "previewPlaceholder": "Novedad de lanzamiento"
+  },
+  "releaseAlerts": {
+    "title": "Avisos de lanzamiento",
+    "time": "Hora de los avisos",
+    "window": "Los avisos de lanzamiento llegan de {{start}} a {{end}}.",
+    "windowToMidnight": "Los avisos de lanzamiento llegan de {{start}} a medianoche.",
+    "notificationsOff": "Las notificaciones están desactivadas",
+    "openSettings": "Abrir Ajustes"
   }
 }

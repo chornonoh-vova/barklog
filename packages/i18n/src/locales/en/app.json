@@ -272,5 +272,13 @@
   },
   "notifications": {
     "previewPlaceholder": "Release update"
+  },
+  "releaseAlerts": {
+    "title": "Release alerts",
+    "time": "Alert time",
+    "window": "Release alerts arrive between {{start}} and {{end}}.",
+    "windowToMidnight": "Release alerts arrive between {{start}} and midnight.",
+    "notificationsOff": "Notifications are off",
+    "openSettings": "Open Settings"
   }
 }

@@ -272,5 +272,13 @@
   },
   "notifications": {
     "previewPlaceholder": "Neuigkeit zum Release"
+  },
+  "releaseAlerts": {
+    "title": "Release-Benachrichtigungen",
+    "time": "Uhrzeit",
+    "window": "Release-Benachrichtigungen kommen zwischen {{start}} und {{end}}.",
+    "windowToMidnight": "Release-Benachrichtigungen kommen zwischen {{start}} und Mitternacht.",
+    "notificationsOff": "Mitteilungen sind aus",
+    "openSettings": "Einstellungen öffnen"
   }
 }

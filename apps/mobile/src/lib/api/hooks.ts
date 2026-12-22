@@ -1,5 +1,6 @@
 import {
   keepPreviousData,
+  useMutation,
   useQuery,
   useQueryClient,
   type UseQueryResult,
@@ -22,7 +23,7 @@ import { Alert } from "react-native";
 
 import { createEntryWrites, type EntryWriteEffects } from "@/features/backlog/entry-writes";
 import { openPaywall } from "@/features/paywall/open-paywall";
-import { playHaptic } from "@/lib/haptics/play";
+import { playDecisionHaptic, playHaptic } from "@/lib/haptics/play";
 
 import { errorCopy } from "./error-copy";
 import { keys } from "./keys";
@@ -146,6 +147,28 @@ export function useMe(): UseQueryResult<MeResponse> {
   const api = useApi();
 
   return useQuery({ queryKey: keys.me(), queryFn: () => api.getMe() });
+}
+
+/** `minutes` is the picked time while it saves, then the server's. */
+export function useReleaseAlertTime(): {
+  minutes: number | undefined;
+  save: (minutes: number) => void;
+} {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  const saved = useMe().data?.releaseAlertMinutes;
+  const { mutate, isPending, variables } = useMutation({
+    mutationFn: (releaseAlertMinutes: number) => api.updateSettings({ releaseAlertMinutes }),
+    // Quick changes save in the order they were picked.
+    scope: { id: "release-alert-time" },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.me() }),
+    onError: (error) => {
+      playDecisionHaptic({ kind: "writeFailed" });
+      alertOnMutationError(error);
+    },
+  });
+
+  return { minutes: isPending ? variables : saved, save: mutate };
 }
 
 /**
