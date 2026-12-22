@@ -149,7 +149,6 @@ export function useMe(): UseQueryResult<MeResponse> {
   return useQuery({ queryKey: keys.me(), queryFn: () => api.getMe() });
 }
 
-/** `minutes` is the picked time while it saves, then the server's. */
 export function useReleaseAlertTime(): {
   minutes: number | undefined;
   save: (minutes: number) => void;
@@ -159,7 +158,7 @@ export function useReleaseAlertTime(): {
   const saved = useMe().data?.releaseAlertMinutes;
   const { mutate, isPending, variables } = useMutation({
     mutationFn: (releaseAlertMinutes: number) => api.updateSettings({ releaseAlertMinutes }),
-    // Quick changes save in the order they were picked.
+    // Serializes quick changes.
     scope: { id: "release-alert-time" },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.me() }),
     onError: (error) => {

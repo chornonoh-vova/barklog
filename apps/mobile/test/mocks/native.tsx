@@ -176,12 +176,13 @@ const fakeNotification = (data: NotificationData): FakeNotification => ({
   request: { identifier: "notification-1", content: { data } },
 });
 
-const permission = { granted: false, status: "undetermined" };
+const permission = { status: "undetermined" };
+const readPermission = async () => ({ ...permission, granted: permission.status === "granted" });
 
 export const notifications = {
   permission,
-  getPermissionsAsync: jest.fn(async () => ({ ...permission })),
-  requestPermissionsAsync: jest.fn(async () => ({ ...permission })),
+  getPermissionsAsync: jest.fn(readPermission),
+  requestPermissionsAsync: jest.fn(readPermission),
   getExpoPushTokenAsync: jest.fn(async () => ({
     type: "expo" as const,
     data: "ExponentPushToken[test]",
@@ -239,7 +240,7 @@ export function resetNative(): void {
     imageUrl: "https://img.example/ada.png",
     delete: jest.fn(async () => {}),
   };
-  Object.assign(permission, { granted: false, status: "undetermined" });
+  permission.status = "undetermined";
   receivedListeners.clear();
   responseListeners.clear();
   lastResponse = null;

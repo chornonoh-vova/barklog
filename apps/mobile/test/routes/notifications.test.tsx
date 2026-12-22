@@ -100,7 +100,7 @@ describe("app start", () => {
   });
 
   it("registers the device when permission exists", async () => {
-    notifications.permission.granted = true;
+    notifications.permission.status = "granted";
     const fetchMock = server();
     await renderApp("/");
     await screen.findByText("Your backlog is empty");

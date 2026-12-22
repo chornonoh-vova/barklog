@@ -10,13 +10,23 @@ export const ALERT_TIMES = Array.from(
   (_, index) => index * RELEASE_ALERT_MINUTES_STEP,
 );
 
+// The picker formats 48 times at once, and creating a formatter is slow.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
 export function formatTimeOfDay(minutes: number, is24Hour: boolean): string {
-  return new Date(minutes * 60_000).toLocaleTimeString(formatLocale(), {
-    hour: is24Hour ? "2-digit" : "numeric",
-    minute: "2-digit",
-    hourCycle: is24Hour ? "h23" : "h12",
-    timeZone: "UTC",
-  });
+  const locale = formatLocale();
+  const key = `${locale}:${is24Hour}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      hour: is24Hour ? "2-digit" : "numeric",
+      minute: "2-digit",
+      hourCycle: is24Hour ? "h23" : "h12",
+      timeZone: "UTC",
+    });
+    formatters.set(key, formatter);
+  }
+  return formatter.format(minutes * 60_000);
 }
 
 export function alertWindowText(minutes: number, is24Hour: boolean): string {
