@@ -1,7 +1,6 @@
 import { SymbolView } from "expo-symbols";
 import { memo, type ReactNode } from "react";
 import { Pressable, PlatformColor, StyleSheet, Text, View } from "react-native";
-
 import type { SFSymbol } from "sf-symbols-typescript";
 
 import { Cover } from "@/components/cover";
