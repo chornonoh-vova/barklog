@@ -1,4 +1,4 @@
-import type { BacklogStatus } from "./backlog.js";
+import type { BacklogStatus, ReleaseAlert } from "./backlog.js";
 import type { DatePrecision } from "./games.js";
 import type { PeriodType, SubscriptionStore } from "./subscription.js";
 
@@ -48,6 +48,7 @@ export interface BacklogEntryWire {
   rating: number | null;
   addedAt: string;
   updatedAt: string;
+  releaseAlert: ReleaseAlert | null;
 }
 
 export interface BacklogGameWire extends GameSummaryWire {
@@ -80,6 +81,7 @@ export const PROBLEM_CODES = [
   "game_not_found",
   "backlog_entry_not_found",
   "backlog_cap_reached",
+  "release_alert_platforms_invalid",
   "share_invalid_url",
   "share_source_gone",
   "share_source_blocked",

@@ -68,8 +68,13 @@ test("ensureUser is idempotent, which is what makes it safe in middleware", asyn
   expect(rows.map((row) => row.id).sort()).toEqual([USER, OTHER].sort());
 });
 
+async function save(input: Parameters<typeof upsertBacklogEntry>[1]) {
+  const { created } = await upsertBacklogEntry(db, input);
+  return { created, entry: (await getBacklogEntry(db, input.userId, input.gameId))! };
+}
+
 test("the first upsert creates and the second updates the same row", async () => {
-  const first = await upsertBacklogEntry(db, {
+  const first = await save({
     userId: USER,
     gameId: 1,
     status: "waiting",
@@ -78,7 +83,7 @@ test("the first upsert creates and the second updates the same row", async () =>
   expect(first.created).toBe(true);
   expect(first.entry.status).toBe("waiting");
 
-  const second = await upsertBacklogEntry(db, {
+  const second = await save({
     userId: USER,
     gameId: 1,
     status: "completed",
@@ -95,13 +100,13 @@ test("the first upsert creates and the second updates the same row", async () =>
 });
 
 test("an update advances updated_at but leaves added_at alone", async () => {
-  const created = await upsertBacklogEntry(db, {
+  const created = await save({
     userId: USER,
     gameId: 1,
     status: "waiting",
     rating: null,
   });
-  const updated = await upsertBacklogEntry(db, {
+  const updated = await save({
     userId: USER,
     gameId: 1,
     status: "playing",
@@ -115,8 +120,8 @@ test("an update advances updated_at but leaves added_at alone", async () => {
 });
 
 test("a rating can be cleared by writing null", async () => {
-  await upsertBacklogEntry(db, { userId: USER, gameId: 1, status: "completed", rating: 8 });
-  const cleared = await upsertBacklogEntry(db, {
+  await save({ userId: USER, gameId: 1, status: "completed", rating: 8 });
+  const cleared = await save({
     userId: USER,
     gameId: 1,
     status: "completed",
@@ -127,15 +132,15 @@ test("a rating can be cleared by writing null", async () => {
 });
 
 test("a write without rating keeps the stored rating", async () => {
-  await upsertBacklogEntry(db, { userId: USER, gameId: 1, status: "completed", rating: 8 });
-  const { entry } = await upsertBacklogEntry(db, { userId: USER, gameId: 1, status: "playing" });
+  await save({ userId: USER, gameId: 1, status: "completed", rating: 8 });
+  const { entry } = await save({ userId: USER, gameId: 1, status: "playing" });
 
   expect(entry.rating).toBe(8);
   expect(entry.status).toBe("playing");
 });
 
 test("a new entry without rating has none", async () => {
-  const { entry, created } = await upsertBacklogEntry(db, {
+  const { entry, created } = await save({
     userId: USER,
     gameId: 1,
     status: "waiting",

@@ -33,6 +33,7 @@ export const problems = createProblemTypeRegistry({
   GAME_NOT_FOUND: definition(404, "game_not_found"),
   BACKLOG_ENTRY_NOT_FOUND: definition(404, "backlog_entry_not_found"),
   BACKLOG_CAP_REACHED: definition(402, "backlog_cap_reached"),
+  RELEASE_ALERT_PLATFORMS_INVALID: definition(400, "release_alert_platforms_invalid"),
   CONTENT_TOO_LARGE: definition(413),
   UNSUPPORTED_MEDIA_TYPE: definition(415),
   SHARE_INVALID_URL: definition(422, "share_invalid_url"),

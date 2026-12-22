@@ -23,6 +23,7 @@
     "@repo/contracts": "workspace:*",
     "@repo/db": "workspace:*",
     "@repo/logging": "workspace:*",
+    "@repo/release-dates": "workspace:*",
     "@standard-schema/spec": "^1.1.0",
     "drizzle-orm": "catalog:",
     "hono": "^4.13.27",

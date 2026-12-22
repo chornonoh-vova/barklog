@@ -248,6 +248,10 @@
       "description_many": "Termina {{count}} de juegos para liberar un hueco, o hazte Premium.",
       "description_other": "Termina {{count}} juegos para liberar un hueco, o hazte Premium."
     },
+    "release_alert_platforms_invalid": {
+      "title": "No se puede elegir esa plataforma",
+      "description": "Las fechas de lanzamiento de este juego han cambiado. Ábrelo de nuevo y elige entre las plataformas actuales."
+    },
     "share_invalid_url": {
       "title": "No se puede abrir el enlace",
       "description": "Barklog necesita una dirección web https."

@@ -277,6 +277,9 @@ importers:
       '@repo/logging':
         specifier: workspace:*
         version: link:../../packages/logging
+      '@repo/release-dates':
+        specifier: workspace:*
+        version: link:../../packages/release-dates
       '@standard-schema/spec':
         specifier: ^1.1.0
         version: 1.1.0

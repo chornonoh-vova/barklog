@@ -2,12 +2,12 @@ import {
   FREE_ACTIVE_SLOTS,
   SLOT_CONSUMING_STATUSES,
   slotDelta,
-  type BacklogStatus,
+  type BacklogUpsert,
 } from "@repo/contracts";
 import {
   countBacklogEntriesByStatus,
-  gameExists,
   getBacklogEntry,
+  getGameReleaseDates,
   getSubscription,
   lockUser,
   upsertBacklogEntry,
@@ -16,22 +16,24 @@ import {
 
 import { isPremium } from "../entitlement.js";
 import type { Db } from "../types.js";
+import { planReleaseAlert } from "./release-alert.js";
 
 export type EntryWriteOutcome =
   | { kind: "saved"; entry: BacklogEntry; created: boolean }
   | { kind: "capped"; activeCount: number; toFree: number }
-  | { kind: "unknown-game" };
+  | { kind: "unknown-game" }
+  | { kind: "no-entry" }
+  | { kind: "invalid-platforms" };
 
 export async function writeBacklogEntry(
   db: Db,
-  input: { userId: string; gameId: number; status: BacklogStatus; rating?: number | null },
+  input: { userId: string; gameId: number } & BacklogUpsert,
   now: Date,
 ): Promise<EntryWriteOutcome> {
-  const { userId, gameId, status, rating } = input;
+  const { userId, gameId, rating, releaseAlert } = input;
 
-  if (!(await gameExists(db, gameId))) {
-    return { kind: "unknown-game" };
-  }
+  const releases = await getGameReleaseDates(db, gameId);
+  if (releases === null) return { kind: "unknown-game" };
 
   return db.transaction(async (tx): Promise<EntryWriteOutcome> => {
     // The cap's whole mechanism, and it rests on READ COMMITTED: the row
@@ -42,6 +44,25 @@ export async function writeBacklogEntry(
     await lockUser(tx, userId);
 
     const existing = await getBacklogEntry(tx, userId, gameId);
+    if (existing === null && input.status === undefined && releaseAlert === false) {
+      return { kind: "no-entry" };
+    }
+
+    const writeAlert = await planReleaseAlert(
+      tx,
+      {
+        userId,
+        gameId,
+        releases,
+        stored: existing?.releaseAlert ?? null,
+        requested: releaseAlert,
+      },
+      now,
+    );
+    if (writeAlert === null) return { kind: "invalid-platforms" };
+
+    // An alert-only write keeps the stored status, whatever the app's cache said.
+    const status = input.status ?? existing?.status ?? "waiting";
     const delta = slotDelta(existing?.status ?? null, status);
 
     // Only a slot-consuming transition can be blocked, so finishing or
@@ -60,8 +81,13 @@ export async function writeBacklogEntry(
       }
     }
 
-    const { entry, created } = await upsertBacklogEntry(tx, { userId, gameId, status, rating });
+    // Skipped for an alert on an existing entry: it would bump `updatedAt` and reorder Home.
+    const created =
+      existing === null || input.status !== undefined
+        ? (await upsertBacklogEntry(tx, { userId, gameId, status, rating })).created
+        : false;
+    await writeAlert();
 
-    return { kind: "saved", entry, created };
+    return { kind: "saved", entry: (await getBacklogEntry(tx, userId, gameId))!, created };
   });
 }

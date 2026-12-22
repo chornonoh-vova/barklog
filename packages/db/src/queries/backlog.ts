@@ -4,6 +4,7 @@ import type { Queryable } from "../client.js";
 import {
   BACKLOG_STATUSES,
   backlogEntries,
+  releaseAlerts,
   users,
   type BacklogStatusValue,
 } from "../schema/backlog.js";
@@ -28,6 +29,8 @@ export interface BacklogEntry {
   rating: number | null;
   addedAt: Date;
   updatedAt: Date;
+  /** `platforms: null` is "Any platform". */
+  releaseAlert: { platforms: number[] | null } | null;
 }
 
 export interface BacklogListItem extends BacklogEntry {
@@ -46,7 +49,14 @@ const ENTRY_COLUMNS = {
   rating: backlogEntries.rating,
   addedAt: backlogEntries.addedAt,
   updatedAt: backlogEntries.updatedAt,
+  // Drizzle makes this null when the join finds nothing, which takes a non-null column.
+  releaseAlert: { gameId: releaseAlerts.gameId, platforms: releaseAlerts.platforms },
 };
+
+const ALERT_OF_ENTRY = and(
+  eq(releaseAlerts.userId, backlogEntries.userId),
+  eq(releaseAlerts.gameId, backlogEntries.gameId),
+);
 
 const ORDER_BY: Record<BacklogSort, SQL> = {
   updated_at: desc(backlogEntries.updatedAt),
@@ -80,6 +90,7 @@ export async function getBacklogEntry(
   const rows = await db
     .select(ENTRY_COLUMNS)
     .from(backlogEntries)
+    .leftJoin(releaseAlerts, ALERT_OF_ENTRY)
     .where(and(eq(backlogEntries.userId, userId), eq(backlogEntries.gameId, gameId)))
     .limit(1);
 
@@ -98,6 +109,7 @@ export async function listBacklog(
       .select({ ...ENTRY_COLUMNS, game: GAME_SUMMARY_COLUMNS })
       .from(backlogEntries)
       .innerJoin(games, eq(backlogEntries.gameId, games.id))
+      .leftJoin(releaseAlerts, ALERT_OF_ENTRY)
       .where(and(...filters))
       .orderBy(ORDER_BY[options.sort ?? "updated_at"], asc(backlogEntries.gameId))
       .limit(options.limit ?? BACKLOG_SOFT_CAP),
@@ -165,7 +177,7 @@ export async function upsertBacklogEntry(
     /** `undefined` keeps the stored rating; `null` clears it. */
     rating?: number | null;
   },
-): Promise<{ entry: BacklogEntry; created: boolean }> {
+): Promise<{ created: boolean }> {
   const rows = await db
     .insert(backlogEntries)
     .values({
@@ -182,11 +194,9 @@ export async function upsertBacklogEntry(
         updatedAt: new Date(),
       },
     })
-    .returning({ ...ENTRY_COLUMNS, created: sql<boolean>`(xmax = 0)` });
+    .returning({ created: sql<boolean>`(xmax = 0)` });
 
-  const { created, ...entry } = rows[0]!;
-
-  return { entry, created };
+  return rows[0]!;
 }
 
 /**

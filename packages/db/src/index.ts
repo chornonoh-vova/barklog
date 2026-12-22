@@ -6,6 +6,7 @@ export * from "./queries/backlog.js";
 export * from "./queries/subscriptions.js";
 export * from "./queries/users.js";
 export * from "./queries/push-devices.js";
+export * from "./queries/release-alerts.js";
 export * as schema from "./schema/index.js";
 export { BACKLOG_STATUSES, type BacklogStatusValue } from "./schema/backlog.js";
 export { DATE_PRECISIONS, type DatePrecisionValue } from "./schema/mirror.js";

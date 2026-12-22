@@ -211,6 +211,31 @@ export async function gameExists(db: Queryable, gameId: number): Promise<boolean
   return rows.length > 0;
 }
 
+export type GameReleaseDates = Pick<
+  GameDetail,
+  "firstReleaseDate" | "releaseDatePrecision" | "platformReleases"
+>;
+
+/** Null for a game outside the mirror. */
+export async function getGameReleaseDates(
+  db: Queryable,
+  gameId: number,
+): Promise<GameReleaseDates | null> {
+  const [rows, platformReleases] = await Promise.all([
+    db
+      .select({
+        firstReleaseDate: games.firstReleaseDate,
+        releaseDatePrecision: games.releaseDatePrecision,
+      })
+      .from(games)
+      .where(eq(games.id, gameId))
+      .limit(1),
+    selectPlatformReleases(db).where(eq(gameReleaseDates.gameId, gameId)),
+  ]);
+
+  return rows[0] === undefined ? null : { ...rows[0], platformReleases };
+}
+
 /**
  * IGDB slugs are indexed but NOT unique — they occasionally migrate between
  * games — so this returns every match, most popular first, and the caller

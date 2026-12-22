@@ -242,6 +242,10 @@
       "description_one": "Finish a game to free a spot, or go Premium.",
       "description_other": "Finish {{count}} games to free a spot, or go Premium."
     },
+    "release_alert_platforms_invalid": {
+      "title": "Can't follow that platform",
+      "description": "This game's release dates have changed. Open it again and pick from the current platforms."
+    },
     "share_invalid_url": {
       "title": "Can't open that link",
       "description": "Barklog needs an https web address."

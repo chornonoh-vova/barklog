@@ -65,6 +65,8 @@ export function toBacklogEntry(entry: BacklogEntry): BacklogEntryWire {
     rating: entry.rating,
     addedAt: entry.addedAt.toISOString(),
     updatedAt: entry.updatedAt.toISOString(),
+    releaseAlert:
+      entry.releaseAlert === null ? null : { platforms: entry.releaseAlert.platforms ?? "any" },
   };
 }
 
