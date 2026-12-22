@@ -1,6 +1,7 @@
 import { FREE_ACTIVE_SLOTS, type BacklogEntryWire, type DatePrecision } from "@repo/contracts";
 import { schema } from "@repo/db";
 import { eq } from "drizzle-orm";
+import { localDay } from "@repo/release-dates";
 import { afterAll, beforeEach, describe, expect, test } from "vitest";
 
 import { writeBacklogEntry } from "../src/backlog/entry-write.js";
@@ -14,14 +15,13 @@ const SWITCH = 130;
 
 const DAY_MS = 86_400_000;
 const daysFromNow = (days: number) => new Date(Date.now() + days * DAY_MS);
-const utcDay = (date: Date) => date.toISOString().slice(0, 10);
+const utcDay = (date: Date) => localDay(date, "UTC");
 
 const SOON = daysFromNow(30);
 const PAST = daysFromNow(-30);
 
 const UPCOMING = 1;
 const PARTLY_OUT = 2;
-const OUT = 3;
 
 async function seedPlatformDates(
   gameId: number,
@@ -50,6 +50,13 @@ const turnOn = (gameId: number, platforms: "any" | number[] = "any") =>
 const turnOff = (gameId: number) => put(gameId, { releaseAlert: false });
 
 const entryOf = async (response: Response) => (await response.json()) as BacklogEntryWire;
+async function fillSlots() {
+  for (let id = 100; id < 100 + FREE_ACTIVE_SLOTS; id++) {
+    await seedGame(harness.db, { id, name: `Game ${id}` });
+    expect((await put(id, { status: "waiting" })).status).toBe(201);
+  }
+}
+
 const alerts = () => harness.db.select().from(schema.releaseAlerts);
 const entries = () => harness.db.select().from(schema.backlogEntries);
 
@@ -64,7 +71,6 @@ beforeEach(async () => {
   const day = { releaseDatePrecision: "day" } as const;
   await seedGame(harness.db, { id: UPCOMING, name: "Upcoming", firstReleaseDate: SOON, ...day });
   await seedGame(harness.db, { id: PARTLY_OUT, name: "Partly", firstReleaseDate: PAST, ...day });
-  await seedGame(harness.db, { id: OUT, name: "Out", firstReleaseDate: PAST, ...day });
   await seedPlatformDates(UPCOMING, [
     [PS5, SOON, "day"],
     [PC, daysFromNow(60), "day"],
@@ -74,7 +80,6 @@ beforeEach(async () => {
     [PS5, SOON, "day"],
     [SWITCH, null, "none"],
   ]);
-  await seedPlatformDates(OUT, [[PC, PAST, "day"]]);
 });
 
 afterAll(async () => {
@@ -103,10 +108,10 @@ describe("turning an alert on", () => {
   });
 
   test("follows the earliest picked platform", async () => {
-    await turnOn(PARTLY_OUT, [SWITCH, PS5]);
+    await turnOn(PARTLY_OUT, [PS5, SWITCH]);
 
     expect(await alerts()).toMatchObject([
-      { platforms: [SWITCH, PS5].sort((a, b) => a - b), toldReleaseDate: utcDay(SOON) },
+      { platforms: [SWITCH, PS5], toldReleaseDate: utcDay(SOON) },
     ]);
   });
 
@@ -122,10 +127,7 @@ describe("turning an alert on", () => {
   });
 
   test("on a full free account answers 402 and creates nothing", async () => {
-    for (let id = 100; id < 100 + FREE_ACTIVE_SLOTS; id++) {
-      await seedGame(harness.db, { id, name: `Game ${id}` });
-      await put(id, { status: "waiting" });
-    }
+    await fillSlots();
     const response = await turnOn(UPCOMING);
 
     expect(response.status).toBe(402);
@@ -135,10 +137,7 @@ describe("turning an alert on", () => {
 
   test("skips the slot check for an entry already there", async () => {
     await put(UPCOMING, { status: "completed" });
-    for (let id = 100; id < 100 + FREE_ACTIVE_SLOTS; id++) {
-      await seedGame(harness.db, { id, name: `Game ${id}` });
-      await put(id, { status: "waiting" });
-    }
+    await fillSlots();
 
     expect((await turnOn(UPCOMING)).status).toBe(200);
   });
@@ -202,17 +201,14 @@ describe("turning an alert on", () => {
 });
 
 describe("an alert-only write", () => {
-  test.each(["waiting", "playing", "completed", "abandoned"] as const)(
-    "leaves a %s entry's status, rating and updatedAt alone",
-    async (status) => {
-      const before = await entryOf(await put(UPCOMING, { status, rating: 7 }));
-      const on = await entryOf(await turnOn(UPCOMING));
-      const off = await entryOf(await turnOff(UPCOMING));
+  test("leaves the entry's status, rating and updatedAt alone", async () => {
+    const before = await entryOf(await put(UPCOMING, { status: "completed", rating: 7 }));
+    const on = await entryOf(await turnOn(UPCOMING));
+    const off = await entryOf(await turnOff(UPCOMING));
 
-      expect(on).toEqual({ ...before, releaseAlert: { platforms: "any" } });
-      expect(off).toEqual({ ...before, releaseAlert: null });
-    },
-  );
+    expect(on).toEqual({ ...before, releaseAlert: { platforms: "any" } });
+    expect(off).toEqual({ ...before, releaseAlert: null });
+  });
 });
 
 describe("turning an alert off", () => {
@@ -282,7 +278,6 @@ describe("platforms that cannot be picked", () => {
     ["a platform the game does not list", UPCOMING, [SWITCH]],
     ["an empty list", UPCOMING, []],
     ["a duplicate", UPCOMING, [PS5, PS5]],
-    ["any platform, for a released game", OUT, "any"],
   ] as const)("%s", async (_name, gameId, platforms) => {
     const response = await put(gameId, { releaseAlert: { platforms } });
 

@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+
 import {
   FREE_ACTIVE_SLOTS,
   SLOT_CONSUMING_STATUSES,
@@ -6,17 +8,22 @@ import {
 } from "@repo/contracts";
 import {
   countBacklogEntriesByStatus,
+  deleteReleaseAlert,
+  gameExists,
   getBacklogEntry,
   getGameReleaseDates,
   getSubscription,
+  getUserTimeZone,
   lockUser,
+  startReleaseAlert,
   upsertBacklogEntry,
   type BacklogEntry,
+  type NewReleaseAlert,
 } from "@repo/db";
 
 import { isPremium } from "../entitlement.js";
 import type { Db } from "../types.js";
-import { planReleaseAlert } from "./release-alert.js";
+import { newReleaseAlert } from "./release-alert.js";
 
 export type EntryWriteOutcome =
   | { kind: "saved"; entry: BacklogEntry; created: boolean }
@@ -32,8 +39,8 @@ export async function writeBacklogEntry(
 ): Promise<EntryWriteOutcome> {
   const { userId, gameId, rating, releaseAlert } = input;
 
-  const releases = await getGameReleaseDates(db, gameId);
-  if (releases === null) return { kind: "unknown-game" };
+  const releases = releaseAlert ? await getGameReleaseDates(db, gameId) : null;
+  if (releases === null && !(await gameExists(db, gameId))) return { kind: "unknown-game" };
 
   return db.transaction(async (tx): Promise<EntryWriteOutcome> => {
     // The cap's whole mechanism, and it rests on READ COMMITTED: the row
@@ -48,20 +55,18 @@ export async function writeBacklogEntry(
       return { kind: "no-entry" };
     }
 
-    const writeAlert = await planReleaseAlert(
-      tx,
-      {
-        userId,
-        gameId,
-        releases,
-        stored: existing?.releaseAlert ?? null,
-        requested: releaseAlert,
-      },
-      now,
-    );
-    if (writeAlert === null) return { kind: "invalid-platforms" };
+    let alert = existing?.releaseAlert ?? null;
+    let started: NewReleaseAlert | null = null;
+    if (releaseAlert && releases) {
+      const { platforms } = releaseAlert;
+      const picks = platforms === "any" ? platforms : platforms.toSorted((a, b) => a - b);
 
-    // An alert-only write keeps the stored status, whatever the app's cache said.
+      if (!isDeepStrictEqual(alert?.platforms, picks)) {
+        started = newReleaseAlert(releases, picks, now, await getUserTimeZone(tx, userId));
+        if (started === null) return { kind: "invalid-platforms" };
+      }
+    }
+
     const status = input.status ?? existing?.status ?? "waiting";
     const delta = slotDelta(existing?.status ?? null, status);
 
@@ -81,13 +86,20 @@ export async function writeBacklogEntry(
       }
     }
 
-    // Skipped for an alert on an existing entry: it would bump `updatedAt` and reorder Home.
-    const created =
-      existing === null || input.status !== undefined
-        ? (await upsertBacklogEntry(tx, { userId, gameId, status, rating })).created
-        : false;
-    await writeAlert();
+    // For an alert alone, an upsert would bump `updatedAt` and reorder Home.
+    const { entry, created } =
+      existing !== null && input.status === undefined
+        ? { entry: existing, created: false }
+        : await upsertBacklogEntry(tx, { userId, gameId, status, rating });
 
-    return { kind: "saved", entry: (await getBacklogEntry(tx, userId, gameId))!, created };
+    if (started !== null) {
+      await startReleaseAlert(tx, userId, gameId, started);
+      alert = { platforms: started.platforms };
+    } else if (releaseAlert === false) {
+      await deleteReleaseAlert(tx, userId, gameId);
+      alert = null;
+    }
+
+    return { kind: "saved", entry: { ...entry, releaseAlert: alert }, created };
   });
 }

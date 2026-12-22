@@ -71,7 +71,6 @@ export const backlogEntries = pgTable(
   ],
 );
 
-/** What a user was last told about one entry's release; `@repo/release-dates` decides the rest. */
 export const releaseAlerts = pgTable(
   "release_alerts",
   {
@@ -84,7 +83,7 @@ export const releaseAlerts = pgTable(
     // Done, with or without a notification.
     completedAt: timestamp("completed_at", { withTimezone: true }),
     releaseNotifiedAt: timestamp("release_notified_at", { withTimezone: true }),
-    // The user's local date of the last accepted notification.
+    // The user's local date.
     notifiedOn: date("notified_on", { mode: "string" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

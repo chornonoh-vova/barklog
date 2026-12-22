@@ -68,13 +68,8 @@ test("ensureUser is idempotent, which is what makes it safe in middleware", asyn
   expect(rows.map((row) => row.id).sort()).toEqual([USER, OTHER].sort());
 });
 
-async function save(input: Parameters<typeof upsertBacklogEntry>[1]) {
-  const { created } = await upsertBacklogEntry(db, input);
-  return { created, entry: (await getBacklogEntry(db, input.userId, input.gameId))! };
-}
-
 test("the first upsert creates and the second updates the same row", async () => {
-  const first = await save({
+  const first = await upsertBacklogEntry(db, {
     userId: USER,
     gameId: 1,
     status: "waiting",
@@ -83,7 +78,7 @@ test("the first upsert creates and the second updates the same row", async () =>
   expect(first.created).toBe(true);
   expect(first.entry.status).toBe("waiting");
 
-  const second = await save({
+  const second = await upsertBacklogEntry(db, {
     userId: USER,
     gameId: 1,
     status: "completed",
@@ -100,13 +95,13 @@ test("the first upsert creates and the second updates the same row", async () =>
 });
 
 test("an update advances updated_at but leaves added_at alone", async () => {
-  const created = await save({
+  const created = await upsertBacklogEntry(db, {
     userId: USER,
     gameId: 1,
     status: "waiting",
     rating: null,
   });
-  const updated = await save({
+  const updated = await upsertBacklogEntry(db, {
     userId: USER,
     gameId: 1,
     status: "playing",
@@ -120,8 +115,8 @@ test("an update advances updated_at but leaves added_at alone", async () => {
 });
 
 test("a rating can be cleared by writing null", async () => {
-  await save({ userId: USER, gameId: 1, status: "completed", rating: 8 });
-  const cleared = await save({
+  await upsertBacklogEntry(db, { userId: USER, gameId: 1, status: "completed", rating: 8 });
+  const cleared = await upsertBacklogEntry(db, {
     userId: USER,
     gameId: 1,
     status: "completed",
@@ -132,15 +127,15 @@ test("a rating can be cleared by writing null", async () => {
 });
 
 test("a write without rating keeps the stored rating", async () => {
-  await save({ userId: USER, gameId: 1, status: "completed", rating: 8 });
-  const { entry } = await save({ userId: USER, gameId: 1, status: "playing" });
+  await upsertBacklogEntry(db, { userId: USER, gameId: 1, status: "completed", rating: 8 });
+  const { entry } = await upsertBacklogEntry(db, { userId: USER, gameId: 1, status: "playing" });
 
   expect(entry.rating).toBe(8);
   expect(entry.status).toBe("playing");
 });
 
 test("a new entry without rating has none", async () => {
-  const { entry, created } = await save({
+  const { entry, created } = await upsertBacklogEntry(db, {
     userId: USER,
     gameId: 1,
     status: "waiting",
@@ -215,7 +210,7 @@ test("the list carries each game's platform release dates, and only the listed g
   expect(playing[0]?.game.platformReleases).toEqual([
     {
       platform: { id: 6, name: "PC (Microsoft Windows)", abbreviation: "PC", slug: "win" },
-      releaseDate: new Date("2027-01-01T00:00:00Z"),
+      date: new Date("2027-01-01T00:00:00Z"),
       precision: "year",
     },
   ]);

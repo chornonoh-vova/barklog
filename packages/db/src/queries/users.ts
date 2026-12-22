@@ -130,3 +130,14 @@ export async function setReleaseAlertMinutes(
 
   return row.minutes;
 }
+
+/** Null until a device registers. */
+export async function getUserTimeZone(db: Queryable, userId: string): Promise<string | null> {
+  const rows = await db
+    .select({ timeZone: users.timeZone })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  return rows[0]?.timeZone ?? null;
+}

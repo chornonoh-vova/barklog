@@ -58,7 +58,7 @@ export interface PlatformRef extends NamedRef {
 
 export interface PlatformRelease {
   platform: PlatformRef;
-  releaseDate: Date | null;
+  date: Date | null;
   precision: DatePrecisionValue;
 }
 
@@ -72,7 +72,7 @@ export function selectPlatformReleases(db: Queryable) {
         abbreviation: platforms.abbreviation,
         slug: platforms.slug,
       },
-      releaseDate: gameReleaseDates.releaseDate,
+      date: gameReleaseDates.releaseDate,
       precision: gameReleaseDates.precision,
     })
     .from(gameReleaseDates)
@@ -216,7 +216,6 @@ export type GameReleaseDates = Pick<
   "firstReleaseDate" | "releaseDatePrecision" | "platformReleases"
 >;
 
-/** Null for a game outside the mirror. */
 export async function getGameReleaseDates(
   db: Queryable,
   gameId: number,

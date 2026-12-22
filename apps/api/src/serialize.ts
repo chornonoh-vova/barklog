@@ -40,7 +40,7 @@ export function toGameSummary(row: GameSummary): GameSummaryWire {
 }
 
 export function toPlatformRelease(row: PlatformRelease): PlatformReleaseWire {
-  return { platform: row.platform, date: iso(row.releaseDate), precision: row.precision };
+  return { platform: row.platform, date: iso(row.date), precision: row.precision };
 }
 
 export function toGameDetail(row: GameDetail): GameDetailWire {
@@ -65,8 +65,7 @@ export function toBacklogEntry(entry: BacklogEntry): BacklogEntryWire {
     rating: entry.rating,
     addedAt: entry.addedAt.toISOString(),
     updatedAt: entry.updatedAt.toISOString(),
-    releaseAlert:
-      entry.releaseAlert === null ? null : { platforms: entry.releaseAlert.platforms ?? "any" },
+    releaseAlert: entry.releaseAlert,
   };
 }
 

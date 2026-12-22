@@ -22,10 +22,7 @@ export const releaseAlertSchema = v.strictObject({
 });
 export type ReleaseAlert = v.InferOutput<typeof releaseAlertSchema>;
 
-/**
- * `rating` or `releaseAlert` left out keeps the stored one; `null` clears the rating and
- * `false` turns the alert off. `status` may be left out only when `releaseAlert` is alone.
- */
+/** Left out, `rating` and `releaseAlert` keep the stored value; `null` and `false` clear it. */
 export const backlogUpsertSchema = v.pipe(
   v.strictObject({
     status: v.optional(backlogStatusSchema),
