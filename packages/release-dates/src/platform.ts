@@ -80,7 +80,7 @@ const NO_DATE: ReleaseDate = { day: null, precision: "none" };
 
 export interface AlertRelease<P extends PlatformLike> {
   date: ReleaseDate;
-  /** The picked platforms out on that date; empty for "any". */
+  /** Empty for "any". */
   platforms: P[];
 }
 

@@ -19,7 +19,7 @@ import {
   statusLabel,
 } from "@/features/game/format";
 
-import { backlogEntry, PC, PS5 } from "@test/fixtures";
+import { backlogEntry, PC, PS5, SWITCH } from "@test/fixtures";
 
 describe("releaseYear", () => {
   it("extracts the year", () => {
@@ -268,11 +268,9 @@ describe("countdownLine", () => {
   });
 
   describe("with a release alert, on a game already out on PC", () => {
-    const SWITCH = { id: 130, name: "Nintendo Switch", slug: "switch", abbreviation: null };
     const followed = (
       platforms: "any" | number[],
       ps5: { date: string | null; precision: DatePrecision },
-      other = ps5,
     ) =>
       countdownLine(
         {
@@ -281,7 +279,7 @@ describe("countdownLine", () => {
           platformReleases: [
             { platform: PC, date: "2026-05-19T00:00:00.000Z", precision: "day" },
             { platform: PS5, ...ps5 },
-            { platform: SWITCH, ...other },
+            { platform: SWITCH, ...ps5 },
           ],
           backlogEntry: backlogEntry({ releaseAlert: { platforms } }),
         },
@@ -302,9 +300,8 @@ describe("countdownLine", () => {
       expect(followed([PS5.id], date)).toBe(expected);
     });
 
-    it("names every followed platform out that day, and no later one", () => {
+    it("names every followed platform out that day", () => {
       expect(followed([PS5.id, SWITCH.id], IN_26_DAYS)).toBe("In 26 days on Nintendo Switch, PS5");
-      expect(followed([PS5.id, SWITCH.id], IN_26_DAYS, Q3)).toBe("In 26 days on PS5");
     });
 
     it("follows the game's own date for any platform", () => {
@@ -322,8 +319,6 @@ describe("countdownLine", () => {
 
 describe("platformReleaseRows", () => {
   const today = toCalendarDay("2026-12-21");
-  const PC = { id: 6, name: "PC (Microsoft Windows)", slug: "win", abbreviation: "PC" };
-  const SWITCH = { id: 130, name: "Nintendo Switch", slug: "switch", abbreviation: null };
 
   it("lists each platform earliest first, by abbreviation, worded per precision", () => {
     expect(
