@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react-native";
 import { Hero } from "@/features/game/hero";
 import { toCalendarDay } from "@repo/release-dates";
 
-import { gameDetail } from "@test/fixtures";
+import { backlogEntry, gameDetail, PC, PS5 } from "@test/fixtures";
 import { setWindow } from "@test/window";
 
 const TODAY = toCalendarDay("2026-12-21");
@@ -91,5 +91,22 @@ describe("Hero", () => {
       />,
     );
     expect(screen.queryByText(/^In \d+ days?$/)).not.toBeOnTheScreen();
+  });
+
+  it("counts down to the platform an alert follows on a game already out", async () => {
+    await render(
+      <Hero
+        today={TODAY}
+        game={gameDetail({
+          firstReleaseDate: "2026-05-19T00:00:00.000Z",
+          platformReleases: [
+            { platform: PC, date: "2026-05-19T00:00:00.000Z", precision: "day" },
+            { platform: PS5, date: "2027-01-16T00:00:00.000Z", precision: "day" },
+          ],
+          backlogEntry: backlogEntry({ releaseAlert: { platforms: [PS5.id] } }),
+        })}
+      />,
+    );
+    expect(screen.getByText("In 26 days on PS5")).toBeOnTheScreen();
   });
 });

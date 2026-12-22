@@ -6,6 +6,7 @@ import {
 } from "@repo/contracts";
 import { formatReleaseDate, formatReleaseYear } from "@repo/i18n";
 import {
+  alertRelease,
   platformDateBreakdown,
   releaseDisplay,
   toReleaseDate,
@@ -78,18 +79,37 @@ export function releaseDateRow(game: Dated, today: CalendarDay): { label: string
   };
 }
 
+type Followed = Dated & Pick<GameDetailResponse, "platformReleases" | "backlogEntry">;
+
+function followedRelease(game: Followed) {
+  try {
+    return alertRelease(game, game.backlogEntry?.releaseAlert?.platforms ?? "any");
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return null;
+  }
+}
+
 /** Nothing when there is no date: the release date row already says "TBA". */
-export function countdownLine(game: Dated, today: CalendarDay): string | null {
-  const date = releaseDateOf(game);
+export function countdownLine(game: Followed, today: CalendarDay): string | null {
+  const release = followedRelease(game);
+  if (release === null) return null;
+
+  const { date } = release;
+  const platforms = platformNames(release.platforms);
   const display = releaseDisplay(date, today);
+  const on = (when: string) =>
+    platforms === null ? when : i18n.t("game.dateOn", { when, platforms });
 
   switch (display.kind) {
     case "countdown":
-      return i18n.t("game.countdown", { count: display.days });
+      return on(i18n.t("game.countdown", { count: display.days }));
     case "releaseDay":
-      return i18n.t("game.releaseDay");
+      return platforms === null
+        ? i18n.t("game.releaseDay")
+        : i18n.t("game.releaseDayOn", { platforms });
     case "vague":
-      return formatReleaseDate(date, currentLanguage());
+      return on(formatReleaseDate(date, currentLanguage()));
     default:
       return null;
   }

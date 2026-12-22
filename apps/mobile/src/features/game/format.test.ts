@@ -19,6 +19,8 @@ import {
   statusLabel,
 } from "@/features/game/format";
 
+import { backlogEntry, PC, PS5 } from "@test/fixtures";
+
 describe("releaseYear", () => {
   it("extracts the year", () => {
     expect(releaseYear({ firstReleaseDate: "2022-02-22T00:00:00.000Z" })).toBe("2022");
@@ -240,7 +242,10 @@ describe("ratingLineSpoken", () => {
 describe("countdownLine", () => {
   const today = toCalendarDay("2026-12-21");
   const line = (firstReleaseDate: string | null, releaseDatePrecision?: DatePrecision | null) =>
-    countdownLine({ firstReleaseDate, releaseDatePrecision }, today);
+    countdownLine(
+      { firstReleaseDate, releaseDatePrecision, platformReleases: [], backlogEntry: null },
+      today,
+    );
 
   it.each([
     ["a precise date tomorrow", "2026-12-22T00:00:00.000Z", "day", "In 1 day"],
@@ -260,6 +265,58 @@ describe("countdownLine", () => {
     ["precision none", "2027-12-31T00:00:00.000Z", "none"],
   ] as const)("is empty when %s", (_, date, precision) => {
     expect(line(date, precision)).toBeNull();
+  });
+
+  describe("with a release alert, on a game already out on PC", () => {
+    const SWITCH = { id: 130, name: "Nintendo Switch", slug: "switch", abbreviation: null };
+    const followed = (
+      platforms: "any" | number[],
+      ps5: { date: string | null; precision: DatePrecision },
+      other = ps5,
+    ) =>
+      countdownLine(
+        {
+          firstReleaseDate: "2026-05-19T00:00:00.000Z",
+          releaseDatePrecision: "day",
+          platformReleases: [
+            { platform: PC, date: "2026-05-19T00:00:00.000Z", precision: "day" },
+            { platform: PS5, ...ps5 },
+            { platform: SWITCH, ...other },
+          ],
+          backlogEntry: backlogEntry({ releaseAlert: { platforms } }),
+        },
+        today,
+      );
+    const IN_26_DAYS = { date: "2027-01-16T00:00:00.000Z", precision: "day" } as const;
+    const Q3 = { date: "2027-07-01T00:00:00.000Z", precision: "quarter" } as const;
+
+    it.each([
+      ["a precise date", IN_26_DAYS, "In 26 days on PS5"],
+      [
+        "release day",
+        { date: "2026-12-21T00:00:00.000Z", precision: "day" },
+        "Release day on PS5 🎉",
+      ],
+      ["a quarter", Q3, "Q3 2027 on PS5"],
+    ] as const)("names the platform for %s", (_, date, expected) => {
+      expect(followed([PS5.id], date)).toBe(expected);
+    });
+
+    it("names every followed platform out that day, and no later one", () => {
+      expect(followed([PS5.id, SWITCH.id], IN_26_DAYS)).toBe("In 26 days on Nintendo Switch, PS5");
+      expect(followed([PS5.id, SWITCH.id], IN_26_DAYS, Q3)).toBe("In 26 days on PS5");
+    });
+
+    it("follows the game's own date for any platform", () => {
+      expect(followed("any", IN_26_DAYS)).toBeNull();
+    });
+
+    it.each([
+      ["undated", { date: null, precision: "none" }],
+      ["malformed", { date: "soon", precision: "day" }],
+    ] as const)("is empty when the date is %s", (_, date) => {
+      expect(followed([PS5.id], date)).toBeNull();
+    });
   });
 });
 
