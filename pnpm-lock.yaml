@@ -743,6 +743,9 @@ importers:
       '@repo/release-dates':
         specifier: workspace:*
         version: link:../release-dates
+      i18next:
+        specifier: ^27.2.15
+        version: 27.2.15(typescript@6.0.3)
     devDependencies:
       '@repo/contracts':
         specifier: workspace:*

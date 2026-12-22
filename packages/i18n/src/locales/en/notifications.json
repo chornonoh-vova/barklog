@@ -1,0 +1,18 @@
+{
+  "any": {
+    "announced": "Release date announced: {{date}}.",
+    "delayed": "Delayed to {{date}}.",
+    "movedUp": "Good news: coming earlier, on {{date}}.",
+    "dateUnconfirmed": "The release date is no longer confirmed: {{date}}.",
+    "dateUnconfirmedNone": "The release date is no longer confirmed.",
+    "releaseDay": "It's release day! Enjoy 🎉"
+  },
+  "platforms": {
+    "announced": "Release date announced for {{platforms}}: {{date}}.",
+    "delayed": "Delayed on {{platforms}} to {{date}}.",
+    "movedUp": "Good news: coming earlier to {{platforms}}, on {{date}}.",
+    "dateUnconfirmed": "The release date for {{platforms}} is no longer confirmed: {{date}}.",
+    "dateUnconfirmedNone": "The release date for {{platforms}} is no longer confirmed.",
+    "releaseDay": "It's release day on {{platforms}}! Enjoy 🎉"
+  }
+}

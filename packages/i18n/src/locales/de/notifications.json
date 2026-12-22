@@ -1,0 +1,18 @@
+{
+  "any": {
+    "announced": "Erscheinungsdatum steht fest: {{date}}.",
+    "delayed": "Verschoben auf den {{date}}.",
+    "movedUp": "Gute Nachricht: Das Spiel erscheint früher, am {{date}}.",
+    "dateUnconfirmed": "Das Erscheinungsdatum ist nicht mehr bestätigt: {{date}}.",
+    "dateUnconfirmedNone": "Das Erscheinungsdatum ist nicht mehr bestätigt.",
+    "releaseDay": "Heute ist Erscheinungstag! Viel Spaß 🎉"
+  },
+  "platforms": {
+    "announced": "Erscheinungsdatum auf {{platforms}} steht fest: {{date}}.",
+    "delayed": "Auf {{platforms}} verschoben auf den {{date}}.",
+    "movedUp": "Gute Nachricht: Das Spiel erscheint auf {{platforms}} früher, am {{date}}.",
+    "dateUnconfirmed": "Das Erscheinungsdatum auf {{platforms}} ist nicht mehr bestätigt: {{date}}.",
+    "dateUnconfirmedNone": "Das Erscheinungsdatum auf {{platforms}} ist nicht mehr bestätigt.",
+    "releaseDay": "Heute ist Erscheinungstag auf {{platforms}}! Viel Spaß 🎉"
+  }
+}

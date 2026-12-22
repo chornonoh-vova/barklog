@@ -13,6 +13,10 @@
     "./landing": {
       "types": "./dist/landing.d.ts",
       "default": "./dist/landing.js"
+    },
+    "./notifications": {
+      "types": "./dist/notifications.d.ts",
+      "default": "./dist/notifications.js"
     }
   },
   "scripts": {
@@ -23,7 +27,8 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@repo/release-dates": "workspace:*"
+    "@repo/release-dates": "workspace:*",
+    "i18next": "^27.2.15"
   },
   "devDependencies": {
     "@repo/contracts": "workspace:*",
