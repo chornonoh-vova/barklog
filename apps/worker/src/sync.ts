@@ -12,6 +12,7 @@ import { mapGames, PAGE_SIZE } from "@repo/igdb";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type pg from "pg";
 
+import { withAdvisoryLock } from "./lock.js";
 import { persistPage } from "./persist.js";
 import { sweepEroticScreenshots } from "./sweep.js";
 
@@ -40,19 +41,16 @@ export async function syncAll(
   deps: SyncDeps,
   options: { full?: boolean } = {},
 ): Promise<SyncResult> {
-  // The advisory lock is session-scoped, so it needs one dedicated connection.
-  const lockConnection = await deps.pool.connect();
-  const locked = await lockConnection.query<{ locked: boolean }>(
-    "SELECT pg_try_advisory_lock($1) AS locked",
-    [SYNC_LOCK_KEY],
-  );
+  const run = await withAdvisoryLock(deps.pool, SYNC_LOCK_KEY, () => runSync(deps, options));
 
-  if (!locked.rows[0]?.locked) {
-    lockConnection.release();
+  if (!run.locked) {
     log.info("Another sync holds the lock; skipping.");
     return { status: "skipped" };
   }
+  return run.value;
+}
 
+async function runSync(deps: SyncDeps, options: { full?: boolean }): Promise<SyncResult> {
   const runId = await startRun(deps.db);
 
   return withContext({ runId }, async () => {
@@ -111,9 +109,6 @@ export async function syncAll(
       await failRun(deps.db, runId, message);
       log.error("Sync failed: {message}", { message });
       return { status: "failed", error: message };
-    } finally {
-      await lockConnection.query("SELECT pg_advisory_unlock($1)", [SYNC_LOCK_KEY]);
-      lockConnection.release();
     }
   });
 }

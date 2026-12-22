@@ -36,3 +36,22 @@ test("LOG_LEVEL defaults to info and rejects a non-LogTape level", () => {
   expect(parseEnv({ ...VALID, LOG_LEVEL: "debug" }).LOG_LEVEL).toBe("debug");
   expect(() => parseEnv({ ...VALID, LOG_LEVEL: "warn" })).toThrow(/LOG_LEVEL/);
 });
+
+test("release alerts are off by default, with or without a token", () => {
+  expect(parseEnv(VALID).alerts).toBeNull();
+  expect(parseEnv({ ...VALID, EXPO_ACCESS_TOKEN: "" }).alerts).toBeNull();
+  expect(parseEnv({ ...VALID, ALERTS_ENABLED: "false", EXPO_ACCESS_TOKEN: "t" }).alerts).toBeNull();
+});
+
+test("release alerts run every 30 minutes once enabled", () => {
+  const enabled = { ...VALID, ALERTS_ENABLED: "true", EXPO_ACCESS_TOKEN: "token" };
+
+  expect(parseEnv(enabled).alerts).toEqual({ cron: "*/30 * * * *", accessToken: "token" });
+  expect(parseEnv({ ...enabled, ALERTS_CRON: "0 * * * *" }).alerts?.cron).toBe("0 * * * *");
+});
+
+test.each([undefined, ""])("enabling alerts without a token fails at boot (%j)", (token) => {
+  expect(() => parseEnv({ ...VALID, ALERTS_ENABLED: "true", EXPO_ACCESS_TOKEN: token })).toThrow(
+    /EXPO_ACCESS_TOKEN/,
+  );
+});

@@ -503,6 +503,14 @@ day that is case 8. This is the same known limit as a missed window.
   worth knowing but not worth interrupting for. Nothing is ever Time
   Sensitive. Final wording per language lives in `@repo/i18n`.
 
+- Platform names in a body are IGDB's without a trailing parenthesis ("PC
+  (Microsoft Windows)" reads "PC"), and only the followed platforms that share
+  the alert's date are named.
+- `announced` and `releaseDay` play the default sound; the passive kinds are
+  silent. A release-day notification expires at the user's local midnight, so a
+  phone that was off does not show it the next day.
+- The job is off unless `ALERTS_ENABLED=true`, which also requires
+  `EXPO_ACCESS_TOKEN`.
 - Payload: `data.url = barklog://notification/game/<id>`, `data.gameId`,
   `data.userId` (the Clerk id the notification was sent for),
   `threadId` `release-alerts`, and `categoryId`: `release-day` on release-day
