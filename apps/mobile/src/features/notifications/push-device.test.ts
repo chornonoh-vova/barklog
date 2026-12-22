@@ -21,7 +21,7 @@ function setup() {
 }
 
 beforeEach(() => {
-  notifications.permission.granted = true;
+  notifications.permission.status = "granted";
 });
 
 // The queue and token outlive a test.
@@ -45,7 +45,7 @@ describe("registerPushDevice", () => {
   });
 
   it("does nothing, and never asks, without permission", async () => {
-    notifications.permission.granted = false;
+    notifications.permission.status = "denied";
     const api = setup();
     await registerPushDevice(api);
 

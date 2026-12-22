@@ -10,6 +10,8 @@ import {
   type GameFeed,
   type GameListResponse,
   type MeResponse,
+  type MeSettings,
+  type MeSettingsResponse,
   type PushDeviceRegister,
   type ShareIdentifyResponse,
 } from "@repo/contracts";
@@ -74,6 +76,9 @@ export function createEndpoints(request: Request) {
 
     refreshSubscription: () =>
       request<MeResponse>("/api/subscription/refresh", { method: "POST", body: {} }),
+
+    updateSettings: (settings: MeSettings) =>
+      request<MeSettingsResponse>("/api/me/settings", { method: "PATCH", body: settings }),
 
     registerPushDevice: (device: PushDeviceRegister) =>
       request<void>("/api/me/push-devices", { method: "PUT", body: device }),

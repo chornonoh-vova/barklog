@@ -283,6 +283,14 @@
     "unannounced": "Дата невідома"
   },
   "notifications": {
-    "previewPlaceholder": "Новина про реліз"
+    "previewPlaceholder": "Новина про вихід гри"
+  },
+  "releaseAlerts": {
+    "title": "Сповіщення про вихід ігор",
+    "time": "Час сповіщень",
+    "window": "Сповіщення про вихід ігор надходять між {{start}} і {{end}}.",
+    "windowToMidnight": "Сповіщення про вихід ігор надходять між {{start}} і північчю.",
+    "notificationsOff": "Сповіщення вимкнено",
+    "openSettings": "Відкрити налаштування"
   }
 }

@@ -179,4 +179,14 @@ describe("createEndpoints", () => {
       options: { method: "DELETE" },
     });
   });
+
+  it("patches the settings", async () => {
+    const { request, calls } = spy();
+    await createEndpoints(request).updateSettings({ releaseAlertMinutes: 600 });
+
+    expect(calls[0]).toEqual({
+      path: "/api/me/settings",
+      options: { method: "PATCH", body: { releaseAlertMinutes: 600 } },
+    });
+  });
 });
