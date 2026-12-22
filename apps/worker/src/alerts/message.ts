@@ -11,9 +11,6 @@ const INTERRUPTION = {
   releaseDay: "active",
 } as const satisfies Record<AlertNotification, ExpoPushMessage["interruptionLevel"]>;
 
-/** IGDB's "PC (Microsoft Windows)" reads better as "PC". */
-const shortPlatformName = (name: string) => name.replace(/\s*\([^)]*\)$/, "");
-
 export function alertMessage(input: {
   userId: string;
   game: { id: number; name: string };
@@ -24,9 +21,8 @@ export function alertMessage(input: {
   device: { token: string; locale: string };
   minutesToMidnight: number;
 }): ExpoPushMessage {
-  const { userId, game, kind, date, device } = input;
+  const { userId, game, kind, date, platforms, device } = input;
   const interruptionLevel = INTERRUPTION[kind];
-  const platforms = input.platforms.map(shortPlatformName);
 
   return {
     to: device.token,

@@ -13,6 +13,7 @@ export { daysBetween, localDay, localMinutes, toCalendarDay, type CalendarDay } 
 export {
   isUpcoming,
   releaseDisplay,
+  storedReleaseDate,
   toReleaseDate,
   type ReleaseDate,
   type ReleaseDisplay,

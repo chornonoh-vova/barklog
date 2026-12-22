@@ -41,6 +41,14 @@ describe("releaseAlertBody", () => {
     expect(releaseAlertBody(input, "de")).toContain("PC und PlayStation 5");
   });
 
+  it("drops the trailing parenthesis of an IGDB platform name", () => {
+    const platforms = ["PC (Microsoft Windows)"];
+
+    expect(releaseAlertBody({ kind: "releaseDay", date: precise, platforms }, "en")).toBe(
+      "It's release day on PC! Enjoy 🎉",
+    );
+  });
+
   it("leaves special characters in names alone", () => {
     const input = { kind: "releaseDay", date: precise, platforms: ["A & <B>"] } as const;
 

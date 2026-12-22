@@ -171,16 +171,13 @@ describe("saveAlertState", () => {
     expect(await db.select().from(schema.backlogEntries)).toEqual([entry]);
   });
 
-  test("done keeps the first completion time; re-arming clears only that", async () => {
+  test("done sets the completion time; re-arming clears only that", async () => {
     await addAlert(USER);
     await save({ done: true, releaseNotified: true });
     expect(await storedAlert()).toMatchObject({ completedAt: NOW, releaseNotifiedAt: NOW });
 
     const later = new Date("2027-06-06T09:00:00Z");
     const alert = { userId: USER, gameId: GAME, platforms: "any" as const };
-    await saveAlertState(db, alert, { ...told, done: true }, later);
-    expect(await storedAlert()).toMatchObject({ completedAt: NOW, releaseNotifiedAt: NOW });
-
     await saveAlertState(db, alert, told, later);
     expect(await storedAlert()).toMatchObject({ completedAt: null, releaseNotifiedAt: NOW });
   });

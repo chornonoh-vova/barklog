@@ -26,7 +26,10 @@ void i18n.init({
   interpolation: { escapeValue: false },
 });
 
-/** `platforms` are the names to mention; empty for "Any platform". */
+/** IGDB's "PC (Microsoft Windows)" reads better as "PC". */
+const shortPlatformName = (name: string) => name.replace(/\s*\([^)]*\)$/, "");
+
+/** `platforms` are the IGDB names to mention; empty for "Any platform". */
 export function releaseAlertBody(
   {
     kind,
@@ -42,7 +45,7 @@ export function releaseAlertBody(
     lng: language,
     date: formatReleaseDate(date, language),
     platforms: new Intl.ListFormat(formatLocale(language), { type: "conjunction" }).format(
-      platforms,
+      platforms.map(shortPlatformName),
     ),
   });
 

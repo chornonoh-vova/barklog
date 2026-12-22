@@ -1,4 +1,4 @@
-import { and, asc, eq, exists, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, exists, isNotNull, isNull } from "drizzle-orm";
 
 import type { Queryable } from "../client.js";
 import { releaseAlerts, users } from "../schema/backlog.js";
@@ -146,9 +146,7 @@ export async function saveAlertState(
     .update(releaseAlerts)
     .set({
       ...told,
-      completedAt: done
-        ? sql`coalesce(${releaseAlerts.completedAt}, ${now.toISOString()}::timestamptz)`
-        : null,
+      completedAt: done ? now : null,
       ...(releaseNotified && { releaseNotifiedAt: now }),
       updatedAt: now,
     })

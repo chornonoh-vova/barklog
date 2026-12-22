@@ -15,9 +15,9 @@ import {
   alertRelease,
   dueAlertRun,
   evaluateAlert,
+  storedReleaseDate,
   toCalendarDay,
   type AlertState,
-  type ReleaseDate,
 } from "@repo/release-dates";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { ExpoPushMessage } from "expo-server-sdk";
@@ -87,10 +87,9 @@ async function notifyDueUsers(deps: AlertDeps): Promise<AlertCounts> {
 async function notifyUser(deps: AlertDeps, user: AlertUser, counts: AlertCounts): Promise<void> {
   const { db, now } = deps;
   const { userId } = user;
-  const lastRunOn = user.lastRunOn === null ? null : toCalendarDay(user.lastRunOn);
 
   // The clock is read per user, so a long run never sends after a window ends.
-  const due = dueAlertRun({ ...user, lastRunOn }, now());
+  const due = dueAlertRun({ ...user, lastRunOn: dayOrNull(user.lastRunOn) }, now());
   if (due === null) return;
   counts.due += 1;
 
@@ -145,13 +144,13 @@ async function notifyUser(deps: AlertDeps, user: AlertUser, counts: AlertCounts)
   if (allAccepted) await setAlertsRunOn(db, userId, due.today);
 }
 
-function alertState(alert: UserAlert): AlertState {
-  const day = alert.toldReleaseDate === null ? null : toCalendarDay(alert.toldReleaseDate);
+const dayOrNull = (day: string | null) => (day === null ? null : toCalendarDay(day));
 
+function alertState(alert: UserAlert): AlertState {
   return {
-    told: { day, precision: alert.toldPrecision } as ReleaseDate,
+    told: storedReleaseDate(alert.toldReleaseDate, alert.toldPrecision),
     done: alert.completedAt !== null,
-    notifiedOn: alert.notifiedOn === null ? null : toCalendarDay(alert.notifiedOn),
+    notifiedOn: dayOrNull(alert.notifiedOn),
   };
 }
 

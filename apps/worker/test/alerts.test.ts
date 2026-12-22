@@ -1,4 +1,10 @@
-import { createDb, registerPushDevice, schema, startReleaseAlert } from "@repo/db";
+import {
+  createDb,
+  registerPushDevice,
+  schema,
+  startReleaseAlert,
+  type DatePrecisionValue,
+} from "@repo/db";
 import { truncateAll } from "@repo/db/testing";
 import { configureLogging, resetLogging } from "@repo/logging";
 import { recordingSink } from "@repo/logging/testing";
@@ -10,8 +16,7 @@ import { runAlerts } from "../src/alerts/run.js";
 
 const { db, pool, close } = createDb(inject("databaseUrl"));
 
-type Precision = (typeof schema.datePrecision.enumValues)[number] | null;
-type Dated = readonly [day: string | null, precision: Precision];
+type Dated = readonly [day: string | null, precision: DatePrecisionValue | null];
 
 const USER = "user_1";
 const GAME = 1;
