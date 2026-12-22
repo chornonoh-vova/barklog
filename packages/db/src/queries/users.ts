@@ -141,3 +141,8 @@ export async function getUserTimeZone(db: Queryable, userId: string): Promise<st
 
   return rows[0]?.timeZone ?? null;
 }
+
+/** `day` is the user's local date, once every notification of the run was accepted. */
+export async function setAlertsRunOn(db: Queryable, userId: string, day: string): Promise<void> {
+  await db.update(users).set({ releaseAlertsRunOn: day }).where(eq(users.id, userId));
+}

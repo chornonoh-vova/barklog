@@ -11,6 +11,7 @@ import {
 import { gameReleaseDates, games } from "../schema/mirror.js";
 import {
   GAME_SUMMARY_COLUMNS,
+  groupPlatformReleases,
   PLATFORM_RELEASE_ORDER,
   selectPlatformReleases,
   type GameSummary,
@@ -124,12 +125,7 @@ export async function listBacklog(
       .orderBy(PLATFORM_RELEASE_ORDER),
   ]);
 
-  const releasesByGame = new Map<number, PlatformRelease[]>();
-  for (const { gameId, ...release } of releaseRows) {
-    const releases = releasesByGame.get(gameId);
-    if (releases === undefined) releasesByGame.set(gameId, [release]);
-    else releases.push(release);
-  }
+  const releasesByGame = groupPlatformReleases(releaseRows);
 
   return rows.map((row) => ({
     ...row,

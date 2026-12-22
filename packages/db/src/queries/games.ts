@@ -82,6 +82,18 @@ export function selectPlatformReleases(db: Queryable) {
 
 export const PLATFORM_RELEASE_ORDER = asc(platforms.name);
 
+export function groupPlatformReleases(
+  rows: readonly (PlatformRelease & { gameId: number })[],
+): Map<number, PlatformRelease[]> {
+  const releasesByGame = new Map<number, PlatformRelease[]>();
+  for (const { gameId, ...release } of rows) {
+    const releases = releasesByGame.get(gameId);
+    if (releases === undefined) releasesByGame.set(gameId, [release]);
+    else releases.push(release);
+  }
+  return releasesByGame;
+}
+
 export interface GameDetail extends GameSummary {
   summary: string | null;
   gameType: { id: number; name: string } | null;
