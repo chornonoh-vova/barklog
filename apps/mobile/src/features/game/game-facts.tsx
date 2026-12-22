@@ -2,6 +2,7 @@ import {
   DisclosureGroup,
   Host,
   HStack,
+  Image,
   LabeledContent,
   Spacer,
   Text,
@@ -11,6 +12,7 @@ import {
   accessibilityElement,
   accessibilityLabel,
   foregroundStyle,
+  imageScale,
   lineLimit,
   multilineTextAlignment,
   padding,
@@ -139,7 +141,12 @@ function PlatformDates({
             accessibilityLabel(row.spoken),
           ]}
         >
-          <Text modifiers={[SECONDARY]}>{row.value}</Text>
+          <HStack spacing={6}>
+            {row.alertOn ? (
+              <Image systemName="bell.fill" modifiers={[imageScale("small"), SECONDARY]} />
+            ) : null}
+            <Text modifiers={[SECONDARY]}>{row.value}</Text>
+          </HStack>
         </LabeledContent>
       ))}
     </DisclosureGroup>

@@ -4,9 +4,12 @@ import { EntryActions } from "@/features/game/entry-actions";
 import { backlogEntry } from "@test/fixtures";
 import { setWindow } from "@test/window";
 
-async function renderActions(entry: Parameters<typeof EntryActions>[0]["entry"]) {
-  const handlers = { onMove: jest.fn(), onRate: jest.fn() };
-  await render(<EntryActions entry={entry} {...handlers} />);
+async function renderActions(
+  entry: Parameters<typeof EntryActions>[0]["entry"],
+  alert: Parameters<typeof EntryActions>[0]["alert"] = "hidden",
+) {
+  const handlers = { onMove: jest.fn(), onRate: jest.fn(), onAlert: jest.fn() };
+  await render(<EntryActions entry={entry} alert={alert} {...handlers} />);
   return handlers;
 }
 
@@ -75,5 +78,28 @@ describe("EntryActions", () => {
     expect(screen.getByTestId("swiftui-VStack")).toBeOnTheScreen();
     expect(screen.queryByTestId("swiftui-HStack")).not.toBeOnTheScreen();
     expect(screen.getByRole("menu", { name: "Rate this game" })).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["off", "Off", "bell"],
+    ["on", "On", "bell.fill"],
+  ] as const)(
+    "shows a release alert that is %s by value and symbol",
+    async (alert, text, symbol) => {
+      const { onAlert } = await renderActions(null, alert);
+
+      const bell = screen.getByRole("button", { name: "Release alert" });
+      expect(bell).toHaveAccessibilityValue({ text });
+      expect(within(bell).getByTestId(`symbol-${symbol}`)).toBeOnTheScreen();
+
+      await userEvent.setup().press(bell);
+      expect(onAlert).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("has no bell when there is nothing to alert about", async () => {
+    await renderActions(null, "hidden");
+
+    expect(screen.queryByRole("button", { name: "Release alert" })).not.toBeOnTheScreen();
   });
 });

@@ -1,7 +1,7 @@
 import {
   RATING_MAX,
   type BacklogStatus,
-  type GameDetailWire,
+  type GameDetailResponse,
   type GameSummaryWire,
 } from "@repo/contracts";
 import { formatReleaseDate, formatReleaseYear } from "@repo/i18n";
@@ -30,7 +30,7 @@ export function namesLine(refs: { name: string }[]): string | null {
   return refs.length === 0 ? null : refs.map((ref) => ref.name).join(", ");
 }
 
-const platformLabel = (platform: { name: string; abbreviation: string | null }) =>
+export const platformLabel = (platform: { name: string; abbreviation: string | null }) =>
   platform.abbreviation ?? platform.name;
 
 export function platformNames(
@@ -100,11 +100,12 @@ export interface PlatformReleaseRow {
   platform: string;
   value: string;
   spoken: string;
+  alertOn: boolean;
 }
 
 /** `null` when the platforms share one date, or a date is malformed. */
 export function platformReleaseRows(
-  game: Pick<GameDetailWire, "firstReleaseDate" | "platformReleases">,
+  game: Pick<GameDetailResponse, "firstReleaseDate" | "platformReleases" | "backlogEntry">,
   today: CalendarDay,
 ): PlatformReleaseRow[] | null {
   let releases;
@@ -115,16 +116,23 @@ export function platformReleaseRows(
     return null;
   }
 
+  const followed = game.backlogEntry?.releaseAlert?.platforms;
+
   return (
     releases?.map(({ platform, date }) => {
       const released = releaseDisplay(date, today).kind === "released";
       const name = platformLabel(platform);
       const value = formatReleaseDate(date, currentLanguage());
+      const alertOn = !released && Array.isArray(followed) && followed.includes(platform.id);
+      const spoken = [name, releaseCaption(released), value];
+      if (alertOn) spoken.push(i18n.t("releaseAlerts.onSpoken"));
+
       return {
         platformId: platform.id,
         platform: name,
         value,
-        spoken: `${name}, ${releaseCaption(released)}, ${value}`,
+        spoken: spoken.join(", "),
+        alertOn,
       };
     }) ?? null
   );

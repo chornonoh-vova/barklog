@@ -223,4 +223,34 @@ describe("createEntryWrites", () => {
 
     expect(queryClient.getMutationCache().getAll()).toEqual([]);
   });
+
+  describe("a release alert", () => {
+    it("is written alone, whatever the cache says, and reports success", async () => {
+      queryClient.setQueryData(keys.backlog.list(), fullList());
+      queryClient.setQueryData(keys.me(), me({ premium: false }));
+
+      await expect(writes.setReleaseAlert(99, { platforms: [6] })).resolves.toBe(true);
+
+      expect(api.upsertBacklogEntry).toHaveBeenCalledWith(99, { releaseAlert: { platforms: [6] } });
+      expect(effects.openPaywall).not.toHaveBeenCalled();
+      expect(effects.playHaptic).toHaveBeenCalledWith("success");
+    });
+
+    it("turns off quietly", async () => {
+      await writes.setReleaseAlert(1, false);
+
+      expect(api.upsertBacklogEntry).toHaveBeenCalledWith(1, { releaseAlert: false });
+      expect(effects.playHaptic).not.toHaveBeenCalled();
+    });
+
+    it("opens the paywall on a 402, and reports failure", async () => {
+      api.upsertBacklogEntry.mockRejectedValue(
+        new ApiError({ status: 402, type: "about:blank", title: "Full" }),
+      );
+
+      await expect(writes.setReleaseAlert(1, { platforms: "any" })).resolves.toBe(false);
+
+      expect(effects.openPaywall).toHaveBeenCalledTimes(1);
+    });
+  });
 });

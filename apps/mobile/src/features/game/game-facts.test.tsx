@@ -74,6 +74,31 @@ describe("GameFacts", () => {
     expect(screen.getByLabelText("PS5, Release date, 27 January 2027")).toBeOnTheScreen();
   });
 
+  it("marks the upcoming platforms an alert follows", async () => {
+    await render(
+      <GameFacts
+        today={TODAY}
+        game={gameDetail({
+          platforms: [PC, PS5],
+          platformReleases: [
+            { platform: PS5, date: "2027-01-27T00:00:00.000Z", precision: "day" },
+            { platform: PC, date: "2026-05-19T00:00:00.000Z", precision: "day" },
+          ],
+          backlogEntry: backlogEntry({ releaseAlert: { platforms: [PC.id, PS5.id] } }),
+        })}
+      />,
+    );
+    await userEvent
+      .setup({ advanceTimers: jest.advanceTimersByTime })
+      .press(screen.getByRole("button", { name: /Platforms/ }));
+
+    expect(
+      screen.getByLabelText("PS5, Release date, 27 January 2027, release alert on"),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText("PC, Released, 19 May 2026")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("symbol-bell.fill")).toHaveLength(1);
+  });
+
   it("keeps platforms a plain row when they share one date", async () => {
     await render(
       <GameFacts

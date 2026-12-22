@@ -2,6 +2,7 @@ import type {
   BacklogEntryWire,
   BacklogListResponse,
   BacklogStatus,
+  BacklogUpsert,
   GameDetailResponse,
   MeResponse,
 } from "@repo/contracts";
@@ -27,6 +28,11 @@ export interface EntryWrites {
   move(gameId: number, status: BacklogStatus): Promise<void>;
   rate(gameId: number, status: BacklogStatus, rating: number | null): Promise<void>;
   remove(gameId: number): Promise<void>;
+  /** Resolves to whether the server took it. */
+  setReleaseAlert(
+    gameId: number,
+    releaseAlert: NonNullable<BacklogUpsert["releaseAlert"]>,
+  ): Promise<boolean>;
 }
 
 /**
@@ -68,10 +74,8 @@ export function createEntryWrites(
   const write = (
     gameId: number,
     request: () => Promise<unknown>,
-    status: BacklogStatus | null,
-  ): Promise<void> => {
-    // Read at tap time: the refetch after the write replaces it.
-    const from = cachedEntry(gameId)?.status;
+    landed: HapticEvent,
+  ): Promise<boolean> => {
     const play = (event: HapticEvent) => {
       const feedback = decisionHaptic(event);
       if (feedback !== null) effects.playHaptic(feedback);
@@ -79,11 +83,7 @@ export function createEntryWrites(
     const observer = new MutationObserver(queryClient, {
       mutationFn: request,
 
-      onSuccess: () => {
-        play(
-          status === null ? { kind: "entryRemoved" } : { kind: "entryWritten", from, to: status },
-        );
-      },
+      onSuccess: () => play(landed),
 
       onError: (error) => {
         // No Alert: a sheet plus an alert is two dismissals for one event.
@@ -109,10 +109,23 @@ export function createEntryWrites(
     // Reset once settled: an attached observer keeps the mutation out of the
     // cache's gc for the session.
     return observer.mutate().then(
-      () => observer.reset(),
-      () => observer.reset(),
+      () => {
+        observer.reset();
+        return true;
+      },
+      () => {
+        observer.reset();
+        return false;
+      },
     );
   };
+
+  // Read at tap time: the refetch after the write replaces it.
+  const written = (gameId: number, to: BacklogStatus): HapticEvent => ({
+    kind: "entryWritten",
+    from: cachedEntry(gameId)?.status,
+    to,
+  });
 
   return {
     move: async (gameId, status) => {
@@ -122,7 +135,11 @@ export function createEntryWrites(
       }
 
       // `rating` left out, so the server keeps the stored one.
-      await write(gameId, () => api.upsertBacklogEntry(gameId, { status }), status);
+      await write(
+        gameId,
+        () => api.upsertBacklogEntry(gameId, { status }),
+        written(gameId, status),
+      );
     },
 
     rate: async (gameId, status, rating) => {
@@ -131,9 +148,22 @@ export function createEntryWrites(
         return;
       }
 
-      await write(gameId, () => api.upsertBacklogEntry(gameId, { status, rating }), status);
+      await write(
+        gameId,
+        () => api.upsertBacklogEntry(gameId, { status, rating }),
+        written(gameId, status),
+      );
     },
 
-    remove: (gameId) => write(gameId, () => api.deleteBacklogEntry(gameId), null),
+    remove: async (gameId) => {
+      await write(gameId, () => api.deleteBacklogEntry(gameId), { kind: "entryRemoved" });
+    },
+
+    // No slot check: only the server knows whether this adds the game.
+    setReleaseAlert: (gameId, releaseAlert) =>
+      write(gameId, () => api.upsertBacklogEntry(gameId, { releaseAlert }), {
+        kind: "releaseAlert",
+        on: releaseAlert !== false,
+      }),
   };
 }

@@ -32,6 +32,7 @@ const routes = {
   _layout: () => <Stack />,
   "game/[id]": () => <GameDetailScreen onOpenGame={onOpenGame} />,
   paywall: () => <Text>Paywall</Text>,
+  "release-alert/[id]": () => <Text>Release alert sheet</Text>,
 };
 
 const noSimilar = async () => gameList();
@@ -315,5 +316,38 @@ describe("GameDetailScreen", () => {
       (node) => node.props.style?.paddingRight !== undefined,
     );
     expect(details).toHaveStyle({ paddingLeft: 0, paddingRight: 60 });
+  });
+
+  it("opens the release alert sheet from the bell", async () => {
+    await renderDetail([
+      gameDetail({
+        id: 7,
+        firstReleaseDate: null,
+        backlogEntry: backlogEntry({ gameId: 7, releaseAlert: { platforms: "any" } }),
+      }),
+    ]);
+
+    const bell = await screen.findByRole("button", { name: "Release alert" });
+    expect(bell).toHaveAccessibilityValue({ text: "On" });
+    await userEvent.setup().press(bell);
+
+    expect(screen).toHavePathname("/release-alert/7");
+  });
+
+  it("warns that removing the game loses its release alert", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    await renderDetail([
+      gameDetail({
+        id: 7,
+        firstReleaseDate: null,
+        backlogEntry: backlogEntry({ gameId: 7, releaseAlert: { platforms: "any" } }),
+      }),
+    ]);
+    await screen.findByText("Summary");
+
+    const remove = navigationBarItem("Backlog actions")?.menu?.items[0];
+    await act(async () => remove?.onPress());
+
+    expect(alert.mock.calls[0]?.[1]).toBe("Its status, rating and release alert will be lost.");
   });
 });

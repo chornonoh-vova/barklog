@@ -152,6 +152,7 @@
     "attribution": "Datos de IGDB",
     "removeTitle": "¿Quitar «{{name}}»?",
     "removeMessage": "Se perderán su estado y su valoración.",
+    "removeMessageWithAlert": "Se perderán su estado, su valoración y su aviso de lanzamiento.",
     "removeConfirm": "Quitar"
   },
   "explore": {
@@ -289,6 +290,18 @@
     "window": "Los avisos de lanzamiento llegan de {{start}} a {{end}}.",
     "windowToMidnight": "Los avisos de lanzamiento llegan de {{start}} a medianoche.",
     "notificationsOff": "Las notificaciones están desactivadas",
-    "openSettings": "Abrir Ajustes"
+    "openSettings": "Abrir Ajustes",
+    "alert": "Aviso de lanzamiento",
+    "on": "Activado",
+    "off": "Desactivado",
+    "sheetTitle": "Aviso de lanzamiento",
+    "follow": "Avisarme del lanzamiento en",
+    "any": "Cualquier plataforma",
+    "turnOn": "Activar",
+    "save": "Guardar",
+    "turnOff": "Desactivar aviso de lanzamiento",
+    "deniedTitle": "Las notificaciones están desactivadas",
+    "deniedMessage": "Activa las notificaciones de Barklog en Ajustes para enterarte de las fechas de lanzamiento.",
+    "onSpoken": "aviso de lanzamiento activado"
   }
 }

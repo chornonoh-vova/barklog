@@ -49,9 +49,9 @@ function container(name: string) {
   return Container;
 }
 
-const isHeader = (modifiers?: Modifier[]) =>
+const hasTrait = (modifiers: Modifier[] | undefined, trait: string) =>
   (modifier(modifiers, "accessibilityAddTraits")?.traits as string[] | undefined)?.includes(
-    "isHeader",
+    trait,
   ) === true;
 
 function Text({ modifiers, children }: Base) {
@@ -60,7 +60,7 @@ function Text({ modifiers, children }: Base) {
   return (
     <RNText
       accessibilityLabel={labelOf(modifiers)}
-      accessibilityRole={isHeader(modifiers) ? "header" : undefined}
+      accessibilityRole={hasTrait(modifiers, "isHeader") ? "header" : undefined}
     >
       {children}
     </RNText>
@@ -120,7 +120,10 @@ function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={labelOf(modifiers) ?? label}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, selected: hasTrait(modifiers, "isSelected") }}
+      accessibilityValue={{
+        text: modifier(modifiers, "accessibilityValue")?.value as string | undefined,
+      }}
       accessibilityHint={role === "destructive" ? "destructive" : undefined}
       disabled={disabled}
       onPress={onPress}
