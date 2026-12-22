@@ -1,7 +1,8 @@
 import { PlatformColor } from "react-native";
 
 /** The brand tint, and the only hex literal in the app: every other colour comes
- * from `PlatformColor` so both halves resolve the same iOS dynamic colours. */
+ * from `PlatformColor` so both halves resolve the same iOS dynamic colours.
+ * `clerk-theme.json` repeats them, as Clerk takes hex only. */
 export const Brand = {
   tint: "#208AEF",
 } as const;

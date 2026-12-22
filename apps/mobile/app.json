@@ -96,7 +96,7 @@
       "expo-build-properties",
       "expo-status-bar",
       "@clerk/expo",
-      "@clerk/expo-native-components",
+      ["@clerk/expo-native-components", { "theme": "./clerk-theme.json" }],
       "expo-observe",
       "expo-notifications",
       "./plugins/with-pods-uuid-collision-fix"
