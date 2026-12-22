@@ -296,6 +296,8 @@
     "turnOff": "Turn Off Release Alert",
     "deniedTitle": "Notifications Are Off",
     "deniedMessage": "Turn on notifications for Barklog in Settings to hear about release dates.",
-    "onSpoken": "release alert on"
+    "onSpoken": "release alert on",
+    "menuTurnOn": "Turn On Release Alert…",
+    "menuEdit": "Edit Release Alert…"
   }
 }

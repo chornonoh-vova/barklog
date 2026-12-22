@@ -296,6 +296,8 @@
     "turnOff": "Release-Benachrichtigung ausschalten",
     "deniedTitle": "Mitteilungen sind aus",
     "deniedMessage": "Schalte Mitteilungen für Barklog in den Einstellungen ein, um von Erscheinungsterminen zu erfahren.",
-    "onSpoken": "Release-Benachrichtigung ein"
+    "onSpoken": "Release-Benachrichtigung ein",
+    "menuTurnOn": "Release-Benachrichtigung einschalten…",
+    "menuEdit": "Release-Benachrichtigung bearbeiten…"
   }
 }
