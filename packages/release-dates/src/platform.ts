@@ -116,3 +116,23 @@ export function isOfferedSelection(
   if (platforms.length === 0 || new Set(platforms).size !== platforms.length) return false;
   return platforms.every((id) => alertable.platforms.some((release) => release.platform.id === id));
 }
+
+export interface AlertControl {
+  on: boolean;
+  editable: boolean;
+}
+
+/** `platforms` is `null` with no alert. The result is `null` when there is nothing to offer. */
+export function alertControl(
+  game: GameReleases,
+  platforms: AlertPlatforms | null,
+  today: CalendarDay,
+): AlertControl | null {
+  const on = platforms !== null;
+  if (canTurnOnAlert(alertablePlatforms(game, today))) return { on, editable: true };
+
+  // Until its date is out, an alert can still fire, so it can always be turned off.
+  const canFire =
+    on && releaseDisplay(alertReleaseDate(game, platforms), today).kind !== "released";
+  return canFire ? { on, editable: false } : null;
+}

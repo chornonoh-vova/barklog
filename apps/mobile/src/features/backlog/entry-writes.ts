@@ -28,7 +28,7 @@ export interface EntryWrites {
   move(gameId: number, status: BacklogStatus): Promise<void>;
   rate(gameId: number, status: BacklogStatus, rating: number | null): Promise<void>;
   remove(gameId: number): Promise<void>;
-  /** Resolves to whether the server took it. */
+  /** `false` if the write failed. */
   setReleaseAlert(
     gameId: number,
     releaseAlert: NonNullable<BacklogUpsert["releaseAlert"]>,
@@ -108,52 +108,37 @@ export function createEntryWrites(
 
     // Reset once settled: an attached observer keeps the mutation out of the
     // cache's gc for the session.
-    return observer.mutate().then(
-      () => {
-        observer.reset();
-        return true;
-      },
-      () => {
-        observer.reset();
-        return false;
-      },
-    );
+    return observer
+      .mutate()
+      .then(
+        () => true,
+        () => false,
+      )
+      .finally(() => observer.reset());
   };
 
-  // Read at tap time: the refetch after the write replaces it.
-  const written = (gameId: number, to: BacklogStatus): HapticEvent => ({
-    kind: "entryWritten",
-    from: cachedEntry(gameId)?.status,
-    to,
-  });
+  /** `rating` left out keeps the stored one. */
+  const put = async (
+    gameId: number,
+    input: { status: BacklogStatus; rating?: number | null },
+  ): Promise<void> => {
+    const { status } = input;
+    if (exceedsSlots(gameId, status)) {
+      effects.openPaywall();
+      return;
+    }
+
+    await write(gameId, () => api.upsertBacklogEntry(gameId, input), {
+      kind: "entryWritten",
+      // Read at tap time: the refetch after the write replaces it.
+      from: cachedEntry(gameId)?.status,
+      to: status,
+    });
+  };
 
   return {
-    move: async (gameId, status) => {
-      if (exceedsSlots(gameId, status)) {
-        effects.openPaywall();
-        return;
-      }
-
-      // `rating` left out, so the server keeps the stored one.
-      await write(
-        gameId,
-        () => api.upsertBacklogEntry(gameId, { status }),
-        written(gameId, status),
-      );
-    },
-
-    rate: async (gameId, status, rating) => {
-      if (exceedsSlots(gameId, status)) {
-        effects.openPaywall();
-        return;
-      }
-
-      await write(
-        gameId,
-        () => api.upsertBacklogEntry(gameId, { status, rating }),
-        written(gameId, status),
-      );
-    },
+    move: (gameId, status) => put(gameId, { status }),
+    rate: (gameId, status, rating) => put(gameId, { status, rating }),
 
     remove: async (gameId) => {
       await write(gameId, () => api.deleteBacklogEntry(gameId), { kind: "entryRemoved" });

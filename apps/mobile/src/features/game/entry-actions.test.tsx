@@ -6,7 +6,7 @@ import { setWindow } from "@test/window";
 
 async function renderActions(
   entry: Parameters<typeof EntryActions>[0]["entry"],
-  alert: Parameters<typeof EntryActions>[0]["alert"] = "hidden",
+  alert: Parameters<typeof EntryActions>[0]["alert"] = null,
 ) {
   const handlers = { onMove: jest.fn(), onRate: jest.fn(), onAlert: jest.fn() };
   await render(<EntryActions entry={entry} alert={alert} {...handlers} />);
@@ -81,11 +81,11 @@ describe("EntryActions", () => {
   });
 
   it.each([
-    ["off", "Off", "bell"],
-    ["on", "On", "bell.fill"],
+    ["off", { on: false, editable: true }, "Off", "bell"],
+    ["on", { on: true, editable: true }, "On", "bell.fill"],
   ] as const)(
     "shows a release alert that is %s by value and symbol",
-    async (alert, text, symbol) => {
+    async (_name, alert, text, symbol) => {
       const { onAlert } = await renderActions(null, alert);
 
       const bell = screen.getByRole("button", { name: "Release alert" });
@@ -98,7 +98,7 @@ describe("EntryActions", () => {
   );
 
   it("has no bell when there is nothing to alert about", async () => {
-    await renderActions(null, "hidden");
+    await renderActions(null, null);
 
     expect(screen.queryByRole("button", { name: "Release alert" })).not.toBeOnTheScreen();
   });

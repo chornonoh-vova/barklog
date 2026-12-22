@@ -33,7 +33,7 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
   const gameData = game.data;
   const alert =
     gameData === undefined
-      ? "hidden"
+      ? null
       : alertState(gameData, gameData.backlogEntry?.releaseAlert ?? null, today);
   const onShare = useCallback(() => {
     if (gameData !== undefined) shareGame(gameData);
@@ -59,7 +59,7 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
               destructive
               onPress={() =>
                 confirmRemove(game.data?.name ?? t("game.thisGame"), {
-                  alertOn: alert === "on",
+                  alertOn: alert?.on === true,
                   onConfirm: writes.remove,
                 })
               }

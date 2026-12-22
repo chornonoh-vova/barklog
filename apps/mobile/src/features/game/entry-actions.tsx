@@ -110,19 +110,18 @@ export function EntryActions({
           </Picker>
         </Menu>
 
-        {alert === "hidden" ? null : (
+        {alert === null ? null : (
           <Button
             label={t("releaseAlerts.alert")}
-            systemImage={alert === "on" ? "bell.fill" : "bell"}
+            systemImage={alert.on ? "bell.fill" : "bell"}
             onPress={onAlert}
             modifiers={[
               labelStyle("iconOnly"),
-              buttonStyle(alert === "on" ? GLASS_PROMINENT_STYLE : "bordered"),
+              buttonStyle(alert.on ? GLASS_PROMINENT_STYLE : "bordered"),
               buttonBorderShape("circle"),
               controlSize("large"),
-              ...(alert === "on" ? [] : [foregroundStyle(PlatformColor("label"))]),
-              accessibilityLabel(t("releaseAlerts.alert")),
-              accessibilityValue(t(alert === "on" ? "releaseAlerts.on" : "releaseAlerts.off")),
+              ...(alert.on ? [] : [foregroundStyle(PlatformColor("label"))]),
+              accessibilityValue(t(alert.on ? "releaseAlerts.on" : "releaseAlerts.off")),
             ]}
           />
         )}

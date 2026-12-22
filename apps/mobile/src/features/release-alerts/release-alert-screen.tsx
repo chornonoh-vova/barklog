@@ -46,7 +46,7 @@ export function ReleaseAlertScreen() {
         />
       </Stack.Toolbar>
       <QueryBoundary query={game}>
-        {/* Keyed by the stored alert, so a refetch that changes it resets the picks. */}
+        {/* The key resets the picks when the stored alert changes. */}
         {(data) => (
           <PlatformPicker key={JSON.stringify(data.backlogEntry?.releaseAlert)} game={data} />
         )}
@@ -65,9 +65,7 @@ function initialPicks(
   return offered.any ? "any" : [];
 }
 
-function samePicks(a: Picks, b: Picks | undefined): boolean {
-  return String(a === "any" ? a : a.toSorted()) === String(Array.isArray(b) ? b.toSorted() : b);
-}
+const picksKey = (picks: Picks) => (picks === "any" ? picks : String(picks.toSorted()));
 
 function PlatformPicker({ game }: { game: GameDetailResponse }) {
   const { t } = useTranslation();
@@ -77,6 +75,8 @@ function PlatformPicker({ game }: { game: GameDetailResponse }) {
   const alert = game.backlogEntry?.releaseAlert ?? null;
   const offered = alertablePlatforms(game, today);
   const [picks, setPicks] = useState(() => initialPicks(alert, offered));
+
+  const unchanged = alert !== null && picksKey(picks) === picksKey(alert.platforms);
 
   const toggle = (id: number) => {
     const picked = picks === "any" ? [] : picks;
@@ -93,7 +93,7 @@ function PlatformPicker({ game }: { game: GameDetailResponse }) {
             variant="prominent"
             tintColor={Brand.tint}
             accessibilityLabel={save}
-            disabled={!isOfferedSelection(offered, picks) || samePicks(picks, alert?.platforms)}
+            disabled={!isOfferedSelection(offered, picks) || unchanged}
             onPress={() => void turnOn(picks, close)}
           >
             {save}

@@ -3,10 +3,7 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import { GameFacts } from "@/features/game/game-facts";
 import { toCalendarDay } from "@repo/release-dates";
 
-import { backlogEntry, gameDetail } from "@test/fixtures";
-
-const PC = { id: 6, name: "PC (Microsoft Windows)", slug: "win", abbreviation: "PC" };
-const PS5 = { id: 167, name: "PlayStation 5", slug: "ps5", abbreviation: "PS5" };
+import { backlogEntry, gameDetail, PC, PS5 } from "@test/fixtures";
 
 const TODAY = toCalendarDay("2026-12-21");
 

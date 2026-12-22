@@ -6,13 +6,11 @@ import { Alert, Linking, Text } from "react-native";
 
 import { ReleaseAlertScreen } from "@/features/release-alerts/release-alert-screen";
 import { ApiError } from "@/lib/api/errors";
-import { backlogEntry, gameDetail } from "@test/fixtures";
+import { backlogEntry, gameDetail, PC, PS5 } from "@test/fixtures";
 import { notifications } from "@test/mocks/native";
 import { navigationBarItem, pressHeaderButton } from "@test/queries";
 import { fakeEndpoints, renderRouterWithProviders } from "@test/render";
 
-const PC = { id: 6, name: "PC (Microsoft Windows)", slug: "win", abbreviation: "PC" };
-const PS5 = { id: 167, name: "PlayStation 5", slug: "ps5", abbreviation: "PS5" };
 const XBOX = { id: 169, name: "Xbox Series X|S", slug: "xbox", abbreviation: null };
 
 const upcoming = (alert: ReleaseAlert | null = null) =>

@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   alertablePlatforms,
+  alertControl,
   alertReleaseDate,
   canTurnOnAlert,
   compareReleaseDates,
@@ -15,6 +16,7 @@ import {
   releaseDisplay,
   toCalendarDay,
   toReleaseDate,
+  type AlertPlatforms,
   type GameReleases,
 } from "../src/index.js";
 import { calendarDay, instant, releaseDate } from "./arbitraries.js";
@@ -209,6 +211,32 @@ describe("alertablePlatforms", () => {
       TODAY,
     );
     expect(alertable).toEqual({ any: true, platforms: [] });
+  });
+});
+
+describe("alertControl", () => {
+  const dated = (
+    firstReleaseDate: string | null,
+    releaseDatePrecision: DatePrecision,
+  ): GameReleases => ({ firstReleaseDate, releaseDatePrecision, platformReleases: [] });
+
+  test.each<[string, GameReleases, AlertPlatforms | null, ReturnType<typeof alertControl>]>([
+    ["upcoming, off", UPCOMING, null, { on: false, editable: true }],
+    ["upcoming, on", UPCOMING, "any", { on: true, editable: true }],
+    ["unannounced, off", dated(null, "none"), null, { on: false, editable: true }],
+    ["still coming to one platform", FORZA, [PS5.id], { on: true, editable: true }],
+    ["released, off", dated("2015-05-19T00:00:00Z", "day"), null, null],
+    ["released, on", dated("2015-05-19T00:00:00Z", "day"), "any", null],
+    ["lapsed, off", dated("2026-05-01T00:00:00Z", "month"), null, null],
+    ["lapsed, on", dated("2026-05-01T00:00:00Z", "month"), "any", { on: true, editable: false }],
+    [
+      "a pick IGDB dropped from a released game",
+      dated("2015-05-19T00:00:00Z", "day"),
+      [PS5.id],
+      { on: true, editable: false },
+    ],
+  ])("%s", (_name, game, platforms, expected) => {
+    expect(alertControl(game, platforms, TODAY)).toEqual(expected);
   });
 });
 

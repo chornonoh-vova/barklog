@@ -19,7 +19,7 @@ function alertNotificationsOff(): void {
 }
 
 export function useReleaseAlert(gameId: number): {
-  /** `onAsked` runs once iOS has its permission answer, before the write. */
+  /** `onAsked` runs after the permission prompt, before the write. */
   turnOn: (platforms: ReleaseAlert["platforms"], onAsked: () => void) => Promise<void>;
   turnOff: () => void;
 } {
@@ -28,7 +28,7 @@ export function useReleaseAlert(gameId: number): {
 
   return {
     turnOn: async (platforms, onAsked) => {
-      // Prompts only the first time; after that it answers with the current permission.
+      // Prompts only the first time.
       const { granted } = await Notifications.requestPermissionsAsync();
       if (granted) void registerPushDevice(api);
       onAsked();
