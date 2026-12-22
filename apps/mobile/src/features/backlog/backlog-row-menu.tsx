@@ -13,6 +13,7 @@ import { PlatformColor, StyleSheet } from "react-native";
 
 import { STATUS_ORDER } from "@/features/backlog/sections";
 import { statusLabel, statusSymbol } from "@/features/game/format";
+import type { AlertState } from "@/features/release-alerts/alert-state";
 import { i18n } from "@/lib/i18n/instance";
 
 /**
@@ -23,13 +24,19 @@ import { i18n } from "@/lib/i18n/instance";
 export function BacklogRowMenu({
   name,
   status,
+  alert,
   onStatus,
+  onEditAlert,
+  onTurnOffAlert,
   onShare,
   onRemove,
 }: {
   name: string;
   status: BacklogStatus;
+  alert: AlertState;
   onStatus: (next: BacklogStatus) => void;
+  onEditAlert: () => void;
+  onTurnOffAlert: () => void;
   onShare: () => void;
   onRemove: () => void;
 }) {
@@ -62,6 +69,20 @@ export function BacklogRowMenu({
             ))}
           </Picker>
         </Menu>
+        {alert?.editable ? (
+          <Button
+            label={i18n.t(alert.on ? "releaseAlerts.menuEdit" : "releaseAlerts.menuTurnOn")}
+            systemImage="bell"
+            onPress={onEditAlert}
+          />
+        ) : null}
+        {alert?.on ? (
+          <Button
+            label={i18n.t("releaseAlerts.turnOff")}
+            systemImage="bell.slash"
+            onPress={onTurnOffAlert}
+          />
+        ) : null}
         <Button
           label={i18n.t("common.share")}
           systemImage="square.and.arrow.up"

@@ -1,4 +1,5 @@
 import type { BacklogListResponse } from "@repo/contracts";
+import { toCalendarDay } from "@repo/release-dates";
 import { screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import { Alert, Share, Text } from "react-native";
 
@@ -8,6 +9,7 @@ import { backlogEntry, backlogItem, backlogList } from "@test/fixtures";
 import { fakeEndpoints, renderRouterWithProviders } from "@test/render";
 
 const onPress = jest.fn();
+const TODAY = toCalendarDay("2026-12-22");
 
 /** Home's list, cut down to the rows: the backlog query stays mounted, so a
  * write's refetch reaches the screen. `/me` is read too, as Home does, so the
@@ -24,6 +26,7 @@ function Rows() {
           entry={entry}
           variant="row"
           subtitleLines={1}
+          today={TODAY}
           onPress={onPress}
         />
       ))}
@@ -31,7 +34,11 @@ function Rows() {
   );
 }
 
-const routes = { index: () => <Rows />, paywall: () => <Text>Paywall</Text> };
+const routes = {
+  index: () => <Rows />,
+  paywall: () => <Text>Paywall</Text>,
+  "release-alert/[id]": () => <Text>Release alert sheet</Text>,
+};
 
 async function renderRows(
   ...responses: [BacklogListResponse, ...BacklogListResponse[]]
@@ -145,5 +152,64 @@ describe("BacklogGameRow", () => {
     await waitFor(() => expect(screen.queryByText("Game 1")).not.toBeOnTheScreen());
     expect(api.deleteBacklogEntry).toHaveBeenCalledWith(1);
     expect(api.listBacklog).toHaveBeenCalledTimes(2);
+  });
+
+  describe("release alerts", () => {
+    const upcoming = (alertOn: boolean) => {
+      const item = backlogItem(1, "waiting", {
+        releaseAlert: alertOn ? { platforms: "any" } : null,
+      });
+      return { ...item, game: { ...item.game, firstReleaseDate: "2027-01-27T00:00:00.000Z" } };
+    };
+
+    it("marks a row whose alert is on, by sight and by voice", async () => {
+      await renderRows(backlogList(upcoming(true)));
+
+      expect(screen.getByTestId("symbol-bell.fill")).toBeOnTheScreen();
+      expect(
+        screen.getByRole("button", { name: "Game 1, Waiting, release alert on" }),
+      ).toBeOnTheScreen();
+    });
+
+    it("does not mark a released game, whose alert is done", async () => {
+      await renderRows(
+        backlogList(backlogItem(1, "waiting", { releaseAlert: { platforms: "any" } })),
+      );
+
+      expect(screen.getByRole("button", { name: "Game 1, Waiting" })).toBeOnTheScreen();
+      expect(screen.queryByTestId("symbol-bell.fill")).not.toBeOnTheScreen();
+    });
+
+    it("opens the platform picker to turn one on", async () => {
+      await renderRows(backlogList(upcoming(false)));
+
+      await userEvent
+        .setup()
+        .press(within(menuFor("Game 1")).getByRole("button", { name: "Turn On Release Alert…" }));
+
+      expect(screen).toHavePathname("/release-alert/1");
+    });
+
+    it("turns one off in place, then shows the refetched row", async () => {
+      const { api } = await renderRows(backlogList(upcoming(true)), backlogList(upcoming(false)));
+
+      await userEvent
+        .setup()
+        .press(within(menuFor("Game 1")).getByRole("button", { name: "Turn Off Release Alert" }));
+
+      expect(api.upsertBacklogEntry).toHaveBeenCalledWith(1, { releaseAlert: false });
+      expect(await screen.findByRole("button", { name: "Game 1, Waiting" })).toBeOnTheScreen();
+    });
+
+    it("says the alert is lost when removing", async () => {
+      const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+      await renderRows(backlogList(upcoming(true)));
+
+      await userEvent
+        .setup()
+        .press(within(menuFor("Game 1")).getByRole("button", { name: "Remove from Backlog…" }));
+
+      expect(alert.mock.calls[0]?.[1]).toBe("Its status, rating and release alert will be lost.");
+    });
   });
 });

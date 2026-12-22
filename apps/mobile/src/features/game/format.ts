@@ -213,14 +213,19 @@ export function ratingSpoken(rating: number | null): string {
 }
 
 /** `rowSubtitle` without the `★`, which VoiceOver reads as "black star". */
-export function rowSubtitleSpoken(entry: { status: BacklogStatus; rating: number | null }): string {
-  return entry.rating === null
-    ? statusLabel(entry.status)
-    : i18n.t("game.statusRatedSpoken", {
-        status: statusLabel(entry.status),
-        rating: entry.rating,
-        max: RATING_MAX,
-      });
+export function rowSubtitleSpoken(
+  entry: { status: BacklogStatus; rating: number | null },
+  alertOn: boolean,
+): string {
+  const spoken =
+    entry.rating === null
+      ? statusLabel(entry.status)
+      : i18n.t("game.statusRatedSpoken", {
+          status: statusLabel(entry.status),
+          rating: entry.rating,
+          max: RATING_MAX,
+        });
+  return alertOn ? `${spoken}, ${i18n.t("releaseAlerts.onSpoken")}` : spoken;
 }
 
 export function rowSubtitle(entry: { status: BacklogStatus; rating: number | null }): string {

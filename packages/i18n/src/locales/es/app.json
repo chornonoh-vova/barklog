@@ -302,6 +302,8 @@
     "turnOff": "Desactivar aviso de lanzamiento",
     "deniedTitle": "Las notificaciones están desactivadas",
     "deniedMessage": "Activa las notificaciones de Barklog en Ajustes para enterarte de las fechas de lanzamiento.",
-    "onSpoken": "aviso de lanzamiento activado"
+    "onSpoken": "aviso de lanzamiento activado",
+    "menuTurnOn": "Activar aviso de lanzamiento…",
+    "menuEdit": "Editar aviso de lanzamiento…"
   }
 }

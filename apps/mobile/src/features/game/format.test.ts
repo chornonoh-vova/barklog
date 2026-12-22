@@ -209,11 +209,13 @@ describe("ratingSpoken", () => {
 
 describe("rowSubtitleSpoken", () => {
   it("never contains the star glyph", () => {
-    expect(rowSubtitleSpoken({ status: "playing", rating: 9 })).toBe("Playing, rated 9 out of 10");
+    expect(rowSubtitleSpoken({ status: "playing", rating: 9 }, false)).toBe(
+      "Playing, rated 9 out of 10",
+    );
   });
 
   it("is the status alone when unrated", () => {
-    expect(rowSubtitleSpoken({ status: "waiting", rating: null })).toBe("Waiting");
+    expect(rowSubtitleSpoken({ status: "waiting", rating: null }, false)).toBe("Waiting");
   });
 });
 

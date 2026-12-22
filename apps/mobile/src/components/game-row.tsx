@@ -1,6 +1,7 @@
 import { SymbolView } from "expo-symbols";
 import { memo, type ReactNode } from "react";
 import { Pressable, PlatformColor, StyleSheet, Text, View } from "react-native";
+import type { SFSymbol } from "sf-symbols-typescript";
 
 import { Cover } from "@/components/cover";
 import { Type } from "@/ui/theme";
@@ -19,6 +20,7 @@ export const GameRow = memo(function GameRow({
   title,
   subtitle,
   spokenSubtitle,
+  subtitleSymbol,
   subtitleLines = 1,
   coverImageId,
   variant = "row",
@@ -30,6 +32,8 @@ export const GameRow = memo(function GameRow({
   subtitle: string;
   /** What VoiceOver reads instead of `subtitle`, when the visible one uses glyphs. */
   spokenSubtitle?: string;
+  /** Decorative: say what it means in `spokenSubtitle`. */
+  subtitleSymbol?: SFSymbol;
   /** 2 at accessibility text sizes. A prop, so the list reads the text size
    * once instead of every row subscribing to the window. */
   subtitleLines?: number;
@@ -60,9 +64,19 @@ export const GameRow = memo(function GameRow({
         <Text style={styles.title} numberOfLines={2}>
           {title}
         </Text>
-        <Text style={styles.subtitle} numberOfLines={subtitleLines}>
-          {subtitle}
-        </Text>
+        <View style={styles.subtitleLine}>
+          <Text style={styles.subtitle} numberOfLines={subtitleLines}>
+            {subtitle}
+          </Text>
+          {subtitleSymbol === undefined ? null : (
+            <SymbolView
+              name={subtitleSymbol}
+              size={13}
+              tintColor={PlatformColor("secondaryLabel")}
+              testID={`symbol-${subtitleSymbol}`}
+            />
+          )}
+        </View>
       </View>
 
       {!card && menu === undefined ? (
@@ -126,5 +140,6 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, gap: 2 },
   title: { ...Type.headline, color: PlatformColor("label") },
-  subtitle: { ...Type.subheadline, color: PlatformColor("secondaryLabel") },
+  subtitleLine: { flexDirection: "row", alignItems: "center", gap: 6 },
+  subtitle: { ...Type.subheadline, flexShrink: 1, color: PlatformColor("secondaryLabel") },
 });

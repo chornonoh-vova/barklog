@@ -26,6 +26,7 @@ import { slotsLabel } from "@/features/backlog/slots";
 import { StatusFilter } from "@/features/backlog/status-filter";
 import { openPaywall } from "@/features/paywall/open-paywall";
 import { parseStatusParam } from "@/features/backlog/status-param";
+import { useLocalToday } from "@/lib/use-local-today";
 import { useReviewPrompt } from "@/features/review/use-review-prompt";
 import { Screen, SectionHeader, Type } from "@/ui/theme";
 import { columnCount } from "@/ui/columns";
@@ -82,6 +83,7 @@ export function BacklogScreen() {
   // Home: the only screen a user reaches without having just tapped something.
   useReviewPrompt();
 
+  const today = useLocalToday();
   const openGame = useCallback((gameId: number) => router.push(`/game/${gameId}`), [router]);
 
   const renderItem = useCallback(
@@ -93,12 +95,13 @@ export function BacklogScreen() {
             entry={entry}
             variant={grid ? "card" : "row"}
             subtitleLines={subtitleLines}
+            today={today}
             onPress={openGame}
           />
         ))}
       </GameGridRow>
     ),
-    [openGame, grid, columns, subtitleLines],
+    [openGame, grid, columns, subtitleLines, today],
   );
 
   const sections = useMemo(
