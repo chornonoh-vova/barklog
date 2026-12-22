@@ -12,6 +12,7 @@ import {
   SIMILAR_LIMIT_DEFAULT,
   type BacklogListResponse,
   type BacklogStatus,
+  type BacklogUpsert,
   type GameDetailResponse,
   type GameFeed,
   type GameListResponse,
@@ -125,6 +126,7 @@ export function useBacklogEntry(gameId: number): {
   move: (status: BacklogStatus) => void;
   rate: (status: BacklogStatus, rating: number | null) => void;
   remove: () => void;
+  setReleaseAlert: (releaseAlert: NonNullable<BacklogUpsert["releaseAlert"]>) => Promise<boolean>;
 } {
   const queryClient = useQueryClient();
   const api = useApi();
@@ -138,6 +140,7 @@ export function useBacklogEntry(gameId: number): {
       move: (status) => void writes.move(gameId, status),
       rate: (status, rating) => void writes.rate(gameId, status, rating),
       remove: () => void writes.remove(gameId),
+      setReleaseAlert: (releaseAlert) => writes.setReleaseAlert(gameId, releaseAlert),
     }),
     [writes, gameId],
   );

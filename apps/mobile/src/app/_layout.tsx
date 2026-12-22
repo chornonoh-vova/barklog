@@ -59,6 +59,8 @@ function RootLayout() {
                       <Stack.Screen name="(tabs)" />
                       <Stack.Screen name="shared" options={{ presentation: modal }} />
                       <Stack.Screen name="paywall" options={{ presentation: modal }} />
+                      {/* A sheet at every width, unlike `modal`. */}
+                      <Stack.Screen name="release-alert" options={{ presentation: "pageSheet" }} />
                       <Stack.Screen name="about" options={{ presentation: modal }} />
                       <Stack.Screen name="account" options={{ presentation: modal }} />
                     </Stack>

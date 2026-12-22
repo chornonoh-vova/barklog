@@ -270,6 +270,7 @@ describe("platformReleaseRows", () => {
     expect(
       platformReleaseRows(
         {
+          backlogEntry: null,
           firstReleaseDate: "2026-05-19T00:00:00.000Z",
           platformReleases: [
             { platform: SWITCH, date: "2027-07-01T00:00:00.000Z", precision: "quarter" },
@@ -284,12 +285,14 @@ describe("platformReleaseRows", () => {
         platform: "PC",
         value: "19 May 2026",
         spoken: "PC, Released, 19 May 2026",
+        alertOn: false,
       },
       {
         platformId: 130,
         platform: "Nintendo Switch",
         value: "Q3 2027",
         spoken: "Nintendo Switch, Release date, Q3 2027",
+        alertOn: false,
       },
     ]);
   });
@@ -299,6 +302,7 @@ describe("platformReleaseRows", () => {
     expect(
       platformReleaseRows(
         {
+          backlogEntry: null,
           firstReleaseDate: null,
           platformReleases: [
             { platform: PC, ...shared },
@@ -308,10 +312,16 @@ describe("platformReleaseRows", () => {
         today,
       ),
     ).toBeNull();
-    expect(platformReleaseRows({ firstReleaseDate: null, platformReleases: [] }, today)).toBeNull();
+    expect(
+      platformReleaseRows(
+        { backlogEntry: null, firstReleaseDate: null, platformReleases: [] },
+        today,
+      ),
+    ).toBeNull();
     expect(
       platformReleaseRows(
         {
+          backlogEntry: null,
           firstReleaseDate: null,
           platformReleases: [{ platform: PC, date: "soon", precision: "day" }],
         },

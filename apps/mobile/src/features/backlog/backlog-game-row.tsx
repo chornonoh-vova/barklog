@@ -30,7 +30,7 @@ export function BacklogGameRow({
     move(next);
   };
 
-  const askRemove = () => confirmRemove(entry.game.name, remove);
+  const askRemove = () => confirmRemove(entry.game.name, { alertOn: false, onConfirm: remove });
 
   return (
     <GameRow

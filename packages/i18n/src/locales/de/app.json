@@ -148,6 +148,7 @@
     "attribution": "Daten von IGDB",
     "removeTitle": "„{{name}}“ entfernen?",
     "removeMessage": "Status und Bewertung gehen verloren.",
+    "removeMessageWithAlert": "Status, Bewertung und Release-Benachrichtigung gehen verloren.",
     "removeConfirm": "Entfernen"
   },
   "explore": {
@@ -283,6 +284,18 @@
     "window": "Release-Benachrichtigungen kommen zwischen {{start}} und {{end}}.",
     "windowToMidnight": "Release-Benachrichtigungen kommen zwischen {{start}} und Mitternacht.",
     "notificationsOff": "Mitteilungen sind aus",
-    "openSettings": "Einstellungen öffnen"
+    "openSettings": "Einstellungen öffnen",
+    "alert": "Release-Benachrichtigung",
+    "on": "Ein",
+    "off": "Aus",
+    "sheetTitle": "Release-Benachrichtigung",
+    "follow": "Benachrichtigen für",
+    "any": "Beliebige Plattform",
+    "turnOn": "Einschalten",
+    "save": "Sichern",
+    "turnOff": "Release-Benachrichtigung ausschalten",
+    "deniedTitle": "Mitteilungen sind aus",
+    "deniedMessage": "Schalte Mitteilungen für Barklog in den Einstellungen ein, um von Erscheinungsterminen zu erfahren.",
+    "onSpoken": "Release-Benachrichtigung ein"
   }
 }

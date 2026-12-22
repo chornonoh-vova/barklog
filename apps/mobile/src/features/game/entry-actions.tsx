@@ -1,10 +1,13 @@
-import { Host, HStack, Menu, Picker, Text, VStack } from "@expo/ui/swift-ui";
+import { Button, Host, HStack, Menu, Picker, Text, VStack } from "@expo/ui/swift-ui";
 import {
   accessibilityLabel,
+  accessibilityValue,
+  buttonBorderShape,
   buttonStyle,
   clipShape,
   controlSize,
   foregroundStyle,
+  labelStyle,
   pickerStyle,
   tag,
 } from "@expo/ui/swift-ui/modifiers";
@@ -21,6 +24,7 @@ import {
   statusButtonSymbol,
   statusLabel,
 } from "@/features/game/format";
+import type { AlertState } from "@/features/release-alerts/alert-state";
 import { Brand } from "@/ui/theme";
 import { GLASS_PROMINENT_STYLE } from "@/ui/platform-glass";
 import { useIsAccessibilitySize } from "@/ui/use-accessibility-size";
@@ -32,15 +36,19 @@ export function EntryActions({
   entry,
   onMove,
   onRate,
+  alert,
+  onAlert,
 }: {
   entry: BacklogEntryWire | null;
   onMove: (status: BacklogStatus) => void;
   /** Only offered once the game has a status. */
   onRate: (rating: number | null) => void;
+  alert: AlertState;
+  onAlert: () => void;
 }) {
   const status = entry?.status ?? null;
   const rating = entry?.rating ?? null;
-  // Two large capsules side by side truncate at accessibility sizes.
+  // Large capsules side by side truncate at accessibility sizes.
   const Container = useIsAccessibilitySize() ? VStack : HStack;
   const { t } = useTranslation();
   return (
@@ -101,6 +109,22 @@ export function EntryActions({
             ))}
           </Picker>
         </Menu>
+
+        {alert === null ? null : (
+          <Button
+            label={t("releaseAlerts.alert")}
+            systemImage={alert.on ? "bell.fill" : "bell"}
+            onPress={onAlert}
+            modifiers={[
+              labelStyle("iconOnly"),
+              buttonStyle(alert.on ? GLASS_PROMINENT_STYLE : "bordered"),
+              buttonBorderShape("circle"),
+              controlSize("large"),
+              ...(alert.on ? [] : [foregroundStyle(PlatformColor("label"))]),
+              accessibilityValue(t(alert.on ? "releaseAlerts.on" : "releaseAlerts.off")),
+            ]}
+          />
+        )}
       </Container>
     </Host>
   );

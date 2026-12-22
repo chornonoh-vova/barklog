@@ -19,6 +19,7 @@ export {
 } from "./release.js";
 export {
   alertablePlatforms,
+  alertControl,
   alertReleaseDate,
   canTurnOnAlert,
   compareReleaseDates,
@@ -27,6 +28,7 @@ export {
   platformDateBreakdown,
   platformReleaseDates,
   type AlertablePlatforms,
+  type AlertControl,
   type AlertPlatforms,
   type GameReleases,
   type PlatformLike,

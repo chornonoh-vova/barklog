@@ -148,6 +148,7 @@
     "attribution": "Powered by IGDB",
     "removeTitle": "Remove “{{name}}”?",
     "removeMessage": "Its status and rating will be lost.",
+    "removeMessageWithAlert": "Its status, rating and release alert will be lost.",
     "removeConfirm": "Remove"
   },
   "explore": {
@@ -283,6 +284,18 @@
     "window": "Release alerts arrive between {{start}} and {{end}}.",
     "windowToMidnight": "Release alerts arrive between {{start}} and midnight.",
     "notificationsOff": "Notifications are off",
-    "openSettings": "Open Settings"
+    "openSettings": "Open Settings",
+    "alert": "Release alert",
+    "on": "On",
+    "off": "Off",
+    "sheetTitle": "Release Alert",
+    "follow": "Tell me about",
+    "any": "Any platform",
+    "turnOn": "Turn On",
+    "save": "Save",
+    "turnOff": "Turn Off Release Alert",
+    "deniedTitle": "Notifications Are Off",
+    "deniedMessage": "Turn on notifications for Barklog in Settings to hear about release dates.",
+    "onSpoken": "release alert on"
   }
 }

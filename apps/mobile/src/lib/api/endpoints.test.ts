@@ -106,6 +106,13 @@ describe("createEndpoints", () => {
     expect(calls[0]?.options).toStrictEqual({ method: "PUT", body: { status: "playing" } });
   });
 
+  it("sends a release alert alone", async () => {
+    const { request, calls } = spy();
+    await createEndpoints(request).upsertBacklogEntry(1942, { releaseAlert: false });
+
+    expect(calls[0]?.options).toStrictEqual({ method: "PUT", body: { releaseAlert: false } });
+  });
+
   it("deletes an entry", async () => {
     const { request, calls } = spy();
     await createEndpoints(request).deleteBacklogEntry(1942);

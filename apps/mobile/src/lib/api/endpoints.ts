@@ -5,7 +5,7 @@ import {
   SIMILAR_LIMIT_DEFAULT,
   type BacklogEntryWire,
   type BacklogListResponse,
-  type BacklogStatus,
+  type BacklogUpsert,
   type GameDetailResponse,
   type GameFeed,
   type GameListResponse,
@@ -57,17 +57,8 @@ export function createEndpoints(request: Request) {
 
     // A missing `rating` keeps the stored one and `null` clears it, so a move
     // leaves the key out rather than sending `undefined`.
-    upsertBacklogEntry: (
-      gameId: number,
-      input: { status: BacklogStatus; rating?: number | null },
-    ) =>
-      request<BacklogEntryWire>(`/api/backlog/${gameId}`, {
-        method: "PUT",
-        body:
-          input.rating === undefined
-            ? { status: input.status }
-            : { status: input.status, rating: input.rating },
-      }),
+    upsertBacklogEntry: (gameId: number, input: BacklogUpsert) =>
+      request<BacklogEntryWire>(`/api/backlog/${gameId}`, { method: "PUT", body: input }),
 
     deleteBacklogEntry: (gameId: number) =>
       request<void>(`/api/backlog/${gameId}`, { method: "DELETE" }),

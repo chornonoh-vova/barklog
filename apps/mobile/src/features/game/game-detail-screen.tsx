@@ -14,6 +14,8 @@ import { Screenshots } from "@/features/game/screenshots";
 import { confirmRemove } from "@/features/game/confirm-remove";
 import { shareGame } from "@/features/game/share-game";
 import { Expansions, MainGame, SimilarGames } from "@/features/game/game-shelves";
+import { alertState } from "@/features/release-alerts/alert-state";
+import { openReleaseAlert } from "@/features/release-alerts/open-release-alert";
 import { COLUMN_GAP, detailIsSplit } from "@/ui/columns";
 import { useLocalToday } from "@/lib/use-local-today";
 import { useMeasuredWidth } from "@/ui/use-measured-width";
@@ -29,6 +31,10 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
   const today = useLocalToday();
 
   const gameData = game.data;
+  const alert =
+    gameData === undefined
+      ? null
+      : alertState(gameData, gameData.backlogEntry?.releaseAlert ?? null, today);
   const onShare = useCallback(() => {
     if (gameData !== undefined) shareGame(gameData);
   }, [gameData]);
@@ -51,7 +57,12 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
             <Stack.Toolbar.MenuAction
               icon="trash"
               destructive
-              onPress={() => confirmRemove(game.data?.name ?? t("game.thisGame"), writes.remove)}
+              onPress={() =>
+                confirmRemove(game.data?.name ?? t("game.thisGame"), {
+                  alertOn: alert?.on === true,
+                  onConfirm: writes.remove,
+                })
+              }
             >
               {t("backlog.removeFromBacklog")}
             </Stack.Toolbar.MenuAction>
@@ -67,6 +78,8 @@ export function GameDetailScreen({ onOpenGame }: { onOpenGame: (id: number) => v
 
               <EntryActions
                 entry={data.backlogEntry}
+                alert={alert}
+                onAlert={() => openReleaseAlert(gameId)}
                 onMove={writes.move}
                 onRate={(rating) => {
                   // The rating picker only renders once a status exists.
