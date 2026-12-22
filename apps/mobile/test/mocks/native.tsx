@@ -193,12 +193,7 @@ export const notifications = {
 
 export const expoNotifications = {
   DEFAULT_ACTION_IDENTIFIER: DEFAULT_ACTION,
-  getPermissionsAsync: notifications.getPermissionsAsync,
-  requestPermissionsAsync: notifications.requestPermissionsAsync,
-  getExpoPushTokenAsync: notifications.getExpoPushTokenAsync,
-  setNotificationHandler: notifications.setNotificationHandler,
-  setNotificationCategoryAsync: notifications.setNotificationCategoryAsync,
-  clearLastNotificationResponse: notifications.clearLastNotificationResponse,
+  ...notifications,
   addNotificationReceivedListener: (listener: (notification: FakeNotification) => void) => {
     receivedListeners.add(listener);
     return { remove: () => receivedListeners.delete(listener) };
@@ -213,13 +208,11 @@ export const expoNotifications = {
     ),
 };
 
-/** A notification arriving while the app is open. */
 export function emitNotification(data: NotificationData): void {
   for (const listener of receivedListeners) listener(fakeNotification(data));
 }
 
-/** The user tapping a notification, or one of its action buttons. Before a
- * render, it is the tap that launched the app. */
+/** Before a render, this is the tap that launched the app. */
 export function emitNotificationResponse(
   data: NotificationData,
   actionIdentifier = DEFAULT_ACTION,

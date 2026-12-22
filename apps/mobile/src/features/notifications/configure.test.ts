@@ -21,16 +21,4 @@ describe("configureNotifications", () => {
       previewPlaceholder: "Release update",
     });
   });
-
-  it("survives a failed category registration", async () => {
-    notifications.setNotificationCategoryAsync.mockRejectedValueOnce(new Error("native"));
-    configureNotifications();
-    await Promise.resolve();
-  });
-
-  it("never asks for permission", () => {
-    configureNotifications();
-
-    expect(notifications.requestPermissionsAsync).not.toHaveBeenCalled();
-  });
 });

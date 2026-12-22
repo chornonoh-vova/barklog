@@ -68,8 +68,7 @@ describe("tapping a notification", () => {
     await act(async () => emitNotificationResponse(tap(7)));
 
     expect(screen).toHaveSegments(HOME_GAME);
-    const state = app.getRouterState() as { routes: { name: string; state?: typeof state }[] };
-    const names = JSON.stringify(state).match(/"name":"(\(tabs\)|about)"/g);
+    const names = JSON.stringify(app.getRouterState()).match(/"name":"(\(tabs\)|about)"/g);
     expect(names).toEqual(['"name":"(tabs)"']);
   });
 

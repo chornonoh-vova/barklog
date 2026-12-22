@@ -7,6 +7,7 @@ import { useAccountActions } from "@/features/profile/use-account-actions";
 import { playDecisionHaptic } from "@/lib/haptics/play";
 import { clerk } from "@test/mocks/native";
 import { renderHookWithProviders } from "@test/render";
+import { deferred } from "@test/deferred";
 
 jest.mock("@/features/profile/confirm-account-actions");
 jest.mock("@/features/notifications/push-device", () => ({
@@ -18,16 +19,6 @@ const onReverificationRequired = jest.fn();
 
 async function setup() {
   return await renderHookWithProviders(() => useAccountActions({ onReverificationRequired }));
-}
-
-function deferred() {
-  let resolve!: () => void;
-  let reject!: (e: unknown) => void;
-  const promise = new Promise<void>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
 }
 
 beforeEach(() => {

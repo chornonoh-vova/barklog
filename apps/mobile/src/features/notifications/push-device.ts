@@ -3,16 +3,17 @@ import * as Notifications from "expo-notifications";
 
 import type { Endpoints } from "@/lib/api/endpoints";
 import { currentLanguage } from "@/lib/i18n/instance";
+import { deviceTimeZone } from "@/lib/today";
 
-/** Kept on disk so sign-out can name the token without asking Expo's server for it. */
+// Lets sign-out name the token without a network call.
 const TOKEN_KEY = "barklog.push.token";
 
-/** Sign-out waits this long at most, so being offline cannot hold it up. */
+// Being offline must not hold up sign-out.
 const UNREGISTER_TIMEOUT_MS = 3_000;
 
 // One at a time, so an account switch registers last and sign-out removes last.
 let queue: Promise<void> = Promise.resolve();
-// Sign-out moves this on, which stops registrations that have not been sent yet.
+// Bumped by sign-out to cancel unsent registrations.
 let generation = 0;
 
 function enqueue(job: () => Promise<void>): Promise<void> {
@@ -21,13 +22,12 @@ function enqueue(job: () => Promise<void>): Promise<void> {
   return queue;
 }
 
-/** Never asks for permission: without it, there is nothing to register. */
 export function registerPushDevice(api: Pick<Endpoints, "registerPushDevice">): Promise<void> {
   const started = generation;
 
   return enqueue(async () => {
     const { granted } = await Notifications.getPermissionsAsync();
-    if (!granted || started !== generation) return;
+    if (!granted) return;
 
     const { data: token } = await Notifications.getExpoPushTokenAsync();
     if (started !== generation) return;
@@ -37,12 +37,12 @@ export function registerPushDevice(api: Pick<Endpoints, "registerPushDevice">): 
     await api.registerPushDevice({
       token,
       locale: currentLanguage(),
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      timeZone: deviceTimeZone(),
     });
   });
 }
 
-/** Call before the session ends: the request needs it. Never rejects. */
+/** Call before the session ends: the request needs it. */
 export async function unregisterPushDevice(
   api: Pick<Endpoints, "unregisterPushDevice">,
 ): Promise<void> {

@@ -5,6 +5,7 @@ import { registerPushDevice, unregisterPushDevice } from "@/features/notificatio
 import { i18n } from "@/lib/i18n/instance";
 import { notifications } from "@test/mocks/native";
 import { fakeEndpoints } from "@test/render";
+import { deferred } from "@test/deferred";
 
 const TOKEN = "ExponentPushToken[test]";
 
@@ -15,19 +16,11 @@ function setup() {
   });
 }
 
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  const promise = new Promise<T>((res) => {
-    resolve = res;
-  });
-  return { promise, resolve };
-}
-
 beforeEach(() => {
   notifications.permission.granted = true;
 });
 
-// Leaves no registration behind in the module for the next test.
+// The queue and token outlive a test.
 afterEach(async () => {
   jest.useRealTimers();
   await unregisterPushDevice(setup());
@@ -43,7 +36,7 @@ describe("registerPushDevice", () => {
     expect(api.registerPushDevice).toHaveBeenCalledWith({
       token: TOKEN,
       locale: "uk",
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      timeZone: "America/New_York",
     });
   });
 

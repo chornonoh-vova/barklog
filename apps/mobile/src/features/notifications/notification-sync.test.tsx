@@ -1,4 +1,4 @@
-import { act, waitFor } from "@testing-library/react-native";
+import { act } from "@testing-library/react-native";
 
 import { NotificationSync } from "@/features/notifications/notification-sync";
 import { registerPushDevice } from "@/features/notifications/push-device";
@@ -20,10 +20,7 @@ describe("NotificationSync", () => {
 
   it("registers again when another account takes over", async () => {
     const { rerender } = await setup();
-    await act(async () => {
-      clerk.userId = "user_2";
-      emitNotification({ gameId: 1 });
-    });
+    clerk.userId = "user_2";
     await rerender(<NotificationSync />);
 
     expect(registerPushDevice).toHaveBeenCalledTimes(2);
@@ -34,7 +31,7 @@ describe("NotificationSync", () => {
     const invalidate = jest.spyOn(queryClient, "invalidateQueries");
     await act(async () => emitNotification({ gameId: 42 }));
 
-    await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: keys.backlog.all }));
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: keys.backlog.all });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: keys.games.detail(42) });
   });
 

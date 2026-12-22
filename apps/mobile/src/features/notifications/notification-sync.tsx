@@ -11,7 +11,6 @@ import { HOME_ROUTE } from "@/lib/app-link";
 import { notificationRoute } from "./links";
 import { registerPushDevice } from "./push-device";
 
-/** What a notification announces has already changed on the server. */
 function refetch(queryClient: QueryClient, { request }: Notifications.Notification): void {
   const gameId = request.content.data?.gameId;
 
@@ -21,7 +20,7 @@ function refetch(queryClient: QueryClient, { request }: Notifications.Notificati
   }
 }
 
-/** Mounted inside the auth gate, so a tap that launches the app waits for sign-in. */
+/** Inside the auth gate, so a launch tap waits for sign-in. */
 export function NotificationSync() {
   const { userId } = useAuth({ treatPendingAsSignedOut: false });
   const api = useApi();

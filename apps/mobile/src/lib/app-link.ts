@@ -1,8 +1,4 @@
-/**
- * The path segments of a `barklog://<host>/...` url, or `null` when it belongs
- * to another host. iOS can hand it over as `barklog:///<host>/...`, so both
- * spellings count.
- */
+/** iOS can hand over `barklog://<host>/...` as `barklog:///<host>/...`. */
 export function appLinkSegments(url: URL, host: string): string[] | null {
   if (url.protocol !== "barklog:") return null;
 
@@ -18,6 +14,6 @@ export const HOME_ROUTE = "/(tabs)/(home)";
 /** Named in full: Explore and Search each have a `game/[id]` of their own. */
 export function homeGameRoute(
   id: string | undefined,
-): `${typeof HOME_ROUTE}/game/${string}` | null {
-  return id !== undefined && /^\d+$/.test(id) ? `${HOME_ROUTE}/game/${id}` : null;
+): `${typeof HOME_ROUTE}/game/${string}` | typeof HOME_ROUTE {
+  return id !== undefined && /^\d+$/.test(id) ? `${HOME_ROUTE}/game/${id}` : HOME_ROUTE;
 }

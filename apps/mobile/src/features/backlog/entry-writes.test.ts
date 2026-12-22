@@ -13,6 +13,7 @@ import type { HapticFeedback } from "@/lib/haptics/decision";
 import { createEntryWrites, type EntryWrites } from "@/features/backlog/entry-writes";
 import { backlogEntry, backlogItem, gameDetail, me } from "@test/fixtures";
 import { testQueryClient } from "@test/render";
+import { deferred } from "@test/deferred";
 
 const item = (gameId: number, status: BacklogStatus, rating: number | null = null) =>
   backlogItem(gameId, status, { rating });
@@ -24,17 +25,6 @@ const detail = (id: number, entry: { status: BacklogStatus; rating: number | nul
 const fullList = (): BacklogListResponse => ({
   items: Array.from({ length: FREE_ACTIVE_SLOTS }, (_, i) => item(i + 1, "waiting")),
 });
-
-function deferred() {
-  let resolve!: () => void;
-  let reject!: (error: unknown) => void;
-  const promise = new Promise<void>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-
-  return { promise, resolve, reject };
-}
 
 let queryClient: QueryClient;
 let api: {
