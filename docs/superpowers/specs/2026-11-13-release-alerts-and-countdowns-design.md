@@ -701,8 +701,9 @@ alert follows carry a small `bell.fill` glyph.
 ### Detail-screen countdown
 
 Independent of alerts, except that an alert on specific platforms makes the
-countdown follow `alertReleaseDate` and name those platforms, so a game
-already out elsewhere still counts down. Under the hero for unreleased games: "In 12 days" for
+countdown follow `alertRelease`: the date of the earliest followed platform,
+naming the followed platforms that share it, so a game already out elsewhere
+still counts down. Under the hero for unreleased games: "In 12 days" for
 a precise future date, "Release day 🎉" on the day, nothing once released.
 Vague dates show "2027" / "Q3 2027" (no day count). All of it is rendered from
 `releaseDisplay`; the screen computes no dates itself.

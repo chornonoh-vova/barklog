@@ -125,6 +125,8 @@
     "countdown_one": "In {{count, number}} Tag",
     "countdown_other": "In {{count, number}} Tagen",
     "releaseDay": "Erscheinungstag 🎉",
+    "releaseDayOn": "Erscheinungstag auf {{platforms}} 🎉",
+    "dateOn": "{{when}} auf {{platforms}}",
     "type": "Typ",
     "genres": "Genres",
     "platforms": "Plattformen",

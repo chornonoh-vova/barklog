@@ -78,13 +78,32 @@ export function platformDateBreakdown<P extends PlatformLike>(
 
 const NO_DATE: ReleaseDate = { day: null, precision: "none" };
 
+export interface AlertRelease<P extends PlatformLike> {
+  date: ReleaseDate;
+  /** Empty for "any". */
+  platforms: P[];
+}
+
 /** The earliest picked platform's date; a pick the game no longer lists counts as undated. */
-export function alertReleaseDate(game: GameReleases, platforms: AlertPlatforms): ReleaseDate {
-  if (platforms === "any") return gameReleaseDate(game);
+export function alertRelease<P extends PlatformLike>(
+  game: GameReleases<P>,
+  platforms: AlertPlatforms,
+): AlertRelease<P> {
+  if (platforms === "any") return { date: gameReleaseDate(game), platforms: [] };
   const picked = platformReleaseDates(game).filter((release) =>
     platforms.includes(release.platform.id),
   );
-  return picked[0]?.date ?? NO_DATE;
+  const date = picked[0]?.date ?? NO_DATE;
+  return {
+    date,
+    platforms: picked
+      .filter((release) => compareReleaseDates(release.date, date) === 0)
+      .map((release) => release.platform),
+  };
+}
+
+export function alertReleaseDate(game: GameReleases, platforms: AlertPlatforms): ReleaseDate {
+  return alertRelease(game, platforms).date;
 }
 
 export interface AlertablePlatforms<P extends PlatformLike> {

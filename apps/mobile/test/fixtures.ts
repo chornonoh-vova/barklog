@@ -13,6 +13,7 @@ import type {
 
 export const PC = { id: 6, name: "PC (Microsoft Windows)", slug: "win", abbreviation: "PC" };
 export const PS5 = { id: 167, name: "PlayStation 5", slug: "ps5", abbreviation: "PS5" };
+export const SWITCH = { id: 130, name: "Nintendo Switch", slug: "switch", abbreviation: null };
 
 export const STAMP = "2026-01-01T00:00:00.000Z";
 

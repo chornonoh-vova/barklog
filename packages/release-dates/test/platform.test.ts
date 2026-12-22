@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 import {
   alertablePlatforms,
   alertControl,
+  alertRelease,
   alertReleaseDate,
   canTurnOnAlert,
   compareReleaseDates,
@@ -175,6 +176,21 @@ describe("alertReleaseDate", () => {
       day: "2027-01-27",
       precision: "day",
     });
+  });
+});
+
+describe("alertRelease", () => {
+  test("names every picked platform that shares the date, and no later one", () => {
+    expect(alertRelease(FORZA, [PS5.id, XBOX.id, PC.id])).toEqual({
+      date: { day: "2026-05-19", precision: "day" },
+      platforms: [PC, XBOX],
+    });
+    expect(alertRelease(FORZA, [PS5.id])).toMatchObject({ platforms: [PS5] });
+  });
+
+  test('names none for "any" or a platform the game no longer lists', () => {
+    expect(alertRelease(FORZA, "any").platforms).toEqual([]);
+    expect(alertRelease(FORZA, [SWITCH.id]).platforms).toEqual([]);
   });
 });
 

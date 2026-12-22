@@ -6,18 +6,14 @@ import {
   type GameReleases,
 } from "@repo/release-dates";
 
+import { unlessMalformed } from "@/lib/unless-malformed";
+
 export type AlertState = AlertControl | null;
 
-/** `alertControl`, but a malformed date offers nothing instead of throwing during render. */
 export function alertState(
   game: GameReleases,
   alert: ReleaseAlert | null,
   today: CalendarDay,
 ): AlertState {
-  try {
-    return alertControl(game, alert?.platforms ?? null, today);
-  } catch (error) {
-    if (!(error instanceof RangeError)) throw error;
-    return null;
-  }
+  return unlessMalformed(() => alertControl(game, alert?.platforms ?? null, today));
 }

@@ -6,6 +6,7 @@ import {
 } from "@repo/contracts";
 import { formatReleaseDate, formatReleaseYear } from "@repo/i18n";
 import {
+  alertRelease,
   platformDateBreakdown,
   releaseDisplay,
   toReleaseDate,
@@ -16,6 +17,7 @@ import type { SFSymbol } from "sf-symbols-typescript";
 
 import { currentLanguage, i18n } from "@/lib/i18n/instance";
 import { localToday } from "@/lib/today";
+import { unlessMalformed } from "@/lib/unless-malformed";
 
 const STATUS_SYMBOLS: Record<BacklogStatus, SFSymbol> = {
   waiting: "clock",
@@ -45,12 +47,12 @@ type Dated = Pick<GameSummaryWire, "firstReleaseDate" | "releaseDatePrecision">;
 /** Read only through `@repo/release-dates` (ADR-0010); a malformed date reads as "TBA"
  * instead of throwing during render. */
 function releaseDateOf(game: Dated): ReleaseDate {
-  try {
-    return toReleaseDate(game.firstReleaseDate, game.releaseDatePrecision);
-  } catch (error) {
-    if (!(error instanceof RangeError)) throw error;
-    return { day: null, precision: null };
-  }
+  return (
+    unlessMalformed(() => toReleaseDate(game.firstReleaseDate, game.releaseDatePrecision)) ?? {
+      day: null,
+      precision: null,
+    }
+  );
 }
 
 export function releaseYear(game: Dated): string {
@@ -78,18 +80,30 @@ export function releaseDateRow(game: Dated, today: CalendarDay): { label: string
   };
 }
 
+type Followed = Dated & Pick<GameDetailResponse, "platformReleases" | "backlogEntry">;
+
 /** Nothing when there is no date: the release date row already says "TBA". */
-export function countdownLine(game: Dated, today: CalendarDay): string | null {
-  const date = releaseDateOf(game);
+export function countdownLine(game: Followed, today: CalendarDay): string | null {
+  const release = unlessMalformed(() =>
+    alertRelease(game, game.backlogEntry?.releaseAlert?.platforms ?? "any"),
+  );
+  if (release === null) return null;
+
+  const { date } = release;
+  const platforms = platformNames(release.platforms);
   const display = releaseDisplay(date, today);
+  const on = (when: string) =>
+    platforms === null ? when : i18n.t("game.dateOn", { when, platforms });
 
   switch (display.kind) {
     case "countdown":
-      return i18n.t("game.countdown", { count: display.days });
+      return on(i18n.t("game.countdown", { count: display.days }));
     case "releaseDay":
-      return i18n.t("game.releaseDay");
+      return platforms === null
+        ? i18n.t("game.releaseDay")
+        : i18n.t("game.releaseDayOn", { platforms });
     case "vague":
-      return formatReleaseDate(date, currentLanguage());
+      return on(formatReleaseDate(date, currentLanguage()));
     default:
       return null;
   }
@@ -108,14 +122,7 @@ export function platformReleaseRows(
   game: Pick<GameDetailResponse, "firstReleaseDate" | "platformReleases" | "backlogEntry">,
   today: CalendarDay,
 ): PlatformReleaseRow[] | null {
-  let releases;
-  try {
-    releases = platformDateBreakdown(game);
-  } catch (error) {
-    if (!(error instanceof RangeError)) throw error;
-    return null;
-  }
-
+  const releases = unlessMalformed(() => platformDateBreakdown(game));
   const followed = game.backlogEntry?.releaseAlert?.platforms;
 
   return (

@@ -20,6 +20,7 @@ export {
 export {
   alertablePlatforms,
   alertControl,
+  alertRelease,
   alertReleaseDate,
   canTurnOnAlert,
   compareReleaseDates,
@@ -30,6 +31,7 @@ export {
   type AlertablePlatforms,
   type AlertControl,
   type AlertPlatforms,
+  type AlertRelease,
   type GameReleases,
   type PlatformLike,
   type PlatformReleaseDate,
