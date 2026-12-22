@@ -1,7 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { waitFor } from "@testing-library/react-native";
 
-import { registerPushDevice, unregisterPushDevice } from "@/features/notifications/push-device";
+import {
+  registerPushDevice,
+  stopPush,
+  unregisterPushDevice,
+} from "@/features/notifications/push-device";
 import { i18n } from "@/lib/i18n/instance";
 import { notifications } from "@test/mocks/native";
 import { fakeEndpoints } from "@test/render";
@@ -137,5 +141,30 @@ describe("unregisterPushDevice", () => {
     await Promise.all([registering, unregistering]);
 
     expect(order).toEqual(["registered", "removed"]);
+  });
+});
+
+describe("stopPush", () => {
+  it("turns push off on the device, after any registration under way", async () => {
+    const api = setup();
+    const token = deferred<{ type: "expo"; data: string }>();
+    notifications.getExpoPushTokenAsync.mockReturnValueOnce(token.promise);
+    const registering = registerPushDevice(api);
+    await waitFor(() => expect(notifications.getExpoPushTokenAsync).toHaveBeenCalled());
+    const stopping = stopPush();
+    expect(notifications.unregisterForNotificationsAsync).not.toHaveBeenCalled();
+    token.resolve({ type: "expo", data: TOKEN });
+    await Promise.all([registering, stopping]);
+
+    expect(api.registerPushDevice).not.toHaveBeenCalled();
+    expect(notifications.unregisterForNotificationsAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets the next sign-in register again", async () => {
+    const api = setup();
+    await stopPush();
+    await registerPushDevice(api);
+
+    expect(api.registerPushDevice).toHaveBeenCalledTimes(1);
   });
 });

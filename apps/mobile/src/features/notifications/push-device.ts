@@ -63,3 +63,9 @@ export async function unregisterPushDevice(
   await Promise.race([removed, timeout]);
   clearTimeout(timer);
 }
+
+/** Needs no session, so it covers sign-outs the app does not start: Clerk's own screen, a revoked session. */
+export function stopPush(): Promise<void> {
+  generation += 1;
+  return enqueue(() => Notifications.unregisterForNotificationsAsync());
+}

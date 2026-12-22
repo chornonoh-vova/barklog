@@ -186,6 +186,7 @@ export const notifications = {
     type: "expo" as const,
     data: "ExponentPushToken[test]",
   })),
+  unregisterForNotificationsAsync: jest.fn(async () => undefined),
   setNotificationHandler: jest.fn<void, [{ handleNotification: () => Promise<unknown> }]>(),
   setNotificationCategoryAsync: jest.fn(async () => ({})),
   clearLastNotificationResponse: jest.fn(() => setLastResponse(null)),
