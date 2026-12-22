@@ -12,7 +12,7 @@ A release alert belongs to a backlog entry and is deleted with it, so only backl
 
 Amended on 2026-12-21 ([#157](https://github.com/chornonoh-vova/barklog/issues/157)): an alert follows either the game's release date ("Any platform", the default) or the earliest release date of the platforms the user picked, because a game can be out on some platforms and still upcoming on others. The scheduler compares that date against last-told exactly as before; platforms never enter the transition rules. Regions are not distinguished, and a platform IGDB does not list for the game cannot be picked.
 
-Amended on 2026-12-22 ([#88](https://github.com/chornonoh-vova/barklog/issues/88)): a notification action that changes the backlog opens the app and shows the result there; it is not a silent background write. "Start Playing" on a release-day notification opens the game page and moves the game from Waiting to Playing. The notification names the account it was sent for, and the server refuses the change when another account is signed in.
+Amended on 2026-12-22 ([#88](https://github.com/chornonoh-vova/barklog/issues/88)): a notification action that changes the backlog opens the app and shows the result there; it is not a silent background write. "Start Playing" on a release-day notification opens the game page and moves the game from Waiting to Playing. It uses the ordinary backlog write, after checking that the notification was sent to the signed-in account and that the server still has the game as Waiting.
 
 Push device registrations belong to a user and are reassigned when another account registers the same token; the app registers whenever the signed-in user changes. Sign-out removes the registration on a best-effort basis before the session ends, extending the [account-switch isolation](0004-account-switch-isolation.md) rule to notifications. Whenever the app finds itself signed out, however that happened, it also turns push off on the device, which needs no session.
 
@@ -22,7 +22,7 @@ Push device registrations belong to a user and are reassigned when another accou
 - Diffing each sync's changes into notification events: couples the sync to delivery and loses changes when a send fails.
 - One alert per platform: a user on two platforms would get two notifications about the same game; following the earliest picked platform answers "when can I play it" once.
 - Always following the game's first release: useless for a player whose platform comes later.
-- "Start Playing" as a background action that leaves the app closed: a device check showed it can work, but the user would not see whether the game moved, and a failure would be silent.
+- "Start Playing" as a background action that leaves the app closed: a device check showed it can work, but the user would not see whether the game moved, and a failure would be silent. It would also need its own endpoint for the account and status checks.
 
 ## Known limits
 

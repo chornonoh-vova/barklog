@@ -544,28 +544,27 @@ day that is case 8. This is the same known limit as a missed window.
   `expo-notifications`. The action has no icon, because `expo-notifications`
   cannot set one and the app adds no native modules.
 - **"Start Playing" action** (changed 2026-12-22, see below): opens the game
-  page exactly like tapping the notification, sends one request,
-  `POST /backlog/:gameId/start-playing` `{ forUser }`, where `forUser` is the
-  notification's `data.userId`, then refetches the backlog and the game. The
-  server:
-  - returns 409 and changes nothing when `forUser` is not the signed-in user
-    (a notification left over from another account must never touch the
-    current account's backlog);
-  - otherwise performs one **conditional** update — status to Playing only
-    `WHERE status = 'waiting'` — and reports `moved` or `unchanged`. A
-    missing, removed or already-moved entry is a no-op; nothing is upserted,
-    so a removed entry is never recreated;
-  - needs no slot check: Waiting → Playing keeps the slot count.
+  page exactly like tapping the notification, then moves the game from Waiting
+  to Playing with the same write as the status menu (`PUT /backlog/:gameId`),
+  so its haptic, error alert and refetch are the same too. Before writing, the
+  app:
+  - compares the notification's `data.userId` with the signed-in user, and
+    changes nothing when they differ (a notification left over from another
+    account must never touch the current account's backlog);
+  - fetches the game from the server, never from the cache, and writes only
+    when its status is Waiting. A game already moved or removed is left alone,
+    so a removed entry is not added back.
 
-  The game page shows the resulting status. `moved` plays the success haptic,
-  like any confirmed status change; a failure, including the 409, shows the
-  app's error alert.
+  A change made on another device between that fetch and the write is
+  overwritten, as with any manual status change.
 
-  ~~Handled in the background without opening the app; failure is silent.~~
-  **Changed 2026-12-22 ([#88](https://github.com/chornonoh-vova/barklog/issues/88)):**
-  in the background the user could not tell whether the action worked. This
-  was not a technical limit: on an iPhone, a tap with the app force-quit
-  reached the API with the Clerk session (one tap tried).
+  ~~Handled in the background without opening the app, through its own
+  `start-playing` endpoint; failure is silent.~~ **Changed 2026-12-22
+  ([#88](https://github.com/chornonoh-vova/barklog/issues/88)):** in the
+  background the user could not tell whether the action worked. This was not a
+  technical limit: on an iPhone, a tap with the app force-quit reached the API
+  with the Clerk session (one tap tried). With the app open, the endpoint's
+  account and status checks can be made in the app.
 
 ### "Upcoming" rule
 

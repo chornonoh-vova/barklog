@@ -4,7 +4,7 @@
 
 **Goal:** Send release alert notifications from the worker (#80), prune dead push tokens (#81) and add the "Start Playing" action (#88).
 
-**Architecture:** A second cron in the worker takes its own Postgres advisory lock, finds users inside their alert window, runs `evaluateAlert` per alert, sends through `expo-server-sdk` and saves each alert's next state once Expo accepts it. #81 stores ticket ids and reads their receipts on a later run. #88 adds one conditional-update endpoint and a notification action that opens the app on the game page and moves the game to Playing.
+**Architecture:** A second cron in the worker takes its own Postgres advisory lock, finds users inside their alert window, runs `evaluateAlert` per alert, sends through `expo-server-sdk` and saves each alert's next state once Expo accepts it. #81 stores ticket ids and reads their receipts on a later run. #88 adds a notification action that opens the app on the game page and moves the game to Playing with the existing backlog write.
 
 **Tech Stack:** node-cron, Drizzle + Postgres, `expo-server-sdk`, i18next, Hono, valibot, Vitest + Testcontainers (Docker), Expo SDK 58, Jest.
 
@@ -16,9 +16,9 @@
 | ---- | --------------------------------------- | ------------------------------- | --------------------- |
 | 1    | #80 scheduler and delivery (Tasks 1–4)  | `worker/release-alert-delivery` | Copy review in the PR |
 | 2    | #81 receipts and token pruning (Task 5) | `worker/prune-push-tokens`      | Nothing               |
-| 3    | #88 "Start Playing" (Tasks 6–7)         | `mobile/start-playing-action`   | Device checks         |
+| 3    | #88 "Start Playing" (Task 6)            | `mobile/start-playing-action`   | Device checks         |
 
-**Decided 2026-12-22:** "Start Playing" opens the app on the game page, instead of working in the background as the design and #88 say. The user sees the new status, or an error. A device check before this decision showed that the background version can work (one force-quit tap reached the API with the Clerk session in 1.8 seconds), so this is a product choice and not a technical limit.
+**Decided 2026-12-22:** "Start Playing" opens the app on the game page, instead of working in the background as the design and #88 say. The user sees the new status, or an error. A device check before this decision showed that the background version can work (one force-quit tap reached the API with the Clerk session in 1.8 seconds), so this is a product choice and not a technical limit. With the app open, #88 needs no endpoint of its own: it reuses the manual status change.
 
 One `gh stack`, one PR per ticket. On each PR: tests first, simplify, trim comments, full checks, push. You merge.
 
@@ -38,7 +38,7 @@ One `gh stack`, one PR per ticket. On each PR: tests first, simplify, trim comme
 
 4. **To enable:** set `ALERTS_ENABLED=true` in Dokploy and redeploy the worker. Send me the first `Release alerts run complete` log line. It will probably say 0 due users, because no App Store build can turn an alert on.
 5. **To prove delivery:** install a 1.4.0 TestFlight build that points at production, turn on an alert, and confirm that one notification arrives.
-6. **Before #88 merges:** the device checks in Task 7.
+6. **Before #88 merges:** the device checks in Task 6.
 
 **Not in this stack:** #176. Turn on Expo's push security only after item 5 shows production sending with the token, and before 1.4.0 goes to the App Store.
 
@@ -218,43 +218,26 @@ Runs at the start of each alerts run, inside the lock, for tickets at least 15 m
 
 ## PR 3: #88
 
-### Task 6: `POST /backlog/:gameId/start-playing`
+### Task 6: The action in the app
 
-**Files:** Modify `packages/contracts/src/backlog.ts`, `src/wire.ts`, `packages/db/src/queries/backlog.ts`, `apps/api/src/problems.ts`, `src/routes/backlog.ts`; Test `apps/api/test/start-playing.test.ts` (new)
-
-**Produces:**
-
-- `startPlayingSchema = v.strictObject({ forUser: v.pipe(v.string(), v.minLength(1)) })`
-- `interface StartPlayingResponse { result: "moved" | "unchanged" }`
-- `startPlaying(db, userId: string, gameId: number): Promise<boolean>`: one `UPDATE … WHERE status = 'waiting'` that also sets `updated_at`.
-- Problem `ACCOUNT_MISMATCH: definition(409)` with client code `account_mismatch`, added to `PROBLEM_CODES`.
-
-- [ ] **Step 1: Failing tests:** Waiting gives 200 `moved`, and rating and alert are kept; Playing, Completed and Abandoned give `unchanged` with `updated_at` untouched; a removed entry gives `unchanged` and is not recreated; another account's `forUser` gives 409 and changes neither backlog; a full free account can still move; a missing `forUser` gets the usual validation error.
-- [ ] **Step 2:** `pnpm --filter api test`. Expected: FAIL.
-- [ ] **Step 3: Implement**, comparing `forUser` before any query.
-- [ ] **Step 4:** Run again. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(api): start playing from a notification (#88)`
-
-### Task 7: The action in the app
-
-**Files:** Create `apps/mobile/src/features/notifications/start-playing.ts` and its test; Modify `configure.ts`, `notification-sync.tsx`, `src/lib/api/endpoints.ts`, `packages/i18n/src/locales/*/app.json` (`notifications.startPlaying`, "Start Playing", and the `account_mismatch` error copy), `CONTEXT.md` if needed, ADR-0009, the design; Test `configure.test.ts`, `endpoints.test.ts`, `test/routes/notifications.test.tsx`
+**Files:** Create `apps/mobile/src/features/notifications/start-playing.ts` and its test; Modify `configure.ts`, `notification-sync.tsx`, `src/lib/api/hooks.ts`, `packages/i18n/src/locales/*/app.json` (`notifications.startPlaying`, "Start Playing"); Test `configure.test.ts`, `test/routes/notifications.test.tsx`
 
 **Produces:**
 
 - `START_PLAYING_ACTION = "start-playing"`
-- Endpoint `startPlaying(gameId: number, forUser: string): Promise<StartPlayingResponse>`
-- `startPlayingFrom(data: unknown, api: Pick<Endpoints, "startPlaying">): Promise<StartPlayingResponse["result"] | null>`: null for malformed data; request errors are thrown to the caller.
+- `useEntryWrites(): EntryWrites` in `hooks.ts`, taken out of `useBacklogEntry`, for callers that do not know the game id up front.
+- `startPlaying(input: { data: unknown; userId: string }, deps: { fetchGame: (id: number) => Promise<GameDetailResponse>; move: (id: number, status: BacklogStatus) => Promise<unknown> }): Promise<void>`
 
-**Behaviour:** the action opens the game page exactly like tapping the notification, sends one request, then refetches the backlog and the game. `moved` plays the success haptic, as any confirmed status change does. `unchanged` shows nothing extra: the page shows the true status. An error shows the app's usual error alert with the error haptic. On a cold start it waits for sign-in, as taps already do.
+**Behaviour:** the action opens the game page exactly like tapping the notification. If `data.userId` is the signed-in user, it fetches the game from the server (never the cache) and calls the existing `move(gameId, "playing")` only when the status is `waiting`. The haptic, error alert and refetch come from that write. A failed fetch shows the same error alert and error haptic. On a cold start it waits for sign-in, as taps already do.
 
-**Known gap:** `expo-notifications` cannot set an action icon, so `play.fill` would need native code. This ships text only, and the design is updated to say so.
+**Known gap:** `expo-notifications` cannot set an action icon, so `play.fill` would need native code. This ships text only.
 
-- [ ] **Step 1: Failing tests:** `release-day` registers the action with `opensAppToForeground: true`, and `release-update` has none; the action opens the game page on a cold start and from another tab, with Home underneath; it sends the payload's `userId` as `forUser` exactly once; a plain tap sends no such request; a 409 and a network failure each show an alert; malformed data sends nothing.
-- [ ] **Step 2:** `pnpm --filter mobile test`. Expected: FAIL.
+- [ ] **Step 1: Failing tests:** `release-day` registers the action with `opensAppToForeground: true`, and `release-update` has none; the action opens the game page on a cold start and from another tab, with Home underneath; a Waiting game sends exactly one `PUT` with `{ status: "playing" }`; a Playing, Completed, Abandoned or removed game sends none, even when the cache says Waiting; another account's notification opens the page and sends none; a plain tap sends none; a failed fetch and a failed write each show one alert; malformed data sends nothing.
+- [ ] **Step 2:** `pnpm --filter mobile test`. Expected: FAIL. The existing test that ignores a `start-playing` response is replaced.
 - [ ] **Step 3: Implement** in `NotificationSync`, next to the existing tap handling.
 - [ ] **Step 4:** Run again with lint and check-types. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(mobile): start playing from a release-day notification (#88)`, simplify, push, open the PR.
-- [ ] **Step 6: Your device checks before merging**, on a build that talks to an API with Task 6:
+- [ ] **Step 6: Your device checks before merging:**
   - App killed, then app in the background: the app opens on the game page and a Waiting game becomes Playing.
   - A game already Completed stays Completed.
   - A notification for account A, tapped while B is signed in, leaves B's backlog unchanged.
