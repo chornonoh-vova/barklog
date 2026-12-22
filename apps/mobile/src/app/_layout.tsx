@@ -14,12 +14,17 @@ import { useColorScheme, useWindowDimensions, View } from "react-native";
 import { ApiProvider } from "@/lib/api/provider";
 import { AuthGate } from "@/lib/auth/auth-gate";
 import { CLERK_PUBLISHABLE_KEY } from "@/lib/env";
+import { configureNotifications } from "@/features/notifications/configure";
+import { NotificationSync } from "@/features/notifications/notification-sync";
 import { OnboardingGate } from "@/features/onboarding/onboarding-gate";
 import { PurchasesProvider } from "@/lib/purchases/provider";
 import { createQueryClient } from "@/lib/query/query-client";
 import { Screen } from "@/ui/theme";
 import { prefersSheet } from "@/ui/columns";
 import { WidgetSync } from "@/features/widgets/widget-sync";
+
+// At import time: until a handler is set, a notification shows a banner.
+configureNotifications();
 
 function RootLayout() {
   const colorScheme = useColorScheme();
@@ -58,6 +63,7 @@ function RootLayout() {
                       <Stack.Screen name="account" options={{ presentation: modal }} />
                     </Stack>
                     <WidgetSync />
+                    <NotificationSync />
                   </AuthGate>
                 </OnboardingGate>
               </View>

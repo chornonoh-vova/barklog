@@ -281,5 +281,8 @@
   "releaseDate": {
     "quarter": "{{quarter}}-й квартал {{year}}",
     "unannounced": "Дата невідома"
+  },
+  "notifications": {
+    "previewPlaceholder": "Новина про реліз"
   }
 }

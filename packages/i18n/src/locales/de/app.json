@@ -269,5 +269,8 @@
   "releaseDate": {
     "quarter": "Q{{quarter}} {{year}}",
     "unannounced": "Noch offen"
+  },
+  "notifications": {
+    "previewPlaceholder": "Neuigkeit zum Release"
   }
 }

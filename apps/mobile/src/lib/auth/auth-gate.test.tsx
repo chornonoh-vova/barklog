@@ -3,6 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { Text } from "react-native";
 
 import { clearRecents } from "@/features/search/recents-storage";
+import { stopPush } from "@/features/notifications/push-device";
 import { clearWidget } from "@/features/widgets/sync";
 import { keys } from "@/lib/api/keys";
 import { AuthGate } from "@/lib/auth/auth-gate";
@@ -16,6 +17,7 @@ jest.mock("@/lib/query/query-persist", () => ({
   clearPersistedCaches: jest.fn(async () => undefined),
 }));
 jest.mock("@/features/search/recents-storage", () => ({ clearRecents: jest.fn() }));
+jest.mock("@/features/notifications/push-device", () => ({ stopPush: jest.fn() }));
 jest.mock("@/features/widgets/sync", () => ({ clearWidget: jest.fn() }));
 jest.mock("expo-splash-screen", () => ({
   preventAutoHideAsync: jest.fn(async () => true),
@@ -114,6 +116,8 @@ describe("AuthGate", () => {
     expect(clearRecents).toHaveBeenCalledTimes(1);
     expect(clearPersistedCaches).toHaveBeenCalledWith("user_2");
     expect(clearWidget).toHaveBeenCalledTimes(1);
+    // The new user registers the same token, which moves it to them.
+    expect(stopPush).not.toHaveBeenCalled();
     expect(stops.user_1).toHaveBeenCalledTimes(1);
     expect(startPersistence).toHaveBeenLastCalledWith(queryClient, "user_2");
   });
@@ -130,6 +134,7 @@ describe("AuthGate", () => {
     expect(clearRecents).toHaveBeenCalledTimes(1);
     expect(clearPersistedCaches).toHaveBeenCalledWith(null);
     expect(clearWidget).toHaveBeenCalledTimes(1);
+    expect(stopPush).toHaveBeenCalledTimes(1);
     expect(stops.user_1).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("clerk-auth-view")).toBeOnTheScreen();
   });
@@ -143,6 +148,7 @@ describe("AuthGate", () => {
     expect(clearRecents).toHaveBeenCalledTimes(1);
     expect(clearPersistedCaches).toHaveBeenCalledWith(null);
     expect(clearWidget).toHaveBeenCalledTimes(1);
+    expect(stopPush).toHaveBeenCalledTimes(1);
     // Nothing in memory belongs to anyone yet.
     expect(queryClient.getQueryData(keys.backlog.list())).toEqual(backlogList());
   });

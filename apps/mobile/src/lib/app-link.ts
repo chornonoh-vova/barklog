@@ -1,0 +1,19 @@
+/** iOS can hand over `barklog://<host>/...` as `barklog:///<host>/...`. */
+export function appLinkSegments(url: URL, host: string): string[] | null {
+  if (url.protocol !== "barklog:") return null;
+
+  const segments = url.pathname.split("/").filter(Boolean);
+  if (url.hostname === host) return segments;
+  if (url.hostname !== "" || segments[0] !== host) return null;
+
+  return segments.slice(1);
+}
+
+export const HOME_ROUTE = "/(tabs)/(home)";
+
+/** Named in full: Explore and Search each have a `game/[id]` of their own. */
+export function homeGameRoute(
+  id: string | undefined,
+): `${typeof HOME_ROUTE}/game/${string}` | typeof HOME_ROUTE {
+  return id !== undefined && /^\d+$/.test(id) ? `${HOME_ROUTE}/game/${id}` : HOME_ROUTE;
+}

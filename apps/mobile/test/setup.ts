@@ -79,6 +79,10 @@ jest.mock("expo-sharing", () => ({
   __esModule: true,
   ...jest.requireActual<typeof Native>("./mocks/native").expoSharing,
 }));
+jest.mock("expo-notifications", () => ({
+  __esModule: true,
+  ...jest.requireActual<typeof Native>("./mocks/native").expoNotifications,
+}));
 
 // Every test starts on a fresh device: native fakes, an empty AsyncStorage, a
 // phone-sized window and its safe area. Spies are restored by `restoreMocks`.

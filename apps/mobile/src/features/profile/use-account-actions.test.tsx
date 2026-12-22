@@ -1,28 +1,24 @@
-import { act, renderHook } from "@testing-library/react-native";
+import { act } from "@testing-library/react-native";
 import { Alert } from "react-native";
 
 import { confirmDeleteAccount, confirmSignOut } from "@/features/profile/confirm-account-actions";
+import { unregisterPushDevice } from "@/features/notifications/push-device";
 import { useAccountActions } from "@/features/profile/use-account-actions";
 import { playDecisionHaptic } from "@/lib/haptics/play";
 import { clerk } from "@test/mocks/native";
+import { renderHookWithProviders } from "@test/render";
+import { deferred } from "@test/deferred";
 
 jest.mock("@/features/profile/confirm-account-actions");
+jest.mock("@/features/notifications/push-device", () => ({
+  unregisterPushDevice: jest.fn(async () => undefined),
+}));
 jest.mock("@/lib/haptics/play");
 
 const onReverificationRequired = jest.fn();
 
 async function setup() {
-  return await renderHook(() => useAccountActions({ onReverificationRequired }));
-}
-
-function deferred() {
-  let resolve!: () => void;
-  let reject!: (e: unknown) => void;
-  const promise = new Promise<void>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
+  return await renderHookWithProviders(() => useAccountActions({ onReverificationRequired }));
 }
 
 beforeEach(() => {
@@ -35,6 +31,17 @@ describe("signOut", () => {
   it("signs out once confirmed", async () => {
     const { result } = await setup();
     await act(async () => result.current.signOut());
+    expect(clerk.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("unregisters the push device before the session ends", async () => {
+    const d = deferred();
+    jest.mocked(unregisterPushDevice).mockReturnValueOnce(d.promise);
+    const { result, api } = await setup();
+    await act(async () => result.current.signOut());
+    expect(unregisterPushDevice).toHaveBeenCalledWith(api);
+    expect(clerk.signOut).not.toHaveBeenCalled();
+    await act(async () => d.resolve());
     expect(clerk.signOut).toHaveBeenCalledTimes(1);
   });
 

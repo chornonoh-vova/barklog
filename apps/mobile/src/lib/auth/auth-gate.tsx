@@ -3,6 +3,7 @@ import { AuthView, useAuthViewState } from "@clerk/expo/native-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { stopPush } from "@/features/notifications/push-device";
 import { clearRecents } from "@/features/search/recents-storage";
 import { clearPersistedCaches, startPersistence } from "@/lib/query/query-persist";
 import { useReleaseSplash } from "@/lib/splash";
@@ -22,6 +23,7 @@ function clearDeviceData(userId: string | null): void {
   clearRecents();
   void clearPersistedCaches(userId);
   clearWidget();
+  if (userId === null) void stopPush();
 }
 
 export function AuthGate({ children }: { children: ReactNode }) {

@@ -504,8 +504,10 @@ day that is case 8. This is the same known limit as a missed window.
 
 - Payload: `data.url = barklog://notification/game/<id>`, `data.gameId`,
   `data.userId` (the Clerk id the notification was sent for),
-  `threadId` `release-alerts`, and `categoryId` `release-day` on release-day
-  notifications only (carries the "Start Playing" action). No badge.
+  `threadId` `release-alerts`, and `categoryId`: `release-day` on release-day
+  notifications (carries the "Start Playing" action), `release-update` on every
+  other kind. iOS takes the hidden-preview placeholder from the category, so a
+  notification without one loses it. No badge.
 - Receipts: a follow-up step (next run is fine) fetches Expo receipts and
   deletes tokens reported `DeviceNotRegistered`.
 - Secrets: `EXPO_ACCESS_TOKEN` (enhanced push security) for the worker.
@@ -536,8 +538,8 @@ day that is case 8. This is the same known limit as a missed window.
   in place (HIG: don't interrupt the current view).
 - **Categories**: the app registers category `release-day` with one action,
   "Start Playing" (SF Symbol `play.fill`, `authenticationRequired: true`, does
-  not open the app), and the hidden-preview placeholder "Release update" for
-  all alert notifications.
+  not open the app), and category `release-update` with none. Both carry the
+  hidden-preview placeholder "Release update".
 - **"Start Playing" action**: handled in the background with one request,
   `POST /backlog/:gameId/start-playing` `{ forUser }`, where `forUser` is
   the notification's `data.userId`. The server:

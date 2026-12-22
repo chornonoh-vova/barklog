@@ -12,7 +12,7 @@ A release alert belongs to a backlog entry and is deleted with it, so only backl
 
 Amended on 2026-12-21 ([#157](https://github.com/chornonoh-vova/barklog/issues/157)): an alert follows either the game's release date ("Any platform", the default) or the earliest release date of the platforms the user picked, because a game can be out on some platforms and still upcoming on others. The scheduler compares that date against last-told exactly as before; platforms never enter the transition rules. Regions are not distinguished, and a platform IGDB does not list for the game cannot be picked.
 
-Push device registrations belong to a user and are reassigned when another account registers the same token; the app registers whenever the signed-in user changes. Sign-out removes the registration on a best-effort basis before the session ends, extending the [account-switch isolation](0004-account-switch-isolation.md) rule to notifications.
+Push device registrations belong to a user and are reassigned when another account registers the same token; the app registers whenever the signed-in user changes. Sign-out removes the registration on a best-effort basis before the session ends, extending the [account-switch isolation](0004-account-switch-isolation.md) rule to notifications. Whenever the app finds itself signed out, however that happened, it also turns push off on the device, which needs no session.
 
 ## Rejected alternatives
 
@@ -25,7 +25,7 @@ Push device registrations belong to a user and are reassigned when another accou
 
 - A release-day notification that cannot be delivered for the whole alert window (an outage of about four hours) is not sent later; the next day the game is past release and the alert completes silently. The same happens when the game was already notified earlier that day about a change. Change notifications are not lost: they go out in the next day's window.
 - Delivery is at least once: if the worker stops after Expo accepted a notification but before the alert's new state is saved, the next run sends it again.
-- If the sign-out unregistration fails and the device stays signed out, the previous account's alerts can still arrive until the token is reassigned or reported unregistered.
+- A session revoked while the app is closed leaves the device registered: the previous account's alerts can still arrive until the app is next opened. The server row stays until the token is reassigned or reported unregistered.
 - Notification copy is rendered on the server per device language, because Expo push does not carry iOS localization keys.
 
 ## Evidence

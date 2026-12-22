@@ -275,5 +275,8 @@
   "releaseDate": {
     "quarter": "T{{quarter}} {{year}}",
     "unannounced": "Por anunciar"
+  },
+  "notifications": {
+    "previewPlaceholder": "Novedad de lanzamiento"
   }
 }

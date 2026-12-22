@@ -269,5 +269,8 @@
   "releaseDate": {
     "quarter": "Q{{quarter}} {{year}}",
     "unannounced": "TBA"
+  },
+  "notifications": {
+    "previewPlaceholder": "Release update"
   }
 }

@@ -154,4 +154,29 @@ describe("createEndpoints", () => {
       options: { method: "POST", body: {} },
     });
   });
+
+  it("registers a push device with PUT", async () => {
+    const { request, calls } = spy();
+    const device = {
+      token: "ExponentPushToken[a]",
+      locale: "uk",
+      timeZone: "Europe/Kyiv",
+    } as const;
+    await createEndpoints(request).registerPushDevice(device);
+
+    expect(calls[0]).toEqual({
+      path: "/api/me/push-devices",
+      options: { method: "PUT", body: device },
+    });
+  });
+
+  it("escapes the push token when it unregisters a device", async () => {
+    const { request, calls } = spy();
+    await createEndpoints(request).unregisterPushDevice("ExponentPushToken[a]");
+
+    expect(calls[0]).toEqual({
+      path: "/api/me/push-devices/ExponentPushToken%5Ba%5D",
+      options: { method: "DELETE" },
+    });
+  });
 });

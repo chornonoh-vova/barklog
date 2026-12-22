@@ -10,6 +10,7 @@ import {
   type GameFeed,
   type GameListResponse,
   type MeResponse,
+  type PushDeviceRegister,
   type ShareIdentifyResponse,
 } from "@repo/contracts";
 
@@ -73,6 +74,12 @@ export function createEndpoints(request: Request) {
 
     refreshSubscription: () =>
       request<MeResponse>("/api/subscription/refresh", { method: "POST", body: {} }),
+
+    registerPushDevice: (device: PushDeviceRegister) =>
+      request<void>("/api/me/push-devices", { method: "PUT", body: device }),
+
+    unregisterPushDevice: (token: string) =>
+      request<void>(`/api/me/push-devices/${encodeURIComponent(token)}`, { method: "DELETE" }),
   };
 }
 

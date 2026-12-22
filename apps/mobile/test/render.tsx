@@ -38,6 +38,8 @@ export function fakeEndpoints(overrides: Partial<Endpoints> = {}): FakeEndpoints
     deleteBacklogEntry: unexpected("deleteBacklogEntry"),
     getMe: jest.fn(async () => me()),
     refreshSubscription: unexpected("refreshSubscription"),
+    registerPushDevice: unexpected("registerPushDevice"),
+    unregisterPushDevice: unexpected("unregisterPushDevice"),
   } as unknown as FakeEndpoints;
 
   for (const [name, impl] of Object.entries(overrides)) {

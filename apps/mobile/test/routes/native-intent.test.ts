@@ -16,6 +16,10 @@ describe("redirectSystemPath", () => {
     expect(redirect("barklog://widget/home/playing")).toBe("/(tabs)/(home)?status=playing");
   });
 
+  it("maps a notification's game link into the Home stack", () => {
+    expect(redirect("barklog://notification/game/7")).toBe("/(tabs)/(home)/game/7");
+  });
+
   it("accepts the triple-slash spelling iOS hands a widget tap over in", () => {
     expect(redirect("barklog:///widget/game/7")).toBe("/(tabs)/(home)/game/7");
   });
