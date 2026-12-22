@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@clerk/expo": "^4.18.10",
-    "@clerk/expo-native-components": "^0.4.10",
+    "@clerk/expo-native-components": "^1.2.0",
     "@expo/ui": "~58.2.0",
     "@formatjs/intl-pluralrules": "^7.2.1",
     "@react-native-async-storage/async-storage": "2.2.0",
