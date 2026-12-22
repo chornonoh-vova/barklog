@@ -6,7 +6,7 @@
  * A test changes what the SDK reports through the state objects (`clerk`,
  * `share`), then re-renders; it asserts on calls through the `jest.fn`s.
  */
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 // --- @clerk/expo ------------------------------------------------------------
@@ -155,6 +155,78 @@ export const expoSharing = {
   useIncomingShare: () => ({ ...share }),
 };
 
+// --- expo-notifications -------------------------------------------------------
+
+type NotificationData = Record<string, unknown>;
+type FakeNotification = { request: { identifier: string; content: { data: NotificationData } } };
+type FakeResponse = { actionIdentifier: string; notification: FakeNotification };
+
+const DEFAULT_ACTION = "expo.modules.notifications.actions.DEFAULT";
+
+const receivedListeners = new Set<(notification: FakeNotification) => void>();
+const responseListeners = new Set<() => void>();
+let lastResponse: FakeResponse | null = null;
+
+function setLastResponse(response: FakeResponse | null): void {
+  lastResponse = response;
+  for (const listener of responseListeners) listener();
+}
+
+const fakeNotification = (data: NotificationData): FakeNotification => ({
+  request: { identifier: "notification-1", content: { data } },
+});
+
+const permission = { granted: false };
+
+export const notifications = {
+  permission,
+  getPermissionsAsync: jest.fn(async () => ({ ...permission })),
+  requestPermissionsAsync: jest.fn(async () => ({ ...permission })),
+  getExpoPushTokenAsync: jest.fn(async () => ({
+    type: "expo" as const,
+    data: "ExponentPushToken[test]",
+  })),
+  setNotificationHandler: jest.fn<void, [{ handleNotification: () => Promise<unknown> }]>(),
+  setNotificationCategoryAsync: jest.fn(async () => ({})),
+  clearLastNotificationResponse: jest.fn(() => setLastResponse(null)),
+};
+
+export const expoNotifications = {
+  DEFAULT_ACTION_IDENTIFIER: DEFAULT_ACTION,
+  getPermissionsAsync: notifications.getPermissionsAsync,
+  requestPermissionsAsync: notifications.requestPermissionsAsync,
+  getExpoPushTokenAsync: notifications.getExpoPushTokenAsync,
+  setNotificationHandler: notifications.setNotificationHandler,
+  setNotificationCategoryAsync: notifications.setNotificationCategoryAsync,
+  clearLastNotificationResponse: notifications.clearLastNotificationResponse,
+  addNotificationReceivedListener: (listener: (notification: FakeNotification) => void) => {
+    receivedListeners.add(listener);
+    return { remove: () => receivedListeners.delete(listener) };
+  },
+  useLastNotificationResponse: () =>
+    useSyncExternalStore(
+      (listener) => {
+        responseListeners.add(listener);
+        return () => responseListeners.delete(listener);
+      },
+      () => lastResponse,
+    ),
+};
+
+/** A notification arriving while the app is open. */
+export function emitNotification(data: NotificationData): void {
+  for (const listener of receivedListeners) listener(fakeNotification(data));
+}
+
+/** The user tapping a notification, or one of its action buttons. Before a
+ * render, it is the tap that launched the app. */
+export function emitNotificationResponse(
+  data: NotificationData,
+  actionIdentifier = DEFAULT_ACTION,
+): void {
+  setLastResponse({ actionIdentifier, notification: fakeNotification(data) });
+}
+
 // ---------------------------------------------------------------------------
 
 export function resetNative(): void {
@@ -172,6 +244,10 @@ export function resetNative(): void {
     imageUrl: "https://img.example/ada.png",
     delete: jest.fn(async () => {}),
   };
+  permission.granted = false;
+  receivedListeners.clear();
+  responseListeners.clear();
+  lastResponse = null;
   customerInfoListeners.clear();
   purchases.isAnonymous.mockResolvedValue(false);
   Object.assign(share, {

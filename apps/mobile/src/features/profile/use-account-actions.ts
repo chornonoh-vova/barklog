@@ -2,7 +2,9 @@ import { useClerk, useUser } from "@clerk/expo";
 import { useCallback, useRef, useState } from "react";
 import { Alert } from "react-native";
 
+import { unregisterPushDevice } from "@/features/notifications/push-device";
 import { confirmDeleteAccount, confirmSignOut } from "@/features/profile/confirm-account-actions";
+import { useApi } from "@/lib/api/provider";
 import { playDecisionHaptic } from "@/lib/haptics/play";
 import { i18n } from "@/lib/i18n/instance";
 
@@ -24,15 +26,16 @@ export function useAccountActions(options: {
 }): AccountActions {
   const { onReverificationRequired } = options;
   const clerk = useClerk();
+  const api = useApi();
   const { user } = useUser();
   const [isDeleting, setIsDeleting] = useState(false);
   const inFlight = useRef(false);
 
   const signOut = useCallback(() => {
     confirmSignOut(() => {
-      void clerk.signOut();
+      void unregisterPushDevice(api).then(() => clerk.signOut());
     });
-  }, [clerk]);
+  }, [api, clerk]);
 
   const deleteAccount = useCallback(() => {
     confirmDeleteAccount(() => {

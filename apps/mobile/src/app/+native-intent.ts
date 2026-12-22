@@ -1,3 +1,4 @@
+import { notificationRoute } from "@/features/notifications/links";
 import { widgetRoute } from "@/features/widgets/links";
 
 /**
@@ -15,7 +16,7 @@ export function redirectSystemPath({ path }: { path: string; initial: boolean })
     const url = new URL(path);
     if (url.hostname === "expo-sharing") return "/shared";
 
-    return widgetRoute(url) ?? path;
+    return widgetRoute(url) ?? notificationRoute(path) ?? path;
   } catch {
     // Not a URL at all: hand expo-router the path untouched rather than
     // swallowing a deep link this function does not own.
