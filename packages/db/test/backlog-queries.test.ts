@@ -210,7 +210,7 @@ test("the list carries each game's platform release dates, and only the listed g
   expect(playing[0]?.game.platformReleases).toEqual([
     {
       platform: { id: 6, name: "PC (Microsoft Windows)", abbreviation: "PC", slug: "win" },
-      releaseDate: new Date("2027-01-01T00:00:00Z"),
+      date: new Date("2027-01-01T00:00:00Z"),
       precision: "year",
     },
   ]);

@@ -58,7 +58,7 @@ export interface PlatformRef extends NamedRef {
 
 export interface PlatformRelease {
   platform: PlatformRef;
-  releaseDate: Date | null;
+  date: Date | null;
   precision: DatePrecisionValue;
 }
 
@@ -72,7 +72,7 @@ export function selectPlatformReleases(db: Queryable) {
         abbreviation: platforms.abbreviation,
         slug: platforms.slug,
       },
-      releaseDate: gameReleaseDates.releaseDate,
+      date: gameReleaseDates.releaseDate,
       precision: gameReleaseDates.precision,
     })
     .from(gameReleaseDates)
@@ -209,6 +209,30 @@ export async function recentGames(
 export async function gameExists(db: Queryable, gameId: number): Promise<boolean> {
   const rows = await db.select({ id: games.id }).from(games).where(eq(games.id, gameId)).limit(1);
   return rows.length > 0;
+}
+
+export type GameReleaseDates = Pick<
+  GameDetail,
+  "firstReleaseDate" | "releaseDatePrecision" | "platformReleases"
+>;
+
+export async function getGameReleaseDates(
+  db: Queryable,
+  gameId: number,
+): Promise<GameReleaseDates | null> {
+  const [rows, platformReleases] = await Promise.all([
+    db
+      .select({
+        firstReleaseDate: games.firstReleaseDate,
+        releaseDatePrecision: games.releaseDatePrecision,
+      })
+      .from(games)
+      .where(eq(games.id, gameId))
+      .limit(1),
+    selectPlatformReleases(db).where(eq(gameReleaseDates.gameId, gameId)),
+  ]);
+
+  return rows[0] === undefined ? null : { ...rows[0], platformReleases };
 }
 
 /**

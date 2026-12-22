@@ -74,6 +74,24 @@ test("an upsert body is a status and an optional 1-10 rating", () => {
   expect(accepts(backlogUpsertSchema, { status: "playing", rating: 7.5 })).toBe(false);
 });
 
+test("an upsert body may carry only a release alert", () => {
+  const on = { releaseAlert: { platforms: "any" } };
+  expect(parse(backlogUpsertSchema, on)).toEqual(on);
+  expect(accepts(backlogUpsertSchema, { releaseAlert: { platforms: [6, 167] } })).toBe(true);
+  expect(accepts(backlogUpsertSchema, { releaseAlert: false })).toBe(true);
+  expect(accepts(backlogUpsertSchema, { status: "waiting", rating: 8, ...on })).toBe(true);
+
+  expect(accepts(backlogUpsertSchema, { ...on, rating: 8 })).toBe(false);
+  expect(accepts(backlogUpsertSchema, { releaseAlert: true })).toBe(false);
+  expect(accepts(backlogUpsertSchema, { releaseAlert: { platforms: ["6"] } })).toBe(false);
+});
+
+test("an upsert body without a status or an alert names the status", () => {
+  const result = v.safeParse(backlogUpsertSchema, {});
+
+  expect(result.issues?.map((issue) => v.getDotPath(issue))).toEqual(["status"]);
+});
+
 test("an upsert body rejects an unknown key, and names it", () => {
   const result = v.safeParse(backlogUpsertSchema, { status: "playing", note: "hi" });
 

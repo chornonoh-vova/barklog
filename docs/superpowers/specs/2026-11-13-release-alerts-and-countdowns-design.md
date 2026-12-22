@@ -370,9 +370,9 @@ stale cached status can never move an entry back to Waiting.
   platforms, no-op (do not reset); with other platforms, restart from
   `initialAlert`.
 - `false`: delete.
-- A write to an existing entry whose only effect is the alert does **not**
-  bump the entry's `updatedAt`, so Home order and the backlog widget's "most
-  recent" are unaffected. A write that adds the entry or also changes
+- An alert-only write to an existing entry does **not** bump its
+  `updatedAt`, so Home order and the backlog widget's "most recent" are
+  unaffected. A write that adds the entry or also changes
   status/rating behaves as today.
 - Runs inside the existing entry-write transaction; a new entry still goes
   through the slot check and 402s on a full free account (the app shows the

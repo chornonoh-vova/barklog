@@ -21,6 +21,7 @@ const item = (
   rating: opts.rating ?? null,
   addedAt: "2026-01-01T00:00:00.000Z",
   updatedAt,
+  releaseAlert: null,
   game: {
     id: gameId,
     name: opts.name ?? `Game ${gameId}`,

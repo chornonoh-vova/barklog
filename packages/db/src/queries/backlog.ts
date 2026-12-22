@@ -4,6 +4,7 @@ import type { Queryable } from "../client.js";
 import {
   BACKLOG_STATUSES,
   backlogEntries,
+  releaseAlerts,
   users,
   type BacklogStatusValue,
 } from "../schema/backlog.js";
@@ -15,6 +16,7 @@ import {
   type GameSummary,
   type PlatformRelease,
 } from "./games.js";
+import type { ReleaseAlertPlatforms } from "./release-alerts.js";
 import { isUserDeleted } from "./users.js";
 
 export const BACKLOG_SORTS = ["updated_at", "added_at", "rating", "name"] as const;
@@ -28,6 +30,7 @@ export interface BacklogEntry {
   rating: number | null;
   addedAt: Date;
   updatedAt: Date;
+  releaseAlert: { platforms: ReleaseAlertPlatforms } | null;
 }
 
 export interface BacklogListItem extends BacklogEntry {
@@ -47,6 +50,17 @@ const ENTRY_COLUMNS = {
   addedAt: backlogEntries.addedAt,
   updatedAt: backlogEntries.updatedAt,
 };
+
+// `gameId` is never null, so Drizzle returns null for the whole object when the join misses.
+const ALERT_COLUMNS = { gameId: releaseAlerts.gameId, platforms: releaseAlerts.platforms };
+
+const ALERT_OF_ENTRY = and(
+  eq(releaseAlerts.userId, backlogEntries.userId),
+  eq(releaseAlerts.gameId, backlogEntries.gameId),
+);
+
+const toReleaseAlert = (row: { platforms: number[] | null } | null) =>
+  row === null ? null : { platforms: row.platforms ?? ("any" as const) };
 
 const ORDER_BY: Record<BacklogSort, SQL> = {
   updated_at: desc(backlogEntries.updatedAt),
@@ -78,12 +92,14 @@ export async function getBacklogEntry(
   gameId: number,
 ): Promise<BacklogEntry | null> {
   const rows = await db
-    .select(ENTRY_COLUMNS)
+    .select({ ...ENTRY_COLUMNS, releaseAlert: ALERT_COLUMNS })
     .from(backlogEntries)
+    .leftJoin(releaseAlerts, ALERT_OF_ENTRY)
     .where(and(eq(backlogEntries.userId, userId), eq(backlogEntries.gameId, gameId)))
     .limit(1);
 
-  return rows[0] ?? null;
+  const row = rows[0];
+  return row === undefined ? null : { ...row, releaseAlert: toReleaseAlert(row.releaseAlert) };
 }
 
 export async function listBacklog(
@@ -95,9 +111,10 @@ export async function listBacklog(
 
   const [rows, releaseRows] = await Promise.all([
     db
-      .select({ ...ENTRY_COLUMNS, game: GAME_SUMMARY_COLUMNS })
+      .select({ ...ENTRY_COLUMNS, releaseAlert: ALERT_COLUMNS, game: GAME_SUMMARY_COLUMNS })
       .from(backlogEntries)
       .innerJoin(games, eq(backlogEntries.gameId, games.id))
+      .leftJoin(releaseAlerts, ALERT_OF_ENTRY)
       .where(and(...filters))
       .orderBy(ORDER_BY[options.sort ?? "updated_at"], asc(backlogEntries.gameId))
       .limit(options.limit ?? BACKLOG_SOFT_CAP),
@@ -116,6 +133,7 @@ export async function listBacklog(
 
   return rows.map((row) => ({
     ...row,
+    releaseAlert: toReleaseAlert(row.releaseAlert),
     game: { ...row.game, platformReleases: releasesByGame.get(row.game.id) ?? [] },
   }));
 }
@@ -165,7 +183,7 @@ export async function upsertBacklogEntry(
     /** `undefined` keeps the stored rating; `null` clears it. */
     rating?: number | null;
   },
-): Promise<{ entry: BacklogEntry; created: boolean }> {
+): Promise<{ entry: Omit<BacklogEntry, "releaseAlert">; created: boolean }> {
   const rows = await db
     .insert(backlogEntries)
     .values({

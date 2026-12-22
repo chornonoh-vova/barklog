@@ -9,6 +9,7 @@ const entry = (gameId: number, status: BacklogStatus, rating: number | null = nu
     rating,
     addedAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
+    releaseAlert: null,
     game: {
       id: gameId,
       name: `Game ${gameId}`,

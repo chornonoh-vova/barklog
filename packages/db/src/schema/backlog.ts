@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   check,
   date,
+  foreignKey,
   index,
   integer,
   pgEnum,
@@ -12,7 +13,7 @@ import {
   timestamp,
 } from "drizzle-orm/pg-core";
 
-import { games } from "./mirror.js";
+import { datePrecision, games } from "./mirror.js";
 
 export const BACKLOG_STATUSES = ["waiting", "playing", "completed", "abandoned"] as const;
 export type BacklogStatusValue = (typeof BACKLOG_STATUSES)[number];
@@ -67,5 +68,31 @@ export const backlogEntries = pgTable(
     primaryKey({ columns: [t.userId, t.gameId] }),
     index("backlog_entries_user_status_idx").on(t.userId, t.status),
     check("backlog_entries_rating_range", sql`${t.rating} BETWEEN 1 AND 10`),
+  ],
+);
+
+export const releaseAlerts = pgTable(
+  "release_alerts",
+  {
+    userId: text("user_id").notNull(),
+    gameId: integer("game_id").notNull(),
+    // Null is "Any platform". No foreign key: a platform IGDB drops stays picked, as undated.
+    platforms: integer("platforms").array(),
+    toldReleaseDate: date("told_release_date", { mode: "string" }),
+    toldPrecision: datePrecision("told_precision"),
+    // Done, with or without a notification.
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    releaseNotifiedAt: timestamp("release_notified_at", { withTimezone: true }),
+    // The user's local date.
+    notifiedOn: date("notified_on", { mode: "string" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.gameId] }),
+    foreignKey({
+      columns: [t.userId, t.gameId],
+      foreignColumns: [backlogEntries.userId, backlogEntries.gameId],
+    }).onDelete("cascade"),
   ],
 );

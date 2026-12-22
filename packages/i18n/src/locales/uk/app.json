@@ -254,6 +254,10 @@
       "description_many": "Пройди {{count}} ігор, щоб звільнити місце, або оформи Premium.",
       "description_other": "Пройди {{count}} гри, щоб звільнити місце, або оформи Premium."
     },
+    "release_alert_platforms_invalid": {
+      "title": "Не вдалося вибрати платформу",
+      "description": "Дати виходу цієї гри змінилися. Відкрийте її ще раз і виберіть з актуальних платформ."
+    },
     "share_invalid_url": {
       "title": "Не вдається відкрити посилання",
       "description": "Barklog потрібна вебадреса з https."

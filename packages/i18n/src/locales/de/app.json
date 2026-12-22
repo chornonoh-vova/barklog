@@ -242,6 +242,10 @@
       "description_one": "Beende ein Spiel, um einen Platz freizumachen, oder hol dir Premium.",
       "description_other": "Beende {{count}} Spiele, um einen Platz freizumachen, oder hol dir Premium."
     },
+    "release_alert_platforms_invalid": {
+      "title": "Plattform nicht verfügbar",
+      "description": "Die Erscheinungsdaten dieses Spiels haben sich geändert. Öffne es erneut und wähle eine der aktuellen Plattformen."
+    },
     "share_invalid_url": {
       "title": "Link lässt sich nicht öffnen",
       "description": "Barklog braucht eine https-Webadresse."

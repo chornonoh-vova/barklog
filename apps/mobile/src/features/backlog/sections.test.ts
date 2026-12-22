@@ -13,6 +13,7 @@ const entry = (status: BacklogStatus, name = `Game ${nextId}`): BacklogListItemW
     rating: null,
     addedAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
+    releaseAlert: null,
     game: {
       id,
       name,

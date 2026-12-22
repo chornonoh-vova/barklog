@@ -23,6 +23,9 @@ export function matchesIfNoneMatch(header: string | undefined, etag: string): bo
     .some((candidate) => candidate === "*" || candidate === etag);
 }
 
+const entryNotFound = (gameId: number) =>
+  problems.create("BACKLOG_ENTRY_NOT_FOUND", { detail: `No backlog entry for game ${gameId}.` });
+
 export function backlogRoutes(deps: AppDeps) {
   return new Hono<AppEnv>()
     .get("/", sValidator("query", backlogListQuerySchema, onInvalid), async (c) => {
@@ -51,17 +54,24 @@ export function backlogRoutes(deps: AppDeps) {
       sValidator("json", backlogUpsertSchema, onInvalid),
       async (c) => {
         const { gameId } = c.req.valid("param");
-        const { status, rating } = c.req.valid("json");
 
         const outcome = await writeBacklogEntry(
           deps.db,
-          { userId: c.get("userId"), gameId, status, rating },
+          { userId: c.get("userId"), gameId, ...c.req.valid("json") },
           new Date(),
         );
 
         if (outcome.kind === "unknown-game") {
           throw problems.create("GAME_NOT_FOUND", {
             detail: `Game ${gameId} is not in the mirror.`,
+          });
+        }
+
+        if (outcome.kind === "no-entry") throw entryNotFound(gameId);
+
+        if (outcome.kind === "invalid-platforms") {
+          throw problems.create("RELEASE_ALERT_PLATFORMS_INVALID", {
+            detail: `Game ${gameId} has no upcoming release on every picked platform.`,
           });
         }
 
@@ -84,11 +94,7 @@ export function backlogRoutes(deps: AppDeps) {
       const { gameId } = c.req.valid("param");
 
       const removed = await deleteBacklogEntry(deps.db, c.get("userId"), gameId);
-      if (!removed) {
-        throw problems.create("BACKLOG_ENTRY_NOT_FOUND", {
-          detail: `No backlog entry for game ${gameId}.`,
-        });
-      }
+      if (!removed) throw entryNotFound(gameId);
 
       return c.body(null, 204);
     });

@@ -419,7 +419,7 @@ test("game details gather every child collection and split the companies", async
   expect(detail?.platformReleases).toEqual([
     {
       platform: { id: 6, name: "PC (Microsoft Windows)", abbreviation: "PC", slug: "win" },
-      releaseDate: new Date("2015-05-19T00:00:00.000Z"),
+      date: new Date("2015-05-19T00:00:00.000Z"),
       precision: "day",
     },
   ]);

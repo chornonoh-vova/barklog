@@ -42,6 +42,7 @@ export function backlogEntry(overrides: Partial<BacklogEntryWire> = {}): Backlog
     rating: null,
     addedAt: STAMP,
     updatedAt: STAMP,
+    releaseAlert: null,
     ...overrides,
   };
 }
