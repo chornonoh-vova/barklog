@@ -5,10 +5,12 @@ import {
   type ExpoPushTicket,
 } from "expo-server-sdk";
 
+export const RECEIPTS_PER_REQUEST = Expo.pushNotificationReceiptChunkSizeLimit;
+
 export interface PushClient {
   /** One ticket per message, in order. */
   send(messages: ExpoPushMessage[]): Promise<ExpoPushTicket[]>;
-  /** By ticket id; one that is not ready yet is missing. At most 300 ids. */
+  /** By ticket id; one that is not ready yet is missing. Takes up to `RECEIPTS_PER_REQUEST`. */
   receipts(ids: string[]): Promise<Record<string, ExpoPushReceipt>>;
 }
 

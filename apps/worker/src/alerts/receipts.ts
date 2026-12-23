@@ -10,7 +10,7 @@ import {
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { ExpoPushErrorReceipt, ExpoPushTicket } from "expo-server-sdk";
 
-import { messageOf, type PushClient } from "./expo.js";
+import { messageOf, RECEIPTS_PER_REQUEST, type PushClient } from "./expo.js";
 
 const log = getLogger(["worker", "alerts"]);
 
@@ -18,7 +18,6 @@ const MINUTE = 60_000;
 /** Expo's advice: a receipt may take this long to be ready, and is kept for about a day. */
 const READY_AFTER = 15 * MINUTE;
 const GONE_AFTER = 24 * 60 * MINUTE;
-const RECEIPTS_PER_REQUEST = 300;
 
 type Db = NodePgDatabase<typeof schema>;
 
@@ -33,7 +32,7 @@ export async function recordTickets(
 
     for (const { token, ticket } of results) {
       if (ticket.status === "ok") accepted.push({ id: ticket.id, token });
-      else await handleError(db, { token, sentAt }, ticket);
+      else await pruneIfUnregistered(db, { token, sentAt }, ticket);
     }
     await savePushTickets(db, accepted, sentAt);
   } catch (error) {
@@ -60,11 +59,17 @@ export async function checkReceipts(deps: {
     for (const { id, token, createdAt } of batch) {
       const receipt = receipts[id];
 
-      if (receipt) counts.checked += 1;
-      if (receipt?.status === "error") {
-        if (await handleError(db, { token, sentAt: createdAt }, receipt)) counts.pruned += 1;
+      if (!receipt) {
+        if (createdAt.getTime() <= now - GONE_AFTER) finished.push(id);
+        continue;
       }
-      if (receipt || createdAt.getTime() <= now - GONE_AFTER) finished.push(id);
+
+      finished.push(id);
+      counts.checked += 1;
+      if (receipt.status === "error") {
+        const pruned = await pruneIfUnregistered(db, { token, sentAt: createdAt }, receipt);
+        if (pruned) counts.pruned += 1;
+      }
     }
     await deletePushTickets(db, finished);
   }
@@ -84,8 +89,7 @@ async function fetchReceipts(push: PushClient, tickets: PushTicket[]) {
   }
 }
 
-/** Whether the device was deleted. */
-async function handleError(
+async function pruneIfUnregistered(
   db: Db,
   { token, sentAt }: { token: string; sentAt: Date },
   error: ExpoPushErrorReceipt,
@@ -93,5 +97,6 @@ async function handleError(
   const code = error.details?.error;
   log.warn("Expo could not deliver a notification: {error}", { error: code ?? messageOf(error) });
 
-  return code === "DeviceNotRegistered" && deleteStalePushDevice(db, token, sentAt);
+  if (code !== "DeviceNotRegistered") return false;
+  return deleteStalePushDevice(db, token, sentAt);
 }
