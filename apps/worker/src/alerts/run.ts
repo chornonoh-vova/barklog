@@ -111,7 +111,7 @@ async function notifyUser(deps: AlertDeps, user: AlertUser, counts: AlertCounts)
           game: { id: alert.gameId, name: alert.gameName },
           kind,
           date,
-          platforms: platforms.map(({ name }) => name),
+          platforms: platforms.map(({ abbreviation, name }) => abbreviation ?? name),
           device,
           minutesToMidnight: due.minutesToMidnight,
         }),

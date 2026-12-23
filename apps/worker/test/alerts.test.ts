@@ -109,7 +109,7 @@ async function ranOn(userId = USER) {
 beforeEach(async () => {
   await truncateAll(db);
   await db.insert(schema.platforms).values([
-    { id: PS5, name: "PlayStation 5", slug: "ps5" },
+    { id: PS5, name: "PlayStation 5", abbreviation: "PS5", slug: "ps5" },
     { id: PC, name: "PC (Microsoft Windows)", slug: "win" },
   ]);
 });
@@ -272,9 +272,21 @@ test("an alert on PS5 for a game already out on PC announces and names only PS5"
 
   await run(push);
 
-  expect(push.bodies()).toEqual([
-    "Game 1: Release date announced for PlayStation 5: 1 September 2027.",
-  ]);
+  expect(push.bodies()).toEqual(["Game 1: Release date announced for PS5: 1 September 2027."]);
+});
+
+test("a platform without an abbreviation keeps its full name", async () => {
+  await addUser();
+  await addGame(GAME, [TODAY, "day"]);
+  await db
+    .insert(schema.gameReleaseDates)
+    .values({ gameId: GAME, platformId: PC, releaseDate: at("00:00"), precision: "day" });
+  await addAlert(GAME, [TODAY, "day"], { platforms: [PC] });
+  const push = fakePush();
+
+  await run(push);
+
+  expect(push.bodies()).toEqual(["Game 1: It's release day on PC (Microsoft Windows)! Enjoy 🎉"]);
 });
 
 describe("the alert window", () => {

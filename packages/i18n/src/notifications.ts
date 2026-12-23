@@ -26,13 +26,7 @@ void i18n.init({
   interpolation: { escapeValue: false },
 });
 
-/** IGDB's "PC (Microsoft Windows)" reads better as "PC". */
-function shortPlatformName(name: string): string {
-  const parenthesis = name.lastIndexOf(" (");
-  return parenthesis > 0 && name.endsWith(")") ? name.slice(0, parenthesis) : name;
-}
-
-/** `platforms` are the IGDB names to mention; empty for "Any platform". */
+/** `platforms` are the names to mention; empty for "Any platform". */
 export function releaseAlertBody(
   {
     kind,
@@ -48,7 +42,7 @@ export function releaseAlertBody(
     lng: language,
     date: formatReleaseDate(date, language),
     platforms: new Intl.ListFormat(formatLocale(language), { type: "conjunction" }).format(
-      platforms.map(shortPlatformName),
+      platforms,
     ),
   });
 

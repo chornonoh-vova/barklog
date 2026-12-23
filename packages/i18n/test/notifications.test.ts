@@ -41,17 +41,6 @@ describe("releaseAlertBody", () => {
     expect(releaseAlertBody(input, "de")).toContain("PC und PlayStation 5");
   });
 
-  it.each([
-    ["PC (Microsoft Windows)", "PC"],
-    ["Nintendo Switch 2", "Nintendo Switch 2"],
-    ["Odd (name) here", "Odd (name) here"],
-    ["(all of it)", "(all of it)"],
-  ])("names %s as %s", (platform, name) => {
-    expect(
-      releaseAlertBody({ kind: "releaseDay", date: precise, platforms: [platform] }, "en"),
-    ).toBe(`It's release day on ${name}! Enjoy 🎉`);
-  });
-
   it("leaves special characters in names alone", () => {
     const input = { kind: "releaseDay", date: precise, platforms: ["A & <B>"] } as const;
 
