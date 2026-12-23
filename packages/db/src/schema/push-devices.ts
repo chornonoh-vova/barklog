@@ -18,3 +18,13 @@ export const pushDevices = pgTable(
   },
   (t) => [index("push_devices_user_id_idx").on(t.userId)],
 );
+
+/** Notifications Expo accepted, kept until their delivery receipt is read. */
+export const pushTickets = pgTable("push_tickets", {
+  // Expo receipt id.
+  id: text("id").primaryKey(),
+  token: text("token")
+    .notNull()
+    .references(() => pushDevices.token, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+});

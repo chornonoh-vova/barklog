@@ -517,8 +517,11 @@ day that is case 8. This is the same known limit as a missed window.
   notifications (carries the "Start Playing" action), `release-update` on every
   other kind. iOS takes the hidden-preview placeholder from the category, so a
   notification without one loses it. No badge.
-- Receipts: a follow-up step (next run is fine) fetches Expo receipts and
-  deletes tokens reported `DeviceNotRegistered`.
+- Receipts: each run first reads the Expo receipts of notifications sent at
+  least 15 minutes earlier (`push_tickets`), giving up on one after 24 hours.
+  A token reported `DeviceNotRegistered`, there or while sending, is deleted
+  unless the device registered again after the send. Other errors are only
+  logged.
 - Secrets: `EXPO_ACCESS_TOKEN` (enhanced push security) for the worker.
 
 ## Mobile

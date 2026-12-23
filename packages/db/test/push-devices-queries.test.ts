@@ -1,9 +1,16 @@
 import { eq, sql } from "drizzle-orm";
-import { afterAll, beforeEach, expect, inject, test } from "vitest";
+import { afterAll, beforeEach, describe, expect, inject, test } from "vitest";
 
 import { createDb } from "../src/client.js";
 import { ensureUser } from "../src/queries/backlog.js";
-import { registerPushDevice, unregisterPushDevice } from "../src/queries/push-devices.js";
+import {
+  deletePushTickets,
+  deleteStalePushDevice,
+  listPushTickets,
+  registerPushDevice,
+  savePushTickets,
+  unregisterPushDevice,
+} from "../src/queries/push-devices.js";
 import { getReleaseAlertMinutes, setReleaseAlertMinutes } from "../src/queries/users.js";
 import * as schema from "../src/schema/index.js";
 import { truncateAll } from "../src/testing.js";
@@ -117,4 +124,44 @@ test("the database rejects an alert time off the 30-minute grid", async () => {
       db.execute(sql`UPDATE users SET release_alert_minutes = ${minutes} WHERE id = ${USER_A}`),
     ).rejects.toThrow();
   }
+});
+
+describe("push tickets", () => {
+  const SENT = new Date("2027-06-05T09:00:00Z");
+  const LATER = new Date("2027-06-05T09:30:00Z");
+
+  beforeEach(async () => {
+    await registerPushDevice(db, { token: TOKEN, userId: USER_A, locale: "en", timeZone: "UTC" });
+  });
+
+  test("lists those sent by a time, oldest first", async () => {
+    await savePushTickets(db, [{ id: "b", token: TOKEN }], LATER);
+    await savePushTickets(db, [{ id: "a", token: TOKEN }], SENT);
+
+    expect(await listPushTickets(db, LATER)).toEqual([
+      { id: "a", token: TOKEN, createdAt: SENT },
+      { id: "b", token: TOKEN, createdAt: LATER },
+    ]);
+    expect((await listPushTickets(db, SENT)).map(({ id }) => id)).toEqual(["a"]);
+  });
+
+  test("saving and deleting none is fine", async () => {
+    await savePushTickets(db, [], SENT);
+    await deletePushTickets(db, []);
+
+    expect(await listPushTickets(db, LATER)).toEqual([]);
+  });
+
+  test("a device goes with its tickets, unless it registered again after the send", async () => {
+    await savePushTickets(db, [{ id: "a", token: TOKEN }], SENT);
+    await db.update(schema.pushDevices).set({ updatedAt: LATER });
+
+    expect(await deleteStalePushDevice(db, TOKEN, SENT)).toBe(false);
+    expect(await devices()).toHaveLength(1);
+
+    await db.update(schema.pushDevices).set({ updatedAt: new Date("2027-06-01T00:00:00Z") });
+    expect(await deleteStalePushDevice(db, TOKEN, SENT)).toBe(true);
+    expect(await devices()).toEqual([]);
+    expect(await listPushTickets(db, LATER)).toEqual([]);
+  });
 });

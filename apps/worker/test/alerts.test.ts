@@ -9,10 +9,10 @@ import { truncateAll } from "@repo/db/testing";
 import { configureLogging, resetLogging } from "@repo/logging";
 import { recordingSink } from "@repo/logging/testing";
 import { eq } from "drizzle-orm";
-import type { ExpoPushMessage, ExpoPushTicket } from "expo-server-sdk";
 import { afterAll, beforeEach, describe, expect, inject, test } from "vitest";
 
 import { runAlerts } from "../src/alerts/run.js";
+import { fakePush, rateLimited, unregistered } from "./fake-push.js";
 
 const { db, pool, close } = createDb(inject("databaseUrl"));
 
@@ -25,32 +25,6 @@ const PC = 6;
 const TODAY = "2027-06-05";
 const at = (time: string, day = TODAY) => new Date(`${day}T${time}:00Z`);
 const instant = (day: string | null) => (day === null ? null : at("00:00", day));
-
-const ok: ExpoPushTicket = { status: "ok", id: "ticket" };
-const rejected: ExpoPushTicket = {
-  status: "error",
-  message: '"ExponentPushToken[secret]" is not a registered push notification recipient',
-  details: { error: "DeviceNotRegistered" },
-};
-
-/** Accepts everything unless `respond` says otherwise. */
-function fakePush(respond?: (message: ExpoPushMessage) => ExpoPushTicket | Error | Promise<void>) {
-  const sent: ExpoPushMessage[] = [];
-  return {
-    sent,
-    bodies: () => sent.map(({ title, body }) => `${title}: ${body}`),
-    send: async (messages: ExpoPushMessage[]) => {
-      sent.push(...messages);
-      const tickets: ExpoPushTicket[] = [];
-      for (const message of messages) {
-        const answer = await respond?.(message);
-        if (answer instanceof Error) throw answer;
-        tickets.push(answer ?? ok);
-      }
-      return tickets;
-    },
-  };
-}
 
 const run = (push: ReturnType<typeof fakePush>, now = at("09:00")) =>
   runAlerts({ db, pool, push, now: () => now });
@@ -340,7 +314,6 @@ describe("the alert window", () => {
     let now = at("12:59");
     const push = fakePush(() => {
       now = at("13:00");
-      return ok;
     });
 
     await runAlerts({ db, pool, push, now: () => now });
@@ -360,10 +333,10 @@ describe("failed sends", () => {
 
   test.each([
     ["throws", new Error("fetch failed")],
-    ["is rejected", rejected],
+    ["is rejected", rateLimited],
   ])("one that %s is retried alone, whatever else changed since", async (_, failure) => {
     await twoChanges();
-    const failing = fakePush(({ title }) => (title === "Game 2" ? failure : ok));
+    const failing = fakePush(({ title }) => (title === "Game 2" ? failure : undefined));
 
     expect(await run(failing)).toMatchObject({ counts: { due: 1, sent: 1, failed: 1 } });
     expect(await alertOf(2)).toMatchObject({ toldPrecision: "none", notifiedOn: null });
@@ -385,7 +358,7 @@ describe("failed sends", () => {
     await addUser(USER, "UTC", ["dead", "live"]);
     await addGame(GAME, ["2027-08-01", "day"]);
     await addAlert(GAME, [null, "none"]);
-    const push = fakePush(({ to }) => (to === "dead" ? rejected : ok));
+    const push = fakePush(({ to }) => (to === "dead" ? unregistered : undefined));
 
     expect(await run(push)).toMatchObject({ counts: { sent: 1, failed: 0 } });
 
@@ -402,7 +375,7 @@ describe("failed sends", () => {
     for (const userId of ["user_1", "user_2", "user_3"]) {
       await addAlert(GAME, [null, "none"], { userId });
     }
-    const push = fakePush(({ to }) => (to === "user_2-phone" ? rejected : ok));
+    const push = fakePush(({ to }) => (to === "user_2-phone" ? rateLimited : undefined));
 
     await run(push);
 
@@ -416,7 +389,9 @@ describe("failed sends", () => {
     await configureLogging({ service: "worker", level: "debug", sink: logs.sink });
 
     await run(
-      fakePush(({ title }) => (title === "Game 1" ? rejected : new Error(rejected.message))),
+      fakePush(({ title }) =>
+        title === "Game 1" ? unregistered : new Error(unregistered.message),
+      ),
     );
     await resetLogging();
 

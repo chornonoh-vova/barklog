@@ -3,7 +3,7 @@ import { afterAll, beforeEach, expect, inject, test } from "vitest";
 
 import { createDb } from "../src/client.js";
 import { ensureUser } from "../src/queries/backlog.js";
-import { registerPushDevice } from "../src/queries/push-devices.js";
+import { registerPushDevice, savePushTickets } from "../src/queries/push-devices.js";
 import {
   deleteUser,
   isUserDeleted,
@@ -69,6 +69,7 @@ async function seed(): Promise<void> {
     locale: "en",
     timeZone: "Europe/London",
   });
+  await savePushTickets(db, [{ id: "ticket", token: "ExponentPushToken[delete-me]" }], new Date());
   await setReleaseAlertMinutes(db, USER, 600);
 }
 
@@ -89,6 +90,7 @@ test("deleteUser cascades the backlog, the subscription and the push devices", a
   expect(await db.select().from(schema.subscriptions)).toHaveLength(0);
   // The alert time and time zone live on the `users` row, gone above.
   expect(await db.select().from(schema.pushDevices)).toHaveLength(0);
+  expect(await db.select().from(schema.pushTickets)).toHaveLength(0);
 });
 
 test("deleteUser is idempotent for an absent user", async () => {
