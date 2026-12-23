@@ -189,7 +189,9 @@ export const notifications = {
   })),
   unregisterForNotificationsAsync: jest.fn(async () => undefined),
   setNotificationHandler: jest.fn<void, [{ handleNotification: () => Promise<unknown> }]>(),
-  setNotificationCategoryAsync: jest.fn(async () => ({})),
+  setNotificationCategoryAsync: jest.fn<Promise<object>, [string, unknown[], object]>(
+    async () => ({}),
+  ),
   clearLastNotificationResponse: jest.fn(() => setLastResponse(null)),
 };
 

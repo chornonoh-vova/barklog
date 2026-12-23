@@ -22,7 +22,11 @@ import {
 import { useMemo } from "react";
 import { Alert } from "react-native";
 
-import { createEntryWrites, type EntryWriteEffects } from "@/features/backlog/entry-writes";
+import {
+  createEntryWrites,
+  type EntryWriteEffects,
+  type EntryWrites,
+} from "@/features/backlog/entry-writes";
 import { openPaywall } from "@/features/paywall/open-paywall";
 import { playDecisionHaptic, playHaptic } from "@/lib/haptics/play";
 
@@ -33,6 +37,12 @@ import { useApi } from "./provider";
 function alertOnMutationError(error: unknown): void {
   const { title, description } = errorCopy(error);
   Alert.alert(title, description);
+}
+
+/** The haptic and alert of a failed write, for a failure outside `createEntryWrites`. */
+export function reportWriteError(error: unknown): void {
+  playDecisionHaptic({ kind: "writeFailed" });
+  alertOnMutationError(error);
 }
 
 /** The whole backlog: Home filters it on the device, so a filter switch
@@ -121,6 +131,16 @@ const ENTRY_WRITE_EFFECTS: EntryWriteEffects = {
   playHaptic,
 };
 
+export function useEntryWrites(): EntryWrites {
+  const queryClient = useQueryClient();
+  const api = useApi();
+
+  return useMemo(
+    () => createEntryWrites(queryClient, api, ENTRY_WRITE_EFFECTS),
+    [queryClient, api],
+  );
+}
+
 /** Backlog entry writes for one game; see `createEntryWrites`. */
 export function useBacklogEntry(gameId: number): {
   move: (status: BacklogStatus) => void;
@@ -128,12 +148,7 @@ export function useBacklogEntry(gameId: number): {
   remove: () => void;
   setReleaseAlert: (releaseAlert: NonNullable<BacklogUpsert["releaseAlert"]>) => Promise<boolean>;
 } {
-  const queryClient = useQueryClient();
-  const api = useApi();
-  const writes = useMemo(
-    () => createEntryWrites(queryClient, api, ENTRY_WRITE_EFFECTS),
-    [queryClient, api],
-  );
+  const writes = useEntryWrites();
 
   return useMemo(
     () => ({
@@ -164,10 +179,7 @@ export function useReleaseAlertTime(): {
     // Serializes quick changes.
     scope: { id: "release-alert-time" },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.me() }),
-    onError: (error) => {
-      playDecisionHaptic({ kind: "writeFailed" });
-      alertOnMutationError(error);
-    },
+    onError: reportWriteError,
   });
 
   return { minutes: isPending ? variables : saved, save: mutate };

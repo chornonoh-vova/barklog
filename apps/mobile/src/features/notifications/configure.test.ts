@@ -18,10 +18,30 @@ describe("configureNotifications", () => {
     await configureNotifications();
 
     for (const id of ["release-day", "release-update"]) {
-      expect(notifications.setNotificationCategoryAsync).toHaveBeenCalledWith(id, [], {
-        previewPlaceholder: "Release update",
-      });
+      expect(notifications.setNotificationCategoryAsync).toHaveBeenCalledWith(
+        id,
+        expect.anything(),
+        { previewPlaceholder: "Release update" },
+      );
     }
+  });
+
+  it("offers Start Playing, which opens the app, on release day only", async () => {
+    await configureNotifications();
+
+    const actions = Object.fromEntries(
+      notifications.setNotificationCategoryAsync.mock.calls.map(([id, list]) => [id, list]),
+    );
+    expect(actions).toEqual({
+      "release-day": [
+        {
+          identifier: "start-playing",
+          buttonTitle: "Start Playing",
+          options: { opensAppToForeground: true },
+        },
+      ],
+      "release-update": [],
+    });
   });
 
   it("registers a category only after the previous one, even if that failed", async () => {

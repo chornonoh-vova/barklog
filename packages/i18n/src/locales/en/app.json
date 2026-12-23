@@ -278,7 +278,8 @@
     "unannounced": "TBA"
   },
   "notifications": {
-    "previewPlaceholder": "Release update"
+    "previewPlaceholder": "Release update",
+    "startPlaying": "Start Playing"
   },
   "releaseAlerts": {
     "title": "Release alerts",

@@ -278,7 +278,8 @@
     "unannounced": "Noch offen"
   },
   "notifications": {
-    "previewPlaceholder": "Neuigkeit zum Release"
+    "previewPlaceholder": "Neuigkeit zum Release",
+    "startPlaying": "Jetzt spielen"
   },
   "releaseAlerts": {
     "title": "Release-Benachrichtigungen",

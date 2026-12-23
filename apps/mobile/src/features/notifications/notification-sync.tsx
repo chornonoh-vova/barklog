@@ -10,6 +10,7 @@ import { HOME_ROUTE } from "@/lib/app-link";
 
 import { notificationRoute } from "./links";
 import { registerPushDevice } from "./push-device";
+import { START_PLAYING_ACTION, useStartPlaying } from "./start-playing";
 
 function refetch(queryClient: QueryClient, { request }: Notifications.Notification): void {
   const gameId = request.content.data?.gameId;
@@ -26,6 +27,7 @@ export function NotificationSync() {
   const api = useApi();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const startPlaying = useStartPlaying();
   const response = Notifications.useLastNotificationResponse();
 
   useEffect(() => {
@@ -40,20 +42,27 @@ export function NotificationSync() {
   }, [queryClient]);
 
   useEffect(() => {
-    if (response?.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+    if (!response) return;
 
+    const action = response.actionIdentifier;
+    if (action !== Notifications.DEFAULT_ACTION_IDENTIFIER && action !== START_PLAYING_ACTION) {
+      return;
+    }
+
+    const { data } = response.notification.request.content;
     Notifications.clearLastNotificationResponse();
     refetch(queryClient, response.notification);
+    if (action === START_PLAYING_ACTION) void startPlaying(data);
 
     // Not `Linking.openURL`: every app variant claims `barklog://`, so iOS
     // could open a different one.
-    const route = notificationRoute(response.notification.request.content.data?.url);
+    const route = notificationRoute(data?.url);
     if (route === null) return;
 
     // Over an open modal, `navigate` alone would stack a second set of tabs.
     if (router.canDismiss()) router.dismissTo(HOME_ROUTE);
     router.navigate(route, { withAnchor: true });
-  }, [response, queryClient, router]);
+  }, [response, queryClient, router, startPlaying]);
 
   return null;
 }
