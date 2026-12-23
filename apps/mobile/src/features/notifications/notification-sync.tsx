@@ -8,13 +8,12 @@ import { keys } from "@/lib/api/keys";
 import { useApi } from "@/lib/api/provider";
 import { HOME_ROUTE } from "@/lib/app-link";
 
+import { receivedData, type ReceivedData } from "./data";
 import { notificationRoute } from "./links";
 import { registerPushDevice } from "./push-device";
 import { START_PLAYING_ACTION, useStartPlaying } from "./start-playing";
 
-function refetch(queryClient: QueryClient, { request }: Notifications.Notification): void {
-  const gameId = request.content.data?.gameId;
-
+function refetch(queryClient: QueryClient, { gameId }: ReceivedData): void {
   void queryClient.invalidateQueries({ queryKey: keys.backlog.all });
   if (typeof gameId === "number") {
     void queryClient.invalidateQueries({ queryKey: keys.games.detail(gameId) });
@@ -36,7 +35,7 @@ export function NotificationSync() {
 
   useEffect(() => {
     const subscription = Notifications.addNotificationReceivedListener((notification) =>
-      refetch(queryClient, notification),
+      refetch(queryClient, receivedData(notification)),
     );
     return () => subscription.remove();
   }, [queryClient]);
@@ -49,14 +48,14 @@ export function NotificationSync() {
       return;
     }
 
-    const { data } = response.notification.request.content;
+    const data = receivedData(response.notification);
     Notifications.clearLastNotificationResponse();
-    refetch(queryClient, response.notification);
+    refetch(queryClient, data);
     if (action === START_PLAYING_ACTION) void startPlaying(data);
 
     // Not `Linking.openURL`: every app variant claims `barklog://`, so iOS
     // could open a different one.
-    const route = notificationRoute(data?.url);
+    const route = notificationRoute(data.url);
     if (route === null) return;
 
     // Over an open modal, `navigate` alone would stack a second set of tabs.

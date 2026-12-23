@@ -1,3 +1,4 @@
+import { NOTIFICATION_CATEGORIES } from "@repo/contracts";
 import * as Notifications from "expo-notifications";
 
 import { i18n } from "@/lib/i18n/instance";
@@ -15,14 +16,14 @@ export async function configureNotifications(): Promise<void> {
   });
 
   const categories: Record<string, Notifications.NotificationAction[]> = {
-    "release-day": [
+    [NOTIFICATION_CATEGORIES.releaseDay]: [
       {
         identifier: START_PLAYING_ACTION,
         buttonTitle: i18n.t("notifications.startPlaying"),
         options: { opensAppToForeground: true },
       },
     ],
-    "release-update": [],
+    [NOTIFICATION_CATEGORIES.releaseUpdate]: [],
   };
 
   // One at a time: concurrent calls overwrite each other's category.

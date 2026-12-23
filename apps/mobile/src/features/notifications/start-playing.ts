@@ -5,20 +5,21 @@ import { useCallback } from "react";
 import { gameQuery, reportWriteError, useEntryWrites } from "@/lib/api/hooks";
 import { useApi } from "@/lib/api/provider";
 
+import type { ReceivedData } from "./data";
+
 export const START_PLAYING_ACTION = "start-playing";
 
 /** Moves the game a notification is about from Waiting to Playing. */
-export function useStartPlaying(): (data: Record<string, unknown> | undefined) => Promise<void> {
+export function useStartPlaying(): (data: ReceivedData) => Promise<void> {
   const { userId } = useAuth({ treatPendingAsSignedOut: false });
   const api = useApi();
   const queryClient = useQueryClient();
   const { move } = useEntryWrites();
 
   return useCallback(
-    async (data) => {
-      const gameId = data?.gameId;
+    async ({ gameId, userId: sentTo }) => {
       // A notification can outlive the session of the account it was sent to.
-      if (typeof gameId !== "number" || typeof userId !== "string" || data?.userId !== userId) {
+      if (typeof gameId !== "number" || typeof userId !== "string" || sentTo !== userId) {
         return;
       }
 
