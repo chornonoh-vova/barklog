@@ -158,6 +158,16 @@ The deployed worker normally starts the scheduler. After migrations succeed, an 
 docker compose run --rm --no-deps worker node apps/worker/dist/cli.js --full
 ```
 
+### Release alerts
+
+The worker sends release alert notifications every 30 minutes (`ALERTS_CRON`) once they are turned on:
+
+1. Finish a full sync, so every game has its release date precision and platform dates.
+2. Set `EXPO_ACCESS_TOKEN`, an access token of the Expo account that owns the app. Prefer a robot user with the lowest role that can send.
+3. Set `ALERTS_ENABLED=true` and redeploy the worker. Without a token it refuses to start, which also stops the nightly sync.
+
+Each run logs `Release alerts run complete` with its counts, even when nobody is due.
+
 ## Logs
 
 API and worker use the shared LogTape configuration and `LOG_LEVEL`. Request logs carry the request context; sync logs carry `runId` once the run has been created. `X-Request-Id` correlates HTTP responses, including problem documents. See [logging configuration](packages/logging/src) and [error handling](apps/api/src/problems.ts) for the actual record shapes.

@@ -1,0 +1,18 @@
+{
+  "any": {
+    "announced": "Объявлена дата выхода: {{date}}.",
+    "delayed": "Выход перенесён на {{date}}.",
+    "movedUp": "Хорошая новость: игра выйдет раньше, {{date}}.",
+    "dateUnconfirmed": "Дата выхода больше не подтверждена: {{date}}.",
+    "dateUnconfirmedNone": "Дата выхода больше не подтверждена.",
+    "releaseDay": "Сегодня день выхода! Приятной игры 🎉"
+  },
+  "platforms": {
+    "announced": "Объявлена дата выхода на {{platforms}}: {{date}}.",
+    "delayed": "Выход на {{platforms}} перенесён на {{date}}.",
+    "movedUp": "Хорошая новость: на {{platforms}} игра выйдет раньше, {{date}}.",
+    "dateUnconfirmed": "Дата выхода на {{platforms}} больше не подтверждена: {{date}}.",
+    "dateUnconfirmedNone": "Дата выхода на {{platforms}} больше не подтверждена.",
+    "releaseDay": "Сегодня выход на {{platforms}}! Приятной игры 🎉"
+  }
+}

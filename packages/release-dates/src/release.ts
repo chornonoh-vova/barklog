@@ -1,6 +1,6 @@
 import type { DatePrecision } from "@repo/contracts";
 
-import { daysBetween, toInstant, utcDay, type CalendarDay } from "./day.js";
+import { daysBetween, toCalendarDay, toInstant, utcDay, type CalendarDay } from "./day.js";
 
 /** Any precision other than `day` that still has a placeholder day, or unclassified. */
 export type VaguePrecision = Exclude<DatePrecision, "day" | "none"> | null;
@@ -58,6 +58,15 @@ export function toReleaseDate(
     return { day: utcDay(instant), precision: normalised };
   }
   return { day: endOfPeriod(instant, normalised), precision: normalised };
+}
+
+/** Rebuilds a {@link ReleaseDate} stored as its own day and precision, such as an alert's last-told. */
+export function storedReleaseDate(
+  day: string | null,
+  precision: DatePrecision | null,
+): ReleaseDate {
+  if (day === null || precision === "none") return { day: null, precision };
+  return { day: toCalendarDay(day), precision };
 }
 
 /** The single display state of a release date on the user's local `today`. */

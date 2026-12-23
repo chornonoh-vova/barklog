@@ -53,19 +53,36 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
     });
     formatters.set(timeZone, formatter);
   }
   return formatter;
 }
 
-/** The day an instant falls on in an IANA zone (pass `"UTC"` if unknown); throws `RangeError`. */
-export function localDay(instant: Date | string, timeZone: string): CalendarDay {
+function zonedFields(
+  instant: Date | string,
+  timeZone: string,
+): Partial<Record<Intl.DateTimeFormatPartTypes, string>> {
   const fields: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
   for (const { type, value } of formatterFor(timeZone).formatToParts(toInstant(instant))) {
     fields[type] = value;
   }
-  return toCalendarDay(`${fields.year}-${fields.month}-${fields.day}`);
+  return fields;
+}
+
+/** The day an instant falls on in an IANA zone (pass `"UTC"` if unknown); throws `RangeError`. */
+export function localDay(instant: Date | string, timeZone: string): CalendarDay {
+  const { year, month, day } = zonedFields(instant, timeZone);
+  return toCalendarDay(`${year}-${month}-${day}`);
+}
+
+/** The wall-clock time in an IANA zone, as minutes after midnight (0–1439); throws `RangeError`. */
+export function localMinutes(instant: Date | string, timeZone: string): number {
+  const { hour, minute } = zonedFields(instant, timeZone);
+  return Number(hour) * 60 + Number(minute);
 }
 
 /** Whole calendar days from `from` to `to`: positive when `to` is later. */

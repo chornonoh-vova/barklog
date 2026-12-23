@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 
 import type { Queryable } from "../client.js";
 import { users } from "../schema/backlog.js";
@@ -42,4 +42,15 @@ export async function unregisterPushDevice(
     .returning({ token: pushDevices.token });
 
   return deleted.length > 0;
+}
+
+export async function listPushDevices(
+  db: Queryable,
+  userId: string,
+): Promise<{ token: string; locale: string }[]> {
+  return db
+    .select({ token: pushDevices.token, locale: pushDevices.locale })
+    .from(pushDevices)
+    .where(eq(pushDevices.userId, userId))
+    .orderBy(asc(pushDevices.token));
 }

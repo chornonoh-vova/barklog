@@ -492,7 +492,7 @@ day that is case 8. This is the same known limit as a missed window.
   | releaseDay      | "It's release day! Enjoy 🎉"                        | active       |
 
   An alert on specific platforms names them in the body, joined with the
-  locale's list format ("Release date announced for PlayStation 5: 15 January
+  locale's list format ("Release date announced for PS5: 15 January
   2027."); "Any platform" keeps the bodies above.
 
   `dateUnconfirmed` does not say "delayed": the new period can end before the
@@ -503,6 +503,14 @@ day that is case 8. This is the same known limit as a missed window.
   worth knowing but not worth interrupting for. Nothing is ever Time
   Sensitive. Final wording per language lives in `@repo/i18n`.
 
+- A body names platforms as the app does: IGDB's abbreviation ("PS5"), or the
+  full name when there is none. Only the followed platforms that share the
+  alert's date are named.
+- `announced` and `releaseDay` play the default sound; the passive kinds are
+  silent. A release-day notification expires at the user's local midnight, so a
+  phone that was off does not show it the next day.
+- The job is off unless `ALERTS_ENABLED=true`, which also requires
+  `EXPO_ACCESS_TOKEN`.
 - Payload: `data.url = barklog://notification/game/<id>`, `data.gameId`,
   `data.userId` (the Clerk id the notification was sent for),
   `threadId` `release-alerts`, and `categoryId`: `release-day` on release-day

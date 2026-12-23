@@ -16,10 +16,14 @@
   "dependencies": {
     "@logtape/logtape": "catalog:",
     "@repo/cache": "workspace:*",
+    "@repo/contracts": "workspace:*",
     "@repo/db": "workspace:*",
+    "@repo/i18n": "workspace:*",
     "@repo/igdb": "workspace:*",
     "@repo/logging": "workspace:*",
+    "@repo/release-dates": "workspace:*",
     "drizzle-orm": "catalog:",
+    "expo-server-sdk": "^8.0.0",
     "node-cron": "^4.6.0",
     "pg": "catalog:",
     "valibot": "catalog:"

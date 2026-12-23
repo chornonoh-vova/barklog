@@ -7,6 +7,7 @@ import {
   isUpcoming,
   localDay,
   releaseDisplay,
+  storedReleaseDate,
   toCalendarDay,
   toReleaseDate,
   type ReleaseDate,
@@ -220,5 +221,23 @@ describe("releaseDisplay properties", () => {
         }
       }),
     );
+  });
+});
+
+describe("storedReleaseDate", () => {
+  it("gives back what toReleaseDate produced", () => {
+    fc.assert(
+      fc.property(releaseDate, (date) => {
+        expect(storedReleaseDate(date.day, date.precision)).toEqual(date);
+      }),
+    );
+  });
+
+  it("drops a stray day from a date with no precision to show", () => {
+    expect(storedReleaseDate("2027-06-05", "none")).toEqual({ day: null, precision: "none" });
+  });
+
+  it("rejects a malformed day", () => {
+    expect(() => storedReleaseDate("2027-6-5", "day")).toThrow(RangeError);
   });
 });

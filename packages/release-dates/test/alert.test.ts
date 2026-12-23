@@ -5,8 +5,11 @@ import {
   ALERT_WINDOW_MINUTES,
   alertWindow,
   daysBetween,
+  dueAlertRun,
   evaluateAlert,
   initialAlert,
+  localDay,
+  localMinutes,
   releaseDisplay,
   toCalendarDay,
   type AlertEvaluation,
@@ -14,7 +17,7 @@ import {
   type CalendarDay,
   type ReleaseDate,
 } from "../src/index.js";
-import { alertScenario, calendarDay, releaseDateNear, shiftDay } from "./arbitraries.js";
+import { alertScenario, calendarDay, instant, releaseDateNear, shiftDay } from "./arbitraries.js";
 
 const day = toCalendarDay;
 const today = day("2027-06-05");
@@ -388,6 +391,67 @@ describe("alertWindow", () => {
         expect(end).toBeLessThanOrEqual(1440);
         expect(end - start).toBe(Math.min(ALERT_WINDOW_MINUTES, 1440 - start));
       }),
+    );
+  });
+});
+
+describe("dueAlertRun", () => {
+  const user = { alertMinutes: 540, timeZone: "UTC", lastRunOn: null };
+  const at = (time: string) => new Date(`2027-06-05T${time}:00Z`);
+
+  it.each([
+    ["08:59", false],
+    ["09:00", true],
+    ["12:59", true],
+    ["13:00", false],
+  ])("at %s with a 09:00 alert time: %s", (time, due) => {
+    expect(dueAlertRun(user, at(time)) !== null).toBe(due);
+  });
+
+  it("stops at local midnight for a late alert time", () => {
+    const late = { ...user, alertMinutes: 1380 };
+    expect(dueAlertRun(late, at("23:59"))).toEqual({ today, minutesToMidnight: 1 });
+    expect(dueAlertRun(late, new Date("2027-06-06T00:00:00Z"))).toBeNull();
+  });
+
+  it.each([
+    ["never", null, true],
+    ["yesterday", yesterday, true],
+    ["today", today, false],
+    ["tomorrow, after flying west over the date line", day("2027-06-06"), false],
+  ])("last run %s", (_, lastRunOn, due) => {
+    expect(dueAlertRun({ ...user, lastRunOn }, at("09:00")) !== null).toBe(due);
+  });
+
+  it("gives the user's day and the minutes left in it", () => {
+    expect(dueAlertRun(user, at("09:00"))).toEqual({ today, minutesToMidnight: 900 });
+    expect(
+      dueAlertRun({ ...user, timeZone: "Pacific/Kiritimati" }, new Date("2027-06-04T19:00:00Z")),
+    ).toEqual({ today, minutesToMidnight: 900 });
+  });
+
+  it("rejects an unknown zone", () => {
+    expect(() => dueAlertRun({ ...user, timeZone: "Mars/Olympus" }, at("09:00"))).toThrow(
+      RangeError,
+    );
+  });
+
+  it("is due only inside the alert window, on the user's local day", () => {
+    fc.assert(
+      fc.property(
+        instant,
+        fc.integer({ min: 0, max: 47 }),
+        fc.constantFrom("UTC", "Asia/Kathmandu", "America/New_York", "Pacific/Kiritimati"),
+        (now, slot, timeZone) => {
+          const alertMinutes = slot * 30;
+          const minutes = localMinutes(now, timeZone);
+          const { start, end } = alertWindow(alertMinutes);
+          const run = dueAlertRun({ alertMinutes, timeZone, lastRunOn: null }, now);
+
+          expect(run !== null).toBe(minutes >= start && minutes < end);
+          if (run !== null) expect(run.today).toBe(localDay(now, timeZone));
+        },
+      ),
     );
   });
 });

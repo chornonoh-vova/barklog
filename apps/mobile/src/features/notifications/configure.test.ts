@@ -14,11 +14,27 @@ describe("configureNotifications", () => {
     });
   });
 
-  it.each(["release-day", "release-update"])("hides %s content behind a placeholder", (id) => {
-    configureNotifications();
+  it("hides both categories' content behind a placeholder", async () => {
+    await configureNotifications();
 
-    expect(notifications.setNotificationCategoryAsync).toHaveBeenCalledWith(id, [], {
-      previewPlaceholder: "Release update",
-    });
+    for (const id of ["release-day", "release-update"]) {
+      expect(notifications.setNotificationCategoryAsync).toHaveBeenCalledWith(id, [], {
+        previewPlaceholder: "Release update",
+      });
+    }
+  });
+
+  it("registers a category only after the previous one, even if that failed", async () => {
+    let fail = (_: Error) => {};
+    notifications.setNotificationCategoryAsync.mockImplementationOnce(
+      () => new Promise((_, reject) => (fail = reject)),
+    );
+
+    const configured = configureNotifications();
+    expect(notifications.setNotificationCategoryAsync).toHaveBeenCalledTimes(1);
+
+    fail(new Error("no"));
+    await configured;
+    expect(notifications.setNotificationCategoryAsync).toHaveBeenCalledTimes(2);
   });
 });
