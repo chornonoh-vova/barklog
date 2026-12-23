@@ -27,7 +27,10 @@ void i18n.init({
 });
 
 /** IGDB's "PC (Microsoft Windows)" reads better as "PC". */
-const shortPlatformName = (name: string) => name.replace(/\s*\([^)]*\)$/, "");
+function shortPlatformName(name: string): string {
+  const parenthesis = name.lastIndexOf(" (");
+  return parenthesis > 0 && name.endsWith(")") ? name.slice(0, parenthesis) : name;
+}
 
 /** `platforms` are the IGDB names to mention; empty for "Any platform". */
 export function releaseAlertBody(
