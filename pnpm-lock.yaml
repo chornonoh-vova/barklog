@@ -562,6 +562,9 @@ importers:
       '@repo/cache':
         specifier: workspace:*
         version: link:../../packages/cache
+      '@repo/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@repo/db':
         specifier: workspace:*
         version: link:../../packages/db

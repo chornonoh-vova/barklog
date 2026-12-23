@@ -1,3 +1,4 @@
+import { NOTIFICATION_CATEGORIES, type NotificationData } from "@repo/contracts";
 import { isLanguage } from "@repo/i18n";
 import { releaseAlertBody } from "@repo/i18n/notifications";
 import type { AlertNotification, ReleaseDate } from "@repo/release-dates";
@@ -36,7 +37,11 @@ export function alertMessage(input: {
     // A phone that was off must not say "release day" the day after.
     ...(kind === "releaseDay" && { ttl: input.minutesToMidnight * 60 }),
     threadId: "release-alerts",
-    categoryId: kind === "releaseDay" ? "release-day" : "release-update",
-    data: { url: `barklog://notification/game/${game.id}`, gameId: game.id, userId },
+    categoryId: NOTIFICATION_CATEGORIES[kind === "releaseDay" ? "releaseDay" : "releaseUpdate"],
+    data: {
+      url: `barklog://notification/game/${game.id}`,
+      gameId: game.id,
+      userId,
+    } satisfies NotificationData,
   };
 }

@@ -16,6 +16,7 @@
   "dependencies": {
     "@logtape/logtape": "catalog:",
     "@repo/cache": "workspace:*",
+    "@repo/contracts": "workspace:*",
     "@repo/db": "workspace:*",
     "@repo/i18n": "workspace:*",
     "@repo/igdb": "workspace:*",
