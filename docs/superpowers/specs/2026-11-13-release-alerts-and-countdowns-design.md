@@ -1,7 +1,8 @@
 # Release alerts, countdowns and the Profile tab
 
 Designed on 2026-11-13; amended on 2026-12-21 so alerts follow the platforms a
-user plays on (see _Release dates per platform_). Status: **agreed design,
+user plays on (see _Release dates per platform_), and on 2026-12-22 so "Start
+Playing" opens the app (see _Notifications plumbing_). Status: **agreed design,
 partially implemented**. Tracking epics live in GitHub issues (linked from each
 section once filed).
 [ADR-0009](../../adr/0009-server-push-release-alerts.md) records the push
@@ -537,24 +538,33 @@ day that is case 8. This is the same known limit as a missed window.
   app invalidates the backlog and game queries instead, so the change appears
   in place (HIG: don't interrupt the current view).
 - **Categories**: the app registers category `release-day` with one action,
-  "Start Playing" (SF Symbol `play.fill`, `authenticationRequired: true`, does
-  not open the app), and category `release-update` with none. Both carry the
-  hidden-preview placeholder "Release update".
-- **"Start Playing" action**: handled in the background with one request,
-  `POST /backlog/:gameId/start-playing` `{ forUser }`, where `forUser` is
-  the notification's `data.userId`. The server:
-  - returns 409 and changes nothing when `forUser` is not the signed-in user
-    (a notification left over from another account must never touch the
-    current account's backlog);
-  - otherwise performs one **conditional** update — status to Playing only
-    `WHERE status = 'waiting'` — and reports `moved` or `unchanged`. A
-    missing, removed or already-moved entry is a no-op; nothing is upserted,
-    so a removed entry is never recreated;
-  - needs no slot check: Waiting → Playing keeps the slot count.
+  "Start Playing" (opens the app), and category `release-update` with none.
+  Both carry the hidden-preview placeholder "Release update". They are
+  registered one at a time: concurrent registrations overwrite each other in
+  `expo-notifications`. The action has no icon, because `expo-notifications`
+  cannot set one and the app adds no native modules.
+- **"Start Playing" action** (changed 2026-12-22, see below): opens the game
+  page exactly like tapping the notification, then moves the game from Waiting
+  to Playing with the same write as the status menu (`PUT /backlog/:gameId`),
+  so its haptic, error alert and refetch are the same too. Before writing, the
+  app:
+  - compares the notification's `data.userId` with the signed-in user, and
+    changes nothing when they differ (a notification left over from another
+    account must never touch the current account's backlog);
+  - fetches the game from the server, never from the cache, and writes only
+    when its status is Waiting. A game already moved or removed is left alone,
+    so a removed entry is not added back.
 
-  Requires the Clerk session token and keychain to be readable from a
-  background launch on an unlocked device — verify on a device before relying
-  on it. Failure is silent; the app shows the true status on the next open.
+  A change made on another device between that fetch and the write is
+  overwritten, as with any manual status change.
+
+  ~~Handled in the background without opening the app, through its own
+  `start-playing` endpoint; failure is silent.~~ **Changed 2026-12-22
+  ([#88](https://github.com/chornonoh-vova/barklog/issues/88)):** in the
+  background the user could not tell whether the action worked. This was not a
+  technical limit: on an iPhone, a tap with the app force-quit reached the API
+  with the Clerk session (one tap tried). With the app open, the endpoint's
+  account and status checks can be made in the app.
 
 ### "Upcoming" rule
 
