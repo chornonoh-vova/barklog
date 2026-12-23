@@ -290,7 +290,8 @@
     "unannounced": "Дата неизвестна"
   },
   "notifications": {
-    "previewPlaceholder": "Новость о выходе игры"
+    "previewPlaceholder": "Новость о выходе игры",
+    "startPlaying": "Начать играть"
   },
   "releaseAlerts": {
     "title": "Уведомления о выходе игр",

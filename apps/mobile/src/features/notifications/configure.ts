@@ -1,9 +1,9 @@
+import { NOTIFICATION_CATEGORIES } from "@repo/contracts";
 import * as Notifications from "expo-notifications";
 
 import { i18n } from "@/lib/i18n/instance";
 
-// iOS takes the hidden-preview placeholder from the category.
-const CATEGORIES = ["release-day", "release-update"];
+import { START_PLAYING_ACTION } from "./start-playing";
 
 export async function configureNotifications(): Promise<void> {
   Notifications.setNotificationHandler({
@@ -15,12 +15,24 @@ export async function configureNotifications(): Promise<void> {
     }),
   });
 
+  const categories: Record<string, Notifications.NotificationAction[]> = {
+    [NOTIFICATION_CATEGORIES.releaseDay]: [
+      {
+        identifier: START_PLAYING_ACTION,
+        buttonTitle: i18n.t("notifications.startPlaying"),
+        options: { opensAppToForeground: true },
+      },
+    ],
+    [NOTIFICATION_CATEGORIES.releaseUpdate]: [],
+  };
+
   // One at a time: concurrent calls overwrite each other's category.
-  for (const category of CATEGORIES) {
-    await Notifications.setNotificationCategoryAsync(category, [], {
+  for (const [category, actions] of Object.entries(categories)) {
+    await Notifications.setNotificationCategoryAsync(category, actions, {
+      // iOS takes the hidden-preview placeholder from the category.
       previewPlaceholder: i18n.t("notifications.previewPlaceholder"),
     }).catch(() => {
-      // Only the placeholder is lost.
+      // The placeholder and the action are lost; tapping still works.
     });
   }
 }

@@ -4,7 +4,7 @@ status: accepted
 
 # Deliver release alerts as server push
 
-Agreed on 2026-11-13; partially implemented: device registration, alerts, scheduling, delivery and removing devices Expo reports as unregistered exist; the "Start Playing" action (#88) does not. Delivery is off until `ALERTS_ENABLED` is set in the deployment.
+Agreed on 2026-11-13; implemented. Delivery is off until `ALERTS_ENABLED` is set in the deployment.
 
 Release alerts are delivered by the server through the Expo Push Service, not scheduled as local notifications on the device. A "date announced", "delayed" or "moved up" alert is an observation of the mirror changing during a sync; a device that stays closed cannot see it, and local schedules would keep a stale date. Server delivery also keeps one authority for whether an alert exists, consistent with [server-authoritative backlog writes](0002-server-authoritative-backlog-writes.md).
 

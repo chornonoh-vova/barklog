@@ -284,7 +284,8 @@
     "unannounced": "Por anunciar"
   },
   "notifications": {
-    "previewPlaceholder": "Novedad de lanzamiento"
+    "previewPlaceholder": "Novedad de lanzamiento",
+    "startPlaying": "Empezar a jugar"
   },
   "releaseAlerts": {
     "title": "Avisos de lanzamiento",
