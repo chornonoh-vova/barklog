@@ -20,12 +20,12 @@ import {
   type AlertState,
 } from "@repo/release-dates";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import type { ExpoPushMessage } from "expo-server-sdk";
 import type pg from "pg";
 
 import { withAdvisoryLock } from "../lock.js";
-import type { PushClient } from "./expo.js";
-import { alertMessage } from "./message.js";
+import { messageOf, type PushClient } from "./expo.js";
+import { alertMessage, type DeviceMessage } from "./message.js";
+import { checkReceipts, recordTickets } from "./receipts.js";
 
 const log = getLogger(["worker", "alerts"]);
 
@@ -50,7 +50,12 @@ export type AlertRunResult =
 
 export async function runAlerts(deps: AlertDeps): Promise<AlertRunResult> {
   try {
-    const run = await withAdvisoryLock(deps.pool, ALERTS_LOCK_KEY, () => notifyDueUsers(deps));
+    const run = await withAdvisoryLock(deps.pool, ALERTS_LOCK_KEY, async () => {
+      await checkReceipts(deps).catch((error: unknown) => {
+        log.error("Checking push receipts failed: {message}", { message: messageOf(error) });
+      });
+      return notifyDueUsers(deps);
+    });
 
     if (!run.locked) {
       log.info("Another release alerts run holds the lock; skipping.");
@@ -117,7 +122,7 @@ async function notifyUser(deps: AlertDeps, user: AlertUser, counts: AlertCounts)
         }),
       );
 
-      if (!(await anyAccepted(deps.push, messages))) {
+      if (!(await anyAccepted(deps, messages))) {
         counts.failed += 1;
         allAccepted = false;
         continue;
@@ -155,26 +160,20 @@ function alertState(alert: UserAlert): AlertState {
 }
 
 /** One device is enough: the others miss this one rather than all getting it twice. */
-async function anyAccepted(push: PushClient, messages: ExpoPushMessage[]): Promise<boolean> {
-  try {
-    const tickets = await push.send(messages);
+async function anyAccepted(deps: AlertDeps, messages: DeviceMessage[]): Promise<boolean> {
+  const sentAt = deps.now();
 
-    for (const ticket of tickets) {
-      if (ticket.status === "error") {
-        log.warn("Expo rejected a notification: {error}", {
-          error: ticket.details?.error ?? messageOf(ticket),
-        });
-      }
-    }
+  try {
+    const tickets = await deps.push.send(messages);
+
+    await recordTickets(
+      deps.db,
+      tickets.map((ticket, i) => ({ token: messages[i]!.to, ticket })),
+      sentAt,
+    );
     return tickets.some(({ status }) => status === "ok");
   } catch (error) {
     log.warn("Sending a notification failed: {message}", { message: messageOf(error) });
     return false;
   }
-}
-
-/** Expo quotes push tokens in its messages; they must stay out of the logs. */
-function messageOf(error: unknown): string {
-  const { message } = error as { message: string };
-  return message.replace(/Expo(nent)?PushToken\[[^\]]*\]/g, "[push token]");
 }

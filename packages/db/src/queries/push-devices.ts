@@ -1,8 +1,8 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lt, lte, sql } from "drizzle-orm";
 
 import type { Queryable } from "../client.js";
 import { users } from "../schema/backlog.js";
-import { pushDevices } from "../schema/push-devices.js";
+import { pushDevices, pushTickets } from "../schema/push-devices.js";
 
 export interface PushDeviceRegistration {
   token: string;
@@ -53,4 +53,41 @@ export async function listPushDevices(
     .from(pushDevices)
     .where(eq(pushDevices.userId, userId))
     .orderBy(asc(pushDevices.token));
+}
+
+/** Spares a device that registered again after `sentAt`: its token is live after all. */
+export async function deleteStalePushDevice(
+  db: Queryable,
+  token: string,
+  sentAt: Date,
+): Promise<boolean> {
+  const deleted = await db
+    .delete(pushDevices)
+    .where(and(eq(pushDevices.token, token), lt(pushDevices.updatedAt, sentAt)))
+    .returning({ token: pushDevices.token });
+
+  return deleted.length > 0;
+}
+
+export type PushTicket = typeof pushTickets.$inferSelect;
+
+export async function savePushTickets(
+  db: Queryable,
+  tickets: { id: string; token: string }[],
+  sentAt: Date,
+): Promise<void> {
+  if (tickets.length === 0) return;
+  await db.insert(pushTickets).values(tickets.map((ticket) => ({ ...ticket, createdAt: sentAt })));
+}
+
+export async function listPushTickets(db: Queryable, sentBy: Date): Promise<PushTicket[]> {
+  return db
+    .select()
+    .from(pushTickets)
+    .where(lte(pushTickets.createdAt, sentBy))
+    .orderBy(asc(pushTickets.createdAt), asc(pushTickets.id));
+}
+
+export async function deletePushTickets(db: Queryable, ids: string[]): Promise<void> {
+  await db.delete(pushTickets).where(inArray(pushTickets.id, ids));
 }

@@ -12,6 +12,8 @@ const INTERRUPTION = {
   releaseDay: "active",
 } as const satisfies Record<AlertNotification, ExpoPushMessage["interruptionLevel"]>;
 
+export type DeviceMessage = ExpoPushMessage & { to: string };
+
 export function alertMessage(input: {
   userId: string;
   game: { id: number; name: string };
@@ -21,7 +23,7 @@ export function alertMessage(input: {
   platforms: readonly string[];
   device: { token: string; locale: string };
   minutesToMidnight: number;
-}): ExpoPushMessage {
+}): DeviceMessage {
   const { userId, game, kind, date, platforms, device } = input;
   const interruptionLevel = INTERRUPTION[kind];
 
