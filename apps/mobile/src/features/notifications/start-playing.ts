@@ -2,8 +2,7 @@ import { useAuth } from "@clerk/expo";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
-import { reportWriteError, useEntryWrites } from "@/lib/api/hooks";
-import { keys } from "@/lib/api/keys";
+import { gameQuery, reportWriteError, useEntryWrites } from "@/lib/api/hooks";
 import { useApi } from "@/lib/api/provider";
 
 export const START_PLAYING_ACTION = "start-playing";
@@ -25,18 +24,11 @@ export function useStartPlaying(): (data: Record<string, unknown> | undefined) =
 
       try {
         // Through the cache, so the slot check in `move` sees the same entry.
-        const game = await queryClient.fetchQuery({
-          queryKey: keys.games.detail(gameId),
-          queryFn: () => api.getGame(gameId),
-          staleTime: 0,
-        });
-        if (game.backlogEntry?.status !== "waiting") return;
+        const game = await queryClient.fetchQuery({ ...gameQuery(api, gameId), staleTime: 0 });
+        if (game.backlogEntry?.status === "waiting") await move(gameId, "playing");
       } catch (error) {
         reportWriteError(error);
-        return;
       }
-
-      await move(gameId, "playing");
     },
     [api, queryClient, move, userId],
   );

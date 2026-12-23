@@ -1,4 +1,4 @@
-import type { BacklogStatus } from "@repo/contracts";
+import { FREE_ACTIVE_SLOTS, type BacklogStatus } from "@repo/contracts";
 import { act, screen, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { Alert } from "react-native";
@@ -88,14 +88,6 @@ describe("tapping a notification", () => {
     expect(notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(1);
   });
 
-  it("changes no status", async () => {
-    const fetchMock = server();
-    await renderApp("/");
-    await act(async () => emitNotificationResponse(tap(7)));
-
-    expect(requests(fetchMock)).not.toContain(WRITE);
-  });
-
   it("stays put for an action it does not know", async () => {
     server();
     await renderApp("/explore");
@@ -115,9 +107,9 @@ describe("the Start Playing action", () => {
   const start = (data: Record<string, unknown> = tap(7)) =>
     emitNotificationResponse(data, "start-playing");
 
-  /** A server holding game 7 in `status`, or not in the backlog. */
-  function serverWith(status: BacklogStatus | null, routes: ServerRoutes = {}) {
-    let entry = status === null ? null : backlogEntry({ gameId: 7, status });
+  /** Holds game 7 as Waiting until it is written. */
+  function waitingServer(routes: ServerRoutes = {}) {
+    let entry = backlogEntry({ gameId: 7, status: "waiting" });
     return fakeServer({
       "/api/games/7": () => gameDetail({ id: 7, backlogEntry: entry }),
       "/api/games/7/similar": gameList(),
@@ -134,7 +126,7 @@ describe("the Start Playing action", () => {
   const settle = () => act(() => jest.advanceTimersByTimeAsync(50));
 
   it("opens the game on a cold start and moves it from Waiting to Playing", async () => {
-    const fetchMock = serverWith("waiting");
+    const fetchMock = waitingServer();
     start();
     await renderApp("/");
 
@@ -150,7 +142,7 @@ describe("the Start Playing action", () => {
   });
 
   it("does the same from another tab", async () => {
-    const fetchMock = serverWith("waiting");
+    const fetchMock = waitingServer();
     await renderApp("/explore");
     await act(async () => start());
 
@@ -162,7 +154,7 @@ describe("the Start Playing action", () => {
     "leaves a game that is now %s alone, though the app last saw it Waiting",
     async (status) => {
       let current: BacklogStatus | null = "waiting";
-      const fetchMock = serverWith("waiting", {
+      const fetchMock = waitingServer({
         "/api/games/7": () =>
           gameDetail({
             id: 7,
@@ -181,9 +173,21 @@ describe("the Start Playing action", () => {
     },
   );
 
+  it("is not run by a plain tap", async () => {
+    const fetchMock = waitingServer();
+    await renderApp("/");
+    await act(async () => emitNotificationResponse(tap(7)));
+    await settle();
+
+    expect(screen).toHavePathname("/game/7");
+    expect(writes(fetchMock)).toEqual([]);
+  });
+
   it("starts a game the app has not seen in a full backlog", async () => {
-    const full = backlogList(...Array.from({ length: 10 }, (_, i) => backlogItem(i + 100)));
-    const fetchMock = serverWith("waiting", { "/api/backlog": full });
+    const full = backlogList(
+      ...Array.from({ length: FREE_ACTIVE_SLOTS }, (_, i) => backlogItem(i + 100)),
+    );
+    const fetchMock = waitingServer({ "/api/backlog": full });
     await renderApp("/");
     await act(async () => start());
 
@@ -196,7 +200,7 @@ describe("the Start Playing action", () => {
     ["one that names no account", { ...tap(7), userId: undefined }],
     ["one with a malformed game id", { ...tap(7), gameId: "7" }],
   ])("opens the game but changes nothing for %s", async (_, data) => {
-    const fetchMock = serverWith("waiting");
+    const fetchMock = waitingServer();
     await renderApp("/explore");
     await act(async () => start(data));
     await settle();
@@ -217,7 +221,7 @@ describe("the Start Playing action", () => {
   });
 
   it("shows one alert when the status cannot be saved", async () => {
-    serverWith("waiting", { [WRITE]: undefined });
+    waitingServer({ [WRITE]: undefined });
     await renderApp("/");
     await act(async () => start());
 

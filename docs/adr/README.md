@@ -12,7 +12,7 @@ Records 0001–0008 were backfilled on 2026-10-28 from the current implementatio
 | [0006](0006-clerk-account-deletion.md)              | Process account deletion through Clerk notifications                             |
 | [0007](0007-staged-share-identification.md)         | Identify shared links through staged processing                                  |
 | [0008](0008-turborepo-remote-cache.md)              | Share Turborepo task results through Vercel Remote Cache                         |
-| [0009](0009-server-push-release-alerts.md)          | Deliver release alerts as server push (partially implemented)                    |
+| [0009](0009-server-push-release-alerts.md)          | Deliver release alerts as server push                                            |
 | [0010](0010-release-date-state-functions.md)        | Define release-date state once, as tested pure functions (partially implemented) |
 | [0011](0011-shared-translations-package.md)         | Keep user-facing translations in one shared package (partially implemented)      |
 
@@ -29,4 +29,4 @@ These are code-path findings from inspection, not reproduced runtime failures. A
 - [ADR-0007](0007-staged-share-identification.md): extraction cache identities do not include changed title or author metadata.
 - [Deployment reference](../superpowers/specs/2026-09-01-container-images-and-deploy-design.md): image publication is not atomic.
 - [Share reference](../superpowers/specs/2026-09-08-share-any-link-design.md): the tab revealed after dismissing a warm share requires native verification.
-- [ADR-0009](0009-server-push-release-alerts.md) (partially implemented): a release-day notification missed for the whole alert window is not sent later; delivery is at least once; a failed sign-out unregistration can let the previous account's alerts arrive.
+- [ADR-0009](0009-server-push-release-alerts.md): a release-day notification missed for the whole alert window is not sent later; delivery is at least once; a failed sign-out unregistration can let the previous account's alerts arrive.

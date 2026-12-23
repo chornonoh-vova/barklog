@@ -1,5 +1,6 @@
 import {
   keepPreviousData,
+  queryOptions,
   useMutation,
   useQuery,
   useQueryClient,
@@ -30,6 +31,7 @@ import {
 import { openPaywall } from "@/features/paywall/open-paywall";
 import { playDecisionHaptic, playHaptic } from "@/lib/haptics/play";
 
+import type { Endpoints } from "./endpoints";
 import { errorCopy } from "./error-copy";
 import { keys } from "./keys";
 import { useApi } from "./provider";
@@ -79,10 +81,13 @@ export function useSearchGames(
   });
 }
 
+export const gameQuery = (api: Endpoints, id: number) =>
+  queryOptions({ queryKey: keys.games.detail(id), queryFn: () => api.getGame(id) });
+
 export function useGame(id: number): UseQueryResult<GameDetailResponse> {
   const api = useApi();
 
-  return useQuery({ queryKey: keys.games.detail(id), queryFn: () => api.getGame(id) });
+  return useQuery(gameQuery(api, id));
 }
 
 export function useSimilarGames(
