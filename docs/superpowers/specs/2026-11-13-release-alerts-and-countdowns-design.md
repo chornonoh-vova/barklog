@@ -509,8 +509,7 @@ day that is case 8. This is the same known limit as a missed window.
 - `announced` and `releaseDay` play the default sound; the passive kinds are
   silent. A release-day notification expires at the user's local midnight, so a
   phone that was off does not show it the next day.
-- The job is off unless `ALERTS_ENABLED=true`, which also requires
-  `EXPO_ACCESS_TOKEN`.
+- The job is on when `EXPO_ACCESS_TOKEN` is set and off otherwise.
 - Payload: `data.url = barklog://notification/game/<id>`, `data.gameId`,
   `data.userId` (the Clerk id the notification was sent for),
   `threadId` `release-alerts`, and `categoryId`: `release-day` on release-day

@@ -10,6 +10,8 @@
 
 **Spec:** [release alerts design](../specs/2026-11-13-release-alerts-and-countdowns-design.md), _Scheduler and delivery_ and _Notifications plumbing_; [ADR-0009](../../adr/0009-server-push-release-alerts.md), [ADR-0010](../../adr/0010-release-date-state-functions.md), [ADR-0011](../../adr/0011-shared-translations-package.md).
 
+> **Superseded:** `ALERTS_ENABLED` was removed. Setting `EXPO_ACCESS_TOKEN` now turns alerts on, so do not set it before the release date backfill.
+
 ## Order of work
 
 | Step | What                                    | Branch / PR                     | Needs you             |

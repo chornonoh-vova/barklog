@@ -108,9 +108,8 @@ services:
       IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET:?required}
       SYNC_CRON: "${SYNC_CRON:-0 0 * * *}"
       SYNC_TZ: ${SYNC_TZ:-UTC}
-      # Enable only after the release date backfill. The worker refuses to start
-      # when enabled without a token, which also stops the nightly sync.
-      ALERTS_ENABLED: "${ALERTS_ENABLED:-false}"
+      # Setting the token turns release alerts on. Do it only after the release
+      # date backfill.
       ALERTS_CRON: "${ALERTS_CRON:-*/30 * * * *}"
       EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
