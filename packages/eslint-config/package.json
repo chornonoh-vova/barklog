@@ -16,7 +16,7 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-astro": "catalog:",
     "eslint-plugin-turbo": "^2.11.17",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "typescript": "catalog:",
     "typescript-eslint": "^8.72.2"
   }
