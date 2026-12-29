@@ -36,6 +36,7 @@ export interface AlertDeps {
   pool: pg.Pool;
   push: PushClient;
   now: () => Date;
+  signal?: AbortSignal;
 }
 
 /** `due` counts users; `sent` and `failed` count notifications. */
@@ -50,12 +51,17 @@ export type AlertRunResult =
 
 export async function runAlerts(deps: AlertDeps): Promise<AlertRunResult> {
   try {
-    const run = await withAdvisoryLock(deps.pool, ALERTS_LOCK_KEY, async (signal) => {
-      await checkReceipts(deps).catch((error: unknown) => {
-        log.error("Checking push receipts failed: {message}", { message: messageOf(error) });
-      });
-      return notifyDueUsers({ ...deps, signal });
-    });
+    const run = await withAdvisoryLock(
+      deps.pool,
+      ALERTS_LOCK_KEY,
+      async (signal) => {
+        await checkReceipts(deps).catch((error: unknown) => {
+          log.error("Checking push receipts failed: {message}", { message: messageOf(error) });
+        });
+        return notifyDueUsers({ ...deps, signal });
+      },
+      deps.signal,
+    );
 
     if (!run.locked) {
       log.info("Another release alerts run holds the lock; skipping.");

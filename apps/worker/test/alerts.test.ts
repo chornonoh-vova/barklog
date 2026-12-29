@@ -486,3 +486,28 @@ test("a run that loses its lock saves the alert it sent and leaves the rest to t
   await run(next, at("09:30"));
   expect(next.sent).toHaveLength(3);
 });
+
+test("a run told to stop saves the alert being sent, and the next run sends only the rest", async () => {
+  await addUser();
+  for (const id of [1, 2]) {
+    await addGame(id, ["2027-08-01", "day"]);
+    await addAlert(id, [null, "none"]);
+  }
+  const stop = new AbortController();
+  const push = fakePush(async () => stop.abort(new Error("shutting down")));
+
+  const stopped = await runAlerts({
+    db,
+    pool,
+    push,
+    now: () => at("09:00"),
+    signal: stop.signal,
+  });
+  expect(stopped).toEqual({ status: "failed" });
+  expect(push.sent).toHaveLength(1);
+
+  const next = fakePush();
+  await run(next, at("09:30"));
+  expect(next.sent).toHaveLength(1);
+  expect(next.sent[0]!.title).not.toBe(push.sent[0]!.title);
+});
