@@ -1,4 +1,4 @@
-import { daysBetween, localDay, localMinutes, type CalendarDay } from "./day.js";
+import { daysBetween, localDay, localMinutes, MINUTES_PER_DAY, type CalendarDay } from "./day.js";
 import type { ReleaseDate } from "./release.js";
 
 /**
@@ -25,8 +25,6 @@ export interface AlertEvaluation {
 
 /** Minutes after the chosen time during which the worker may send. */
 export const ALERT_WINDOW_MINUTES = 240;
-
-const MINUTES_PER_DAY = 1440;
 
 /** The day of a precise date, or `null` for vague, `none` or unclassified. */
 function preciseDay(date: ReleaseDate): CalendarDay | null {

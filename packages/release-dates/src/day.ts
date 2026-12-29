@@ -6,6 +6,7 @@ export type CalendarDay = string & { readonly __calendarDay: unique symbol };
 
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MS_PER_DAY = 86_400_000;
+export const MINUTES_PER_DAY = 1440;
 
 /** Validates a `YYYY-MM-DD` string (for example a Postgres `date`) as a calendar day. */
 export function toCalendarDay(value: string): CalendarDay {
@@ -62,27 +63,50 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
   return formatter;
 }
 
-function zonedFields(
+function wallClock(
   instant: Date | string,
   timeZone: string,
-): Partial<Record<Intl.DateTimeFormatPartTypes, string>> {
+): { day: CalendarDay; minutes: number } {
   const fields: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
   for (const { type, value } of formatterFor(timeZone).formatToParts(toInstant(instant))) {
     fields[type] = value;
   }
-  return fields;
+  return {
+    day: toCalendarDay(`${fields.year}-${fields.month}-${fields.day}`),
+    minutes: Number(fields.hour) * 60 + Number(fields.minute),
+  };
 }
 
 /** The day an instant falls on in an IANA zone (pass `"UTC"` if unknown); throws `RangeError`. */
 export function localDay(instant: Date | string, timeZone: string): CalendarDay {
-  const { year, month, day } = zonedFields(instant, timeZone);
-  return toCalendarDay(`${year}-${month}-${day}`);
+  return wallClock(instant, timeZone).day;
 }
 
 /** The wall-clock time in an IANA zone, as minutes after midnight (0–1439); throws `RangeError`. */
 export function localMinutes(instant: Date | string, timeZone: string): number {
-  const { hour, minute } = zonedFields(instant, timeZone);
-  return Number(hour) * 60 + Number(minute);
+  return wallClock(instant, timeZone).minutes;
+}
+
+export function addDays(day: CalendarDay, days: number): CalendarDay {
+  return utcDay(new Date(Date.parse(day) + days * MS_PER_DAY));
+}
+
+/** The first instant of a day in an IANA zone; throws `RangeError` for an unknown one. */
+export function dayStart(day: CalendarDay, timeZone: string): Date {
+  let start = new Date(day);
+  const correct = () => {
+    const local = wallClock(start, timeZone);
+    const minutes = daysBetween(day, local.day) * MINUTES_PER_DAY + local.minutes;
+    start = new Date(start.getTime() - minutes * 60_000);
+  };
+
+  correct();
+  // Again, in case the clocks changed between the two instants.
+  correct();
+  // Still the day before: clocks skip this midnight, and the day starts after the gap.
+  if (localDay(start, timeZone) !== day) correct();
+
+  return start;
 }
 
 /** Whole calendar days from `from` to `to`: positive when `to` is later. */

@@ -3,6 +3,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
+  addDays,
   daysBetween,
   isUpcoming,
   localDay,
@@ -17,7 +18,6 @@ import { calendarDay, instant, releaseDate } from "./arbitraries.js";
 
 const day = toCalendarDay;
 const today = day("2027-06-05");
-const MS_PER_DAY = 86_400_000;
 
 /** Whether each display state is *upcoming*; the compiler keeps it complete. */
 const UPCOMING = {
@@ -215,7 +215,7 @@ describe("releaseDisplay properties", () => {
   it("only becomes non-upcoming as today moves forward, never back", () => {
     fc.assert(
       fc.property(releaseDate, calendarDay, fc.nat(4000), (date, now, step) => {
-        const later = localDay(new Date(Date.parse(now) + step * MS_PER_DAY), "UTC");
+        const later = addDays(now, step);
         if (!isUpcoming(releaseDisplay(date, now))) {
           expect(isUpcoming(releaseDisplay(date, later))).toBe(false);
         }

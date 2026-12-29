@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react-native";
 
-import { ONBOARDING_COVERS } from "@/features/onboarding/covers";
+import { ONBOARDING_COVERS, ONBOARDING_UPCOMING } from "@/features/onboarding/covers";
 import { WidgetMock } from "@/features/onboarding/widget-mock";
 import { statusSymbol } from "@/features/game/format";
 import { nativeViews } from "@test/queries";
@@ -9,8 +9,8 @@ import { nativeViews } from "@test/queries";
 const hidden = { includeHiddenElements: true } as const;
 
 describe("WidgetMock", () => {
-  it("heads both widgets like the real one: the Playing symbol and an uppercase title", async () => {
-    await render(<WidgetMock covers={ONBOARDING_COVERS} />);
+  it("heads both backlog widgets like the real one: the Playing symbol and an uppercase title", async () => {
+    await render(<WidgetMock covers={ONBOARDING_COVERS} upcoming={ONBOARDING_UPCOMING} />);
 
     expect(screen.getAllByText("PLAYING", hidden)).toHaveLength(2);
     const symbols = nativeViews("ViewManagerAdapter_SymbolModule").map((view) => view.props.name);
@@ -18,7 +18,7 @@ describe("WidgetMock", () => {
   });
 
   it("names the small widget's game and the medium widget's four", async () => {
-    await render(<WidgetMock covers={ONBOARDING_COVERS} />);
+    await render(<WidgetMock covers={ONBOARDING_COVERS} upcoming={ONBOARDING_UPCOMING} />);
 
     // The first game is on both widgets.
     expect(screen.getAllByText("Grand Theft Auto VI", hidden)).toHaveLength(2);
@@ -30,8 +30,15 @@ describe("WidgetMock", () => {
     }
   });
 
+  it("counts down to an upcoming game, worded like the real countdown widget", async () => {
+    await render(<WidgetMock covers={ONBOARDING_COVERS} upcoming={ONBOARDING_UPCOMING} />);
+
+    expect(screen.getByText(ONBOARDING_UPCOMING.name, hidden)).toBeOnTheScreen();
+    expect(screen.getByText("100 days", hidden)).toBeOnTheScreen();
+  });
+
   it("is decoration only, hidden from VoiceOver", async () => {
-    await render(<WidgetMock covers={ONBOARDING_COVERS} />);
+    await render(<WidgetMock covers={ONBOARDING_COVERS} upcoming={ONBOARDING_UPCOMING} />);
 
     expect(screen.root).toHaveProp("accessibilityElementsHidden", true);
     expect(screen.root).toHaveProp("importantForAccessibility", "no-hide-descendants");

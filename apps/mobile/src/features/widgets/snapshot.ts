@@ -49,9 +49,15 @@ function shelves(items: BacklogListItemWire[]) {
   ) as Record<BacklogStatus, { count: number; kept: BacklogListItemWire[] }>;
 }
 
+export type CoverFiles = Readonly<Record<string, string>>;
+
+export function coverFile(covers: CoverFiles, imageId: string | null): string {
+  return (imageId !== null && covers[imageId]) || "";
+}
+
 export function deriveSnapshot(
   items: BacklogListItemWire[],
-  covers: Readonly<Record<string, string>>,
+  covers: CoverFiles,
   mascot: string,
 ): WidgetSnapshot {
   const byStatus = shelves(items);
@@ -68,7 +74,7 @@ export function deriveSnapshot(
           id: item.gameId,
           name: item.game.name,
           rating: item.rating ?? 0,
-          cover: (item.game.coverImageId !== null && covers[item.game.coverImageId]) || "",
+          cover: coverFile(covers, item.game.coverImageId),
           url: widgetGameUrl(item.gameId),
         })),
       },

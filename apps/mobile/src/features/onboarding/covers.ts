@@ -14,3 +14,9 @@ export const ONBOARDING_COVERS = [
   { name: "God of War", coverImageId: "cobkt6" },
   { name: "Astro Bot", coverImageId: "coba3k" },
 ] as const satisfies readonly OnboardingCover[];
+
+/** For the countdown widget's picture: swap it once the game is out. Checked on 2026-12-29. */
+export const ONBOARDING_UPCOMING: OnboardingCover = {
+  name: "The Witcher IV",
+  coverImageId: "codwj0",
+};

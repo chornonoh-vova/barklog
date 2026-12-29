@@ -9,7 +9,13 @@
       "Playing": "Граю",
       "Waiting": "У черзі",
       "Completed": "Пройдено",
-      "Abandoned": "Покинуто"
+      "Abandoned": "Покинуто",
+      "Countdown": "Зворотний відлік",
+      "Days until a game in your backlog comes out.": "Скільки днів лишилося до виходу гри з твого списку.",
+      "Game Configuration": "Гра",
+      "Game": "Гра",
+      "Which game to count down to.": "Для якої гри показувати відлік.",
+      "Soonest upcoming": "Найближчий вихід"
     }
   }
 }

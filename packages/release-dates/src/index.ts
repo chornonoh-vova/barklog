@@ -9,7 +9,15 @@ export {
   type AlertNotification,
   type AlertState,
 } from "./alert.js";
-export { daysBetween, localDay, localMinutes, toCalendarDay, type CalendarDay } from "./day.js";
+export {
+  addDays,
+  dayStart,
+  daysBetween,
+  localDay,
+  localMinutes,
+  toCalendarDay,
+  type CalendarDay,
+} from "./day.js";
 export {
   isUpcoming,
   releaseDisplay,

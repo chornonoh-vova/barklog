@@ -271,7 +271,14 @@
     }
   },
   "widget": {
-    "signedOut": "Öffne Barklog, um deinen Backlog zu sehen."
+    "signedOut": "Öffne Barklog, um deinen Backlog zu sehen.",
+    "countdown": {
+      "days_one": "{{count, number}} Tag",
+      "days_other": "{{count, number}} Tage",
+      "released": "Schon erschienen, los geht’s 🎮",
+      "pick": "Wähle ein kommendes Spiel",
+      "soonest": "Nächste Veröffentlichung"
+    }
   },
   "releaseDate": {
     "quarter": "Q{{quarter}} {{year}}",

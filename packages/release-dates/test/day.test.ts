@@ -2,6 +2,8 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
+  addDays,
+  dayStart,
   daysBetween,
   localDay,
   localMinutes,
@@ -217,5 +219,44 @@ describe("localMinutes", () => {
 
   it("rejects an unknown zone", () => {
     expect(() => localMinutes(morning, "Mars/Olympus")).toThrow(RangeError);
+  });
+});
+
+describe("addDays", () => {
+  it("crosses months, years and leap days", () => {
+    expect(addDays(day("2027-12-31"), 1)).toBe("2028-01-01");
+    expect(addDays(day("2028-02-28"), 1)).toBe("2028-02-29");
+    expect(addDays(day("2027-03-01"), -1)).toBe("2027-02-28");
+  });
+
+  it("is what daysBetween measures", () => {
+    fc.assert(
+      fc.property(calendarDay, fc.integer({ min: 0, max: 400 }), (from, days) => {
+        expect(daysBetween(from, addDays(from, days))).toBe(days);
+      }),
+    );
+  });
+});
+
+describe("dayStart", () => {
+  it.each([
+    ["America/New_York", "2027-06-05", "2027-06-05T04:00:00.000Z"],
+    ["Asia/Kathmandu", "2027-06-05", "2027-06-04T18:15:00.000Z"],
+    // Clocks change later that same day.
+    ["America/New_York", "2027-03-14", "2027-03-14T05:00:00.000Z"],
+    ["Europe/Kyiv", "2027-10-31", "2027-10-30T21:00:00.000Z"],
+    // Midnight does not exist: the day starts at 01:00.
+    ["America/Santiago", "2026-09-06", "2026-09-06T04:00:00.000Z"],
+    ["Asia/Beirut", "2026-03-29", "2026-03-28T22:00:00.000Z"],
+  ])("in %s on %s is %s", (timeZone, date, expected) => {
+    expect(dayStart(day(date), timeZone).toISOString()).toBe(expected);
+  });
+
+  it.each(zones)("is the first minute of the day in %s", (timeZone) => {
+    for (let date = day("2026-01-01"); date < "2027-01-01"; date = addDays(date, 1)) {
+      const start = dayStart(date, timeZone);
+      expect(localDay(start, timeZone)).toBe(date);
+      expect(localDay(new Date(start.getTime() - 60_000), timeZone)).toBe(addDays(date, -1));
+    }
   });
 });

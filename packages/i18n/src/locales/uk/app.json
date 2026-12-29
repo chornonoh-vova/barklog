@@ -283,7 +283,16 @@
     }
   },
   "widget": {
-    "signedOut": "Відкрийте Barklog, щоб побачити свій беклог."
+    "signedOut": "Відкрийте Barklog, щоб побачити свій беклог.",
+    "countdown": {
+      "days_one": "{{count, number}} день",
+      "days_few": "{{count, number}} дні",
+      "days_many": "{{count, number}} днів",
+      "days_other": "{{count, number}} дня",
+      "released": "Уже вийшла, час грати 🎮",
+      "pick": "Виберіть гру, що ще не вийшла",
+      "soonest": "Найближчий вихід"
+    }
   },
   "releaseDate": {
     "quarter": "{{quarter}}-й квартал {{year}}",

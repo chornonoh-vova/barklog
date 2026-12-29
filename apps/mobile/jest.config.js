@@ -47,8 +47,9 @@ module.exports = {
     "!src/**/*.test.{ts,tsx}",
     // The `'widget'` directive compiles the view to a string for the widget
     // extension's runtime, so Jest never runs it. Its data is covered through
-    // snapshot.ts and links.ts; the drawing is a device check.
+    // the snapshots and links.ts; the drawing is a device check.
     "!src/features/widgets/backlog-widget.tsx",
+    "!src/features/widgets/countdown-widget.tsx",
   ],
   coverageReporters: ["text-summary", "json-summary", "lcov"],
   // Set just under what the suite reaches (100% lines, ~98% branches), so a

@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react-native";
 
 import { pushBacklog } from "@/features/widgets/sync";
 import { WidgetSync } from "@/features/widgets/widget-sync";
+import { localToday } from "@/lib/today";
 import { backlogItem, backlogList } from "@test/fixtures";
 import { fakeEndpoints, renderWithProviders } from "@test/render";
 
@@ -22,12 +23,12 @@ describe("WidgetSync", () => {
     const api = fakeEndpoints({ listBacklog: async () => first });
     const { queryClient } = await renderWithProviders(<WidgetSync />, { api });
 
-    await waitFor(() => expect(pushBacklog).toHaveBeenCalledWith(first));
+    await waitFor(() => expect(pushBacklog).toHaveBeenCalledWith(first, localToday()));
 
     api.listBacklog.mockResolvedValue(second);
     await queryClient.invalidateQueries();
 
-    await waitFor(() => expect(pushBacklog).toHaveBeenLastCalledWith(second));
+    await waitFor(() => expect(pushBacklog).toHaveBeenLastCalledWith(second, localToday()));
     expect(pushBacklog).toHaveBeenCalledTimes(2);
   });
 });
