@@ -7,7 +7,6 @@ import {
   daysBetween,
   isUpcoming,
   localDay,
-  passedWithin,
   releaseDisplay,
   storedReleaseDate,
   toCalendarDay,
@@ -240,23 +239,5 @@ describe("storedReleaseDate", () => {
 
   it("rejects a malformed day", () => {
     expect(() => storedReleaseDate("2027-6-5", "day")).toThrow(RangeError);
-  });
-});
-
-describe("passedWithin", () => {
-  const today = toCalendarDay("2027-06-05");
-  const on = (day: string, precision: "day" | "month" = "day") =>
-    ({ day: toCalendarDay(day), precision }) as const;
-
-  it.each([
-    ["the day before", on("2027-06-04"), true],
-    ["the last day kept", on("2027-05-06"), true],
-    ["one day too old", on("2027-05-05"), false],
-    ["a vague period that lapsed", on("2027-05-31", "month"), true],
-    ["today", on("2027-06-05"), false],
-    ["upcoming", on("2027-07-01"), false],
-    ["no date", { day: null, precision: "none" } as const, false],
-  ])("%s: %s", (_, date, expected) => {
-    expect(passedWithin(date, 30, today)).toBe(expected);
   });
 });

@@ -8,6 +8,7 @@ const { withDangerousMod } = require("expo/config-plugins");
 // iOS shows a widget setting's untouched default as its raw value, so a new
 // Countdown widget would read "soonest" in every language. expo-widgets accepts
 // only a Swift identifier there, so the generated source gets the translated name.
+// Drop this once expo-widgets takes any string as a dynamic parameter's default.
 //
 // Must be listed BEFORE expo-widgets in app.json: the earliest-listed plugin's mod
 // runs last, once the file exists.

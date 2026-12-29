@@ -81,13 +81,6 @@ export function releaseDisplay(date: ReleaseDate, today: CalendarDay): ReleaseDi
   return { kind, precision: date.precision, day: date.day };
 }
 
-/** Whether a date, or a vague date's whole period, passed at most `days` ago. */
-export function passedWithin(date: ReleaseDate, days: number, today: CalendarDay): boolean {
-  if (date.day === null) return false;
-  const passed = daysBetween(date.day, today);
-  return passed > 0 && passed <= days;
-}
-
 /** Whether a game is *upcoming* (CONTEXT.md); a lapsed placeholder is not. */
 export function isUpcoming(display: ReleaseDisplay): boolean {
   return display.kind !== "released" && display.kind !== "lapsed";

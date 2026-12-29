@@ -78,8 +78,10 @@ describe("countdownTimeline", () => {
   it("covers fewer days for a huge backlog, to stay within UserDefaults", () => {
     const many = Array.from({ length: 500 }, (_, i) => game(i + 1, "2028-06-05"));
 
-    expect(timeline(many).length).toBeLessThan(COUNTDOWN_MAX_DAYS);
-    expect(timeline(many).length).toBeGreaterThanOrEqual(7);
+    const { length } = timeline(many);
+
+    expect(length).toBeLessThan(COUNTDOWN_MAX_DAYS);
+    expect(length).toBeGreaterThanOrEqual(7);
   });
 
   it("follows the alert's platforms rather than the game's own date", () => {
