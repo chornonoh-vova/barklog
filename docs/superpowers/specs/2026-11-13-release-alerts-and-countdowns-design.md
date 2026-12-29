@@ -746,8 +746,14 @@ Vague dates show "2027" / "Q3 2027" (no day count). All of it is rendered from
 - Tap opens the game via `barklog://widget/game/<id>`.
 - Data comes from the same derived snapshot pipeline (ADR-0003): one backlog
   query, covers downloaded into the app group, cleared on account switch.
+- The app cannot read which game a widget has picked. It publishes every
+  upcoming game plus those whose date passed within the last 30 days, so a
+  picked game shows "Released already" for a month and then the pick state.
 - Countdown state changes without the app: publish a timeline with an entry at
-  each local midnight up to release day plus the day after. The widget
+  each local midnight up to release day plus the day after, for at most 60 days
+  (fewer for a very large backlog, because iOS limits the shared storage). A
+  longer countdown ends on the release date itself ("5 June 2028"), which stays
+  true until the app next runs. Opening the app on a new day publishes again. The widget
   runtime cannot import packages, so the app precomputes each timeline
   entry's `releaseDisplay` and label; the view only renders them and does no
   date arithmetic of its own (ADR-0010).

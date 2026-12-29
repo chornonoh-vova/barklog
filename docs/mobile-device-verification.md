@@ -152,7 +152,8 @@ The configured locales are English, Ukrainian, Russian, German and Spanish.
 
 ## Widgets and persistence
 
-Only small and medium widget families are currently configured. See the
+Only small and medium widget families are currently configured; the countdown
+widget is small only. See the
 [widget reference](superpowers/specs/2026-10-21-home-screen-widgets-design.md).
 
 - [ ] Add before first app publication: initial signed-out text is usable even
@@ -170,3 +171,16 @@ Only small and medium widget families are currently configured. See the
       remains readable when the network is unavailable.
 - [ ] Run the account-switch overlap scenario above. Do not mark isolation
       complete based only on ordinary clearing or serialized queue tests.
+- [ ] **Countdown, picker:** the widget starts on "Soonest upcoming". Editing it
+      lists every upcoming backlog game by name with its date, in the device's
+      language, and the chosen game's name (not a number) stays in the setting.
+- [ ] **Countdown, overnight:** note the days left, leave the app closed past
+      midnight, and check that the number went down by one.
+- [ ] **Countdown, states:** a dated game ("12 days"), a vague one ("Q3 2027"),
+      release day with the mascot, "Released already" the day after, and "Pick an
+      upcoming game". Moving the device's date forward shows the later ones.
+- [ ] **Countdown, appearance:** every state in light, dark, tinted and clear,
+      and in StandBy, with long titles and in all five languages.
+- [ ] **Countdown, changes:** removing the picked game from the backlog shows the
+      pick state; an alert on specific platforms counts down to those; a tap opens
+      the game over Home; signing out clears the games and the picker.

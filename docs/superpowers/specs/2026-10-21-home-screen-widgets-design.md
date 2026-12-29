@@ -17,6 +17,10 @@ another device need not appear until that happens.
 
 ## Current widget
 
+This section describes the backlog widget. The countdown widget added in 1.4.0
+shares its queue, covers, links and account-switch clearing; see
+[Release countdown widget](2026-11-13-release-alerts-and-countdowns-design.md#release-countdown-widget).
+
 [App config](../../../apps/mobile/app.json) declares one `BacklogWidget`, with
 **small and medium** families only. Configuration chooses Playing (default),
 Waiting, Completed or Abandoned. Configuration labels are currently English.

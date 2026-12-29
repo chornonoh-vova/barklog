@@ -134,7 +134,9 @@ Completing screen 3 calls the existing `onComplete` (marks
   without opening the app."
 - A static mock of the small and medium widgets showing a Playing section,
   with cover and game name like the real widget. It uses the hand-picked
-  list, so no separate assets are needed.
+  list, so no separate assets are needed. Since 1.4.0 a mock of the countdown
+  widget sits beside the small one, counting down to one hand-picked upcoming
+  game; replace that game once it is out.
 - Footnote: "Touch and hold your Home Screen, then tap Edit › Add Widget."
 - Button: Continue.
 - **Later (not now):** when release alerts ship, a mock release notification
