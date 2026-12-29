@@ -2,8 +2,8 @@ import { BACKLOG_STATUSES, type BacklogListItemWire, type BacklogStatus } from "
 import type { SFSymbol } from "sf-symbols-typescript";
 
 import { compare } from "@/features/backlog/order";
+import { statusLabel, statusSymbol } from "@/features/backlog/status";
 import { i18n } from "@/lib/i18n/instance";
-import { statusLabel, statusSymbol } from "@/lib/status";
 
 import { WIDGET_APP_URL, widgetGameUrl, widgetSectionUrl } from "./links";
 

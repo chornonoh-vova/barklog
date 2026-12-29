@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { PlatformColor, StyleSheet } from "react-native";
 
 import { STATUS_ORDER } from "@/features/backlog/sections";
+import { statusLabel } from "@/features/backlog/status";
 import {
   ratingButtonLabel,
   ratingButtonSymbol,
@@ -24,7 +25,6 @@ import {
   statusButtonSymbol,
 } from "@/features/game/format";
 import type { AlertState } from "@/features/release-alerts/alert-state";
-import { statusLabel } from "@/lib/status";
 import { Brand } from "@/ui/theme";
 import { GLASS_PROMINENT_STYLE } from "@/ui/platform-glass";
 import { useIsAccessibilitySize } from "@/ui/use-accessibility-size";

@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react-native";
 
+import { statusSymbol } from "@/features/backlog/status";
 import { ONBOARDING_COVERS, ONBOARDING_UPCOMING } from "@/features/onboarding/covers";
 import { WidgetMock } from "@/features/onboarding/widget-mock";
-import { statusSymbol } from "@/lib/status";
 import { nativeViews } from "@test/queries";
 
 /** The mock is hidden from VoiceOver, so its text is only reachable this way. */

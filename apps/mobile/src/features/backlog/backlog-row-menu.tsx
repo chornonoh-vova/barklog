@@ -12,9 +12,9 @@ import type { BacklogStatus } from "@repo/contracts";
 import { PlatformColor, StyleSheet } from "react-native";
 
 import { STATUS_ORDER } from "@/features/backlog/sections";
+import { statusLabel, statusSymbol } from "@/features/backlog/status";
 import type { AlertState } from "@/features/release-alerts/alert-state";
 import { i18n } from "@/lib/i18n/instance";
-import { statusLabel, statusSymbol } from "@/lib/status";
 
 /**
  * The `…` on a Home row. A visible button rather than a long-press menu: it is

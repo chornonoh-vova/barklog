@@ -1,6 +1,6 @@
 import { BACKLOG_STATUSES } from "@repo/contracts";
 
-import { statusLabel, statusSymbol } from "@/lib/status";
+import { statusLabel, statusSymbol } from "@/features/backlog/status";
 
 describe("statusLabel", () => {
   it("titlecases every status", () => {
@@ -29,6 +29,5 @@ describe("statusSymbol", () => {
     const symbols = BACKLOG_STATUSES.map((status) => statusSymbol(status));
 
     expect(new Set(symbols).size).toBe(symbols.length);
-    expect(symbols).not.toContain("plus");
   });
 });

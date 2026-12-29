@@ -15,8 +15,8 @@ import {
 } from "@repo/release-dates";
 import type { SFSymbol } from "sf-symbols-typescript";
 
+import { statusLabel, statusSymbol } from "@/features/backlog/status";
 import { currentLanguage, i18n } from "@/lib/i18n/instance";
-import { statusLabel, statusSymbol } from "@/lib/status";
 import { localToday } from "@/lib/today";
 import { unlessMalformed } from "@/lib/unless-malformed";
 

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { PlatformColor, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { Cover } from "@/components/cover";
-import { statusLabel, statusSymbol } from "@/lib/status";
+import { statusLabel, statusSymbol } from "@/features/backlog/status";
 import { COVER_ASPECT } from "@/ui/theme";
 
 import type { OnboardingCover } from "./covers";
