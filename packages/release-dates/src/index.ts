@@ -20,6 +20,7 @@ export {
 } from "./day.js";
 export {
   isUpcoming,
+  passedWithin,
   releaseDisplay,
   storedReleaseDate,
   toReleaseDate,

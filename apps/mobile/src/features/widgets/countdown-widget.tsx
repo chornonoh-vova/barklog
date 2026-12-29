@@ -45,14 +45,15 @@ const CountdownWidgetView = (
   const game = props.games[picked === "soonest" ? props.soonest : picked];
 
   // Clipped before framing: a larger frame would leave the corners square.
-  const artworkShape = [
+  const artwork = [
     aspectRatio({ ratio: 3 / 4, contentMode: "fit" }),
     clipShape("roundedRectangle", 8),
+    frame({ maxWidth: 66 }),
+    layoutPriority(1),
   ];
-  const artworkPlacement = [frame({ maxWidth: 66 }), layoutPriority(1)];
 
   const emptyArtwork = (
-    <ZStack modifiers={[...artworkShape, ...artworkPlacement]}>
+    <ZStack modifiers={artwork}>
       <RoundedRectangle
         cornerRadius={8}
         modifiers={[foregroundStyle({ type: "hierarchical", style: "quaternary" })]}
@@ -94,10 +95,7 @@ const CountdownWidgetView = (
         {game.cover === "" ? (
           emptyArtwork
         ) : (
-          <Image
-            uiImage={game.cover}
-            modifiers={[resizable(), ...accented, ...artworkShape, ...artworkPlacement]}
-          />
+          <Image uiImage={game.cover} modifiers={[resizable(), ...accented, ...artwork]} />
         )}
         <VStack
           alignment="leading"

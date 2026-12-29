@@ -42,39 +42,42 @@ function schedule(job: () => Promise<void>): void {
 }
 
 /** Every push reloads the widget, so an unchanged value is skipped. */
-function pushOnce<T>(target: string, value: T, push: (value: T) => void): void {
+function pushOnce(target: string, value: unknown, push: () => void): void {
   const serialized = JSON.stringify(value) ?? "";
   if (serialized === lastPushed.get(target)) return;
 
-  push(value);
+  push();
   lastPushed.set(target, serialized);
 }
 
 function pushBacklogWidget(snapshot: WidgetSnapshot): void {
-  pushOnce("backlog", snapshot, (value) => BacklogWidget.updateSnapshot(value));
+  pushOnce("backlog", snapshot, () => BacklogWidget.updateSnapshot(snapshot));
 }
 
 function pushCountdownWidget(
   timeline: WidgetTimelineEntry<CountdownSnapshot>[],
   options: WidgetConfigurationEnum[] | undefined,
 ): void {
-  pushOnce("countdown options", options, (value) =>
-    CountdownWidget.setConfigurationParameterEnum("game", value),
+  pushOnce("options", options, () =>
+    CountdownWidget.setConfigurationParameterEnum("game", options),
   );
-  pushOnce("countdown", timeline, (value) => CountdownWidget.updateTimeline(value));
+  pushOnce("countdown", timeline, () => CountdownWidget.updateTimeline(timeline));
 }
 
-export function pushBacklog(data: BacklogListResponse, today: CalendarDay): void {
+export function pushBacklog({ items }: BacklogListResponse, today: CalendarDay): void {
   schedule(async () => {
-    const { items } = data;
-    const ids = [...new Set([...shelfCoverIds(items), ...countdownCoverIds(items, today)])];
-    const [covers, mascot] = await Promise.all([syncCovers(ids), ensureMascot()]);
-    pushBacklogWidget(deriveSnapshot(items, covers, mascot));
+    const mascot = await ensureMascot();
+
+    // First, so its few covers do not wait for the countdown's many.
+    const shelfIds = shelfCoverIds(items);
+    pushBacklogWidget(deriveSnapshot(items, await syncCovers(shelfIds), mascot));
+
+    const countdownIds = countdownCoverIds(items, today);
     pushCountdownWidget(
-      countdownTimeline(items, covers, mascot, today),
+      countdownTimeline(items, await syncCovers(countdownIds), mascot, today),
       countdownOptions(items, today),
     );
-    pruneCovers(ids);
+    pruneCovers([...shelfIds, ...countdownIds]);
   });
 }
 

@@ -3,9 +3,11 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
+  addDays,
   daysBetween,
   isUpcoming,
   localDay,
+  passedWithin,
   releaseDisplay,
   storedReleaseDate,
   toCalendarDay,
@@ -17,7 +19,6 @@ import { calendarDay, instant, releaseDate } from "./arbitraries.js";
 
 const day = toCalendarDay;
 const today = day("2027-06-05");
-const MS_PER_DAY = 86_400_000;
 
 /** Whether each display state is *upcoming*; the compiler keeps it complete. */
 const UPCOMING = {
@@ -215,7 +216,7 @@ describe("releaseDisplay properties", () => {
   it("only becomes non-upcoming as today moves forward, never back", () => {
     fc.assert(
       fc.property(releaseDate, calendarDay, fc.nat(4000), (date, now, step) => {
-        const later = localDay(new Date(Date.parse(now) + step * MS_PER_DAY), "UTC");
+        const later = addDays(now, step);
         if (!isUpcoming(releaseDisplay(date, now))) {
           expect(isUpcoming(releaseDisplay(date, later))).toBe(false);
         }
@@ -239,5 +240,23 @@ describe("storedReleaseDate", () => {
 
   it("rejects a malformed day", () => {
     expect(() => storedReleaseDate("2027-6-5", "day")).toThrow(RangeError);
+  });
+});
+
+describe("passedWithin", () => {
+  const today = toCalendarDay("2027-06-05");
+  const on = (day: string, precision: "day" | "month" = "day") =>
+    ({ day: toCalendarDay(day), precision }) as const;
+
+  it.each([
+    ["the day before", on("2027-06-04"), true],
+    ["the last day kept", on("2027-05-06"), true],
+    ["one day too old", on("2027-05-05"), false],
+    ["a vague period that lapsed", on("2027-05-31", "month"), true],
+    ["today", on("2027-06-05"), false],
+    ["upcoming", on("2027-07-01"), false],
+    ["no date", { day: null, precision: "none" } as const, false],
+  ])("%s: %s", (_, date, expected) => {
+    expect(passedWithin(date, 30, today)).toBe(expected);
   });
 });

@@ -7,6 +7,7 @@ import {
   signedOutSnapshot,
   WIDGET_SHELF_SIZE,
 } from "@/features/widgets/snapshot";
+import { leaves } from "@test/leaves";
 
 const MASCOT = "file:///group/ExpoWidgets/mascot.png";
 
@@ -35,13 +36,6 @@ const item = (
 });
 
 const day = (n: number) => `2026-10-${String(n).padStart(2, "0")}T12:00:00.000Z`;
-
-/** Every leaf, so a `null` buried anywhere is caught. */
-function leaves(value: unknown): unknown[] {
-  if (value !== null && typeof value === "object") return Object.values(value).flatMap(leaves);
-
-  return [value];
-}
 
 describe("deriveSnapshot", () => {
   it("groups by status and keeps the 4 most recently updated per section", () => {

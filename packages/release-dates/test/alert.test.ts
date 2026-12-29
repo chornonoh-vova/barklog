@@ -2,6 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import {
+  addDays,
   ALERT_WINDOW_MINUTES,
   alertWindow,
   daysBetween,
@@ -17,7 +18,7 @@ import {
   type CalendarDay,
   type ReleaseDate,
 } from "../src/index.js";
-import { alertScenario, calendarDay, instant, releaseDateNear, shiftDay } from "./arbitraries.js";
+import { alertScenario, calendarDay, instant, releaseDateNear } from "./arbitraries.js";
 
 const day = toCalendarDay;
 const today = day("2027-06-05");
@@ -358,7 +359,7 @@ describe("initialAlert properties", () => {
     fc.assert(
       fc.property(calendarDay, (released) => {
         const mirror: ReleaseDate = { day: released, precision: "day" };
-        expect(initialAlert(mirror, shiftDay(released, -1)).done).toBe(false);
+        expect(initialAlert(mirror, addDays(released, -1)).done).toBe(false);
       }),
     );
   });

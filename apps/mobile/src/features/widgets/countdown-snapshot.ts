@@ -4,8 +4,8 @@ import {
   addDays,
   alertReleaseDate,
   compareReleaseDates,
-  daysBetween,
   isUpcoming,
+  passedWithin,
   releaseDisplay,
   type CalendarDay,
   type ReleaseDate,
@@ -17,6 +17,7 @@ import { localMidnight } from "@/lib/today";
 import { unlessMalformed } from "@/lib/unless-malformed";
 
 import { WIDGET_APP_URL, widgetGameUrl } from "./links";
+import { coverFile, type CoverFiles } from "./snapshot";
 
 /** The picker's default value, as named in app.json. */
 export const SOONEST = "soonest";
@@ -38,7 +39,6 @@ export interface CountdownGame {
 }
 
 export interface CountdownSnapshot {
-  /** Shown when there is no game to show. */
   message: string;
   appUrl: string;
   mascot: string;
@@ -52,7 +52,6 @@ interface Dated {
   date: ReleaseDate;
 }
 
-/** Soonest first. */
 function datedGames(items: BacklogListItemWire[]): Dated[] {
   return items
     .flatMap((item) => {
@@ -69,65 +68,67 @@ const upcomingOn = (date: ReleaseDate, today: CalendarDay) =>
 
 function shownGames(items: BacklogListItemWire[], today: CalendarDay): Dated[] {
   return datedGames(items).filter(
-    ({ date }) => date.day === null || daysBetween(date.day, today) <= KEEP_PAST_DAYS,
+    ({ date }) => upcomingOn(date, today) || passedWithin(date, KEEP_PAST_DAYS, today),
   );
 }
 
 const dateLabel = (date: ReleaseDate) => formatReleaseDate(date, currentLanguage());
 
-function stateOn(
-  date: ReleaseDate,
-  day: CalendarDay,
-  isLast: boolean,
-): Pick<CountdownGame, "state" | "label"> {
-  const display = releaseDisplay(date, day);
-
-  switch (display.kind) {
-    case "countdown":
-      return {
-        state: "waiting",
-        // The last entry stays until the app next runs, so it must not count days.
-        label: isLast ? dateLabel(date) : i18n.t("widget.countdown.days", { count: display.days }),
-      };
-    case "releaseDay":
-      return { state: "releaseDay", label: i18n.t("game.releaseDay") };
-    case "released":
-      return { state: "released", label: i18n.t("widget.countdown.released") };
-    default:
-      return { state: "waiting", label: dateLabel(date) };
-  }
+function emptyCountdown(mascot: string, message: string): CountdownSnapshot {
+  return { message, appUrl: WIDGET_APP_URL, mascot, soonest: "", games: {} };
 }
 
 /** One entry per local midnight on which something changes. */
 export function countdownTimeline(
   items: BacklogListItemWire[],
-  covers: Readonly<Record<string, string>>,
+  covers: CoverFiles,
   mascot: string,
   today: CalendarDay,
 ): WidgetTimelineEntry<CountdownSnapshot>[] {
-  const shown = shownGames(items, today);
+  const empty = emptyCountdown(mascot, i18n.t("widget.countdown.pick"));
+  const releaseDay = { state: "releaseDay", label: i18n.t("game.releaseDay") } as const;
+  const released = { state: "released", label: i18n.t("widget.countdown.released") } as const;
+
+  // Formatting is slow on Hermes, so what no day changes is built once.
+  const shown = shownGames(items, today).map(({ item: { gameId, game }, date }) => ({
+    id: String(gameId),
+    date,
+    game: {
+      name: game.name,
+      cover: coverFile(covers, game.coverImageId),
+      url: widgetGameUrl(gameId),
+      state: "waiting",
+      label: dateLabel(date),
+    } as const,
+  }));
   const days = Math.min(
     COUNTDOWN_MAX_DAYS,
     Math.max(MIN_DAYS, Math.floor(MAX_GAME_DAYS / Math.max(shown.length, 1))),
   );
+
+  const gameOn = (
+    { date, game }: (typeof shown)[number],
+    day: CalendarDay,
+    isLast: boolean,
+  ): CountdownGame => {
+    const display = releaseDisplay(date, day);
+    if (display.kind === "releaseDay") return { ...game, ...releaseDay };
+    if (display.kind === "released") return { ...game, ...released };
+    // The last entry stays until the app next runs, so it must not count days.
+    if (display.kind !== "countdown" || isLast) return game;
+    return { ...game, label: i18n.t("widget.countdown.days", { count: display.days }) };
+  };
+
   const entries: WidgetTimelineEntry<CountdownSnapshot>[] = [];
   let previous = "";
 
   for (let index = 0; index < days; index += 1) {
     const day = addDays(today, index);
-    const props: CountdownSnapshot = {
-      ...emptyCountdown(mascot, i18n.t("widget.countdown.pick")),
-      soonest: String(shown.find(({ date }) => upcomingOn(date, day))?.item.gameId ?? ""),
+    const props = {
+      ...empty,
+      soonest: shown.find(({ date }) => upcomingOn(date, day))?.id ?? "",
       games: Object.fromEntries(
-        shown.map(({ item: { gameId, game }, date }) => [
-          gameId,
-          {
-            name: game.name,
-            cover: (game.coverImageId !== null && covers[game.coverImageId]) || "",
-            url: widgetGameUrl(gameId),
-            ...stateOn(date, day, index === days - 1),
-          },
-        ]),
+        shown.map((entry) => [entry.id, gameOn(entry, day, index === days - 1)]),
       ),
     };
 
@@ -139,15 +140,10 @@ export function countdownTimeline(
   return entries;
 }
 
-function emptyCountdown(mascot: string, message: string): CountdownSnapshot {
-  return { message, appUrl: WIDGET_APP_URL, mascot, soonest: "", games: {} };
-}
-
 export function signedOutCountdown(mascot: string): CountdownSnapshot {
   return emptyCountdown(mascot, i18n.t("widget.signedOut"));
 }
 
-/** What the widget's game picker offers. */
 export function countdownOptions(
   items: BacklogListItemWire[],
   today: CalendarDay,

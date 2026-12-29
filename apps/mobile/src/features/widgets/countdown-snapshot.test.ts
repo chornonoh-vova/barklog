@@ -1,4 +1,4 @@
-import type { BacklogListItemWire, BacklogStatus } from "@repo/contracts";
+import type { BacklogListItemWire } from "@repo/contracts";
 import { toCalendarDay } from "@repo/release-dates";
 
 import {
@@ -9,6 +9,7 @@ import {
   signedOutCountdown,
 } from "@/features/widgets/countdown-snapshot";
 import { backlogItem, gameSummary, PC, PS5 } from "@test/fixtures";
+import { leaves } from "@test/leaves";
 
 const MASCOT = "file:///group/ExpoWidgets/mascot.png";
 const TODAY = toCalendarDay("2027-06-05");
@@ -20,9 +21,8 @@ function game(
   date: string | null,
   precision: Precision = "day",
   overrides: Partial<BacklogListItemWire> = {},
-  status: BacklogStatus = "waiting",
 ): BacklogListItemWire {
-  return backlogItem(id, status, {
+  return backlogItem(id, "waiting", {
     game: {
       ...gameSummary({
         id,
@@ -38,11 +38,6 @@ function game(
 const timeline = (items: BacklogListItemWire[]) => countdownTimeline(items, {}, MASCOT, TODAY);
 const labels = (items: BacklogListItemWire[], id: number) =>
   timeline(items).map(({ props }) => props.games[id]?.label);
-
-function leaves(value: unknown): unknown[] {
-  if (value !== null && typeof value === "object") return Object.values(value).flatMap(leaves);
-  return [value];
-}
 
 describe("countdownTimeline", () => {
   it("has an entry per local midnight up to release day plus the day after", () => {
@@ -167,8 +162,8 @@ describe("countdownOptions", () => {
   it("offers every upcoming game of any status, soonest first, after the default", () => {
     const items = [
       game(1, "2027-08-01"),
-      game(2, "2027-07-01", "quarter", {}, "playing"),
-      game(3, "2027-06-05", "day", {}, "abandoned"),
+      game(2, "2027-07-01", "quarter", { status: "playing" }),
+      game(3, "2027-06-05", "day", { status: "abandoned" }),
       game(4, "2027-06-04"),
     ];
 

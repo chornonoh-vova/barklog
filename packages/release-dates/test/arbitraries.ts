@@ -2,6 +2,7 @@ import { DATE_PRECISIONS, type DatePrecision } from "@repo/contracts";
 import fc from "fast-check";
 
 import {
+  addDays,
   localDay,
   toReleaseDate,
   type AlertState,
@@ -23,19 +24,12 @@ export const releaseDate = fc
   .tuple(fc.option(instant, { nil: null }), precision)
   .map(([at, p]) => toReleaseDate(at, p));
 
-const MS_PER_DAY = 86_400_000;
-
-/** The day `offset` days after `day`. */
-export function shiftDay(day: CalendarDay, offset: number): CalendarDay {
-  return localDay(new Date(Date.parse(day) + offset * MS_PER_DAY), "UTC");
-}
-
 /** Any precision, with a timestamp within a few days of `today` so the edges come up often. */
 export function releaseDateNear(today: CalendarDay): fc.Arbitrary<ReleaseDate> {
   return fc
     .tuple(fc.option(fc.integer({ min: -3, max: 3 }), { nil: null }), precision)
     .map(([offset, p]) =>
-      toReleaseDate(offset === null ? null : new Date(Date.parse(shiftDay(today, offset))), p),
+      toReleaseDate(offset === null ? null : new Date(Date.parse(addDays(today, offset))), p),
     );
 }
 
@@ -45,7 +39,7 @@ export function alertStateNear(today: CalendarDay): fc.Arbitrary<AlertState> {
     told: releaseDateNear(today),
     done: fc.boolean(),
     notifiedOn: fc.option(
-      fc.integer({ min: -2, max: 0 }).map((offset) => shiftDay(today, offset)),
+      fc.integer({ min: -2, max: 0 }).map((offset) => addDays(today, offset)),
       { nil: null },
     ),
   });

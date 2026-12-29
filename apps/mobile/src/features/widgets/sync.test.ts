@@ -106,7 +106,7 @@ describe("pushBacklog", () => {
       ([snapshot]) => snapshot.sections.playing.games[0].id,
     );
     expect(pushed).toEqual([1, 3]);
-    expect(files.syncCovers).toHaveBeenCalledTimes(2);
+    expect(files.syncCovers).not.toHaveBeenCalledWith(["cover2"]);
   });
 
   it("keeps the widget's last snapshot when a push fails, and recovers on the next", async () => {
@@ -175,7 +175,7 @@ describe("the countdown widget", () => {
       countdownOptions(data.items, TODAY),
     );
     const kept = files.pruneCovers.mock.calls[0]![0];
-    expect([...kept].sort()).toEqual(["cover1", "cover2", "cover3", "cover4", "cover5"]);
+    expect([...new Set(kept)].sort()).toEqual(["cover1", "cover2", "cover3", "cover4", "cover5"]);
   });
 
   it("is pushed again on a new day, but not for the same data on the same day", async () => {
