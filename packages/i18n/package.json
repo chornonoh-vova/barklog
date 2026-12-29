@@ -28,7 +28,7 @@
   },
   "dependencies": {
     "@repo/release-dates": "workspace:*",
-    "i18next": "^27.2.15"
+    "i18next": "^27.2.16"
   },
   "devDependencies": {
     "@repo/contracts": "workspace:*",
