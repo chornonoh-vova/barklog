@@ -44,7 +44,7 @@ test("a one-character query is 422, naming the field that failed", async () => {
   expect(response.status).toBe(422);
   expect(response.headers.get("content-type")).toContain("application/problem+json");
   expect(body.errors[0]?.field).toBe("q");
-  expect(body.errors[0]?.message).toBe("Invalid length: Expected >=2 but received 1");
+  expect(body.errors[0]?.message).toBe("Invalid length: Expected >=2");
   expect(body.type).toBe("about:blank");
   expect(body.title).toBe("Validation Error");
   expect(body.detail).toBe("Request validation failed");
@@ -66,7 +66,7 @@ test("a non-numeric limit is 422, not a silent fallback to the default", async (
   expect(response.status).toBe(422);
   expect(body.errors[0]).toMatchObject({
     field: "limit",
-    message: "Invalid type: Expected number but received NaN",
+    message: "Invalid type: Expected number",
   });
 });
 

@@ -88,6 +88,9 @@ updates:
       # eslint-config-expo; bump all three by hand together.
       - dependency-name: typescript-eslint
       - dependency-name: "@typescript-eslint/*"
+      # apps/landing declares it only so the hoisted linker installs the exact
+      # version @astrojs/astro2tsx depends on; bump it when astro2tsx does.
+      - dependency-name: "@napi-rs/wasm-runtime"
     # First match wins. Majors match neither group and arrive one PR each.
     groups:
       mobile:
