@@ -90,17 +90,12 @@ full-screen loading state when no data is available, and an
 [Updating pill](../../../apps/mobile/src/components/updating-pill.tsx) for
 background fetching with data. A user pull uses its native refresh spinner.
 
-## Account-switch clearing: unresolved guarantee
+## Account-switch clearing
 
-`AuthGate` requests a signed-out widget snapshot, cover clearing, recents clearing
-and persisted-cache clearing when the account changes or a signed-out cold start
-finds old device data. **This does not establish complete widget isolation.**
-An in-flight cover download can still publish the previous user's backlog after
-a clear was requested; a newer queued push can replace a pending clear. Current
-queue tests drain a previous push before clearing, so they do not cover that
-overlap. The ownership/cancellation design remains open in
-[ADR-0004](../../adr/0004-account-switch-isolation.md). A deferred-download
-account-switch regression is needed before selecting a fix.
+`AuthGate` requests signed-out widgets, cover clearing, recents clearing and
+persisted-cache clearing when the account changes or a signed-out cold start
+finds old device data. [ADR-0004](../../adr/0004-account-switch-isolation.md)
+describes how a clear stops widget work already running.
 
 ## Evidence and native checks
 

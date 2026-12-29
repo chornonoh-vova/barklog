@@ -67,7 +67,7 @@ The user's recent search queries, kept only on the device and cleared on an acco
 _Avoid_: history, search history
 
 **Account switch**:
-Any change of the signed-in user on the device, including sign-out. Personal data must not carry across accounts; asynchronous clearing has a known gap recorded in [ADR-0004](docs/adr/0004-account-switch-isolation.md).
+Any change of the signed-in user on the device, including sign-out. Personal data must not carry across accounts ([ADR-0004](docs/adr/0004-account-switch-isolation.md)).
 _Avoid_: logout (it is only one case)
 
 **Push device**:

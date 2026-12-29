@@ -14,31 +14,42 @@ import CountdownWidget from "./countdown-widget";
 import { clearCovers, ensureMascot, pruneCovers, syncCovers } from "./covers";
 import { deriveSnapshot, shelfCoverIds, signedOutSnapshot, type WidgetSnapshot } from "./snapshot";
 
+interface Queue {
+  // Latest wins, one at a time: a push started on older data must not land after
+  // one on newer data.
+  pending: (() => Promise<void>) | null;
+  running: boolean;
+  /** The latest push's covers, downloaded or not. */
+  covers: string[];
+}
+
+const newQueue = (): Queue => ({ pending: null, running: false, covers: [] });
+
 const lastPushed = new Map<string, string>();
-// Latest wins, one at a time: a push started on older data must not land after
-// one on newer data.
-let pending: (() => Promise<void>) | null = null;
-let running = false;
+// One per account: a clear starts a new one, and a job left in an old one stops.
+let queue = newQueue();
 
-async function drain(): Promise<void> {
-  if (running) return;
+async function drain(own: Queue): Promise<void> {
+  if (own.running) return;
 
-  running = true;
-  while (pending !== null) {
-    const next = pending;
-    pending = null;
+  own.running = true;
+  while (own.pending !== null) {
+    const next = own.pending;
+    own.pending = null;
     try {
       await next();
+      // A job stopped by a clear may have downloaded covers after it.
+      if (own !== queue) pruneCovers(queue.covers);
     } catch {
       // Best-effort: the widget keeps its last snapshot.
     }
   }
-  running = false;
+  own.running = false;
 }
 
 function schedule(job: () => Promise<void>): void {
-  pending = job;
-  void drain();
+  queue.pending = job;
+  void drain(queue);
 }
 
 /** Every push reloads the widget, so an unchanged value is skipped. */
@@ -65,28 +76,42 @@ function pushCountdownWidget(
 }
 
 export function pushBacklog({ items }: BacklogListResponse, today: CalendarDay): void {
+  const own = queue;
+
   schedule(async () => {
+    const shelfIds = shelfCoverIds(items);
+    const countdownIds = countdownCoverIds(items, today);
+    const ids = [...shelfIds, ...countdownIds];
+
     const mascot = await ensureMascot();
+    if (own !== queue) return;
+    own.covers = ids;
 
     // First, so its few covers do not wait for the countdown's many.
-    const shelfIds = shelfCoverIds(items);
-    pushBacklogWidget(deriveSnapshot(items, await syncCovers(shelfIds), mascot));
+    const shelfCovers = await syncCovers(shelfIds);
+    if (own !== queue) return;
+    pushBacklogWidget(deriveSnapshot(items, shelfCovers, mascot));
 
-    const countdownIds = countdownCoverIds(items, today);
+    const countdownCovers = await syncCovers(countdownIds);
+    if (own !== queue) return;
     pushCountdownWidget(
-      countdownTimeline(items, await syncCovers(countdownIds), mascot, today),
+      countdownTimeline(items, countdownCovers, mascot, today),
       countdownOptions(items, today),
     );
-    pruneCovers([...shelfIds, ...countdownIds]);
+    pruneCovers(ids);
   });
 }
 
 /** Sign-out or account switch: forget the last user's games entirely. */
 export function clearWidget(): void {
+  queue.pending = null;
+  queue = newQueue();
+
   schedule(async () => {
-    clearCovers();
     const mascot = await ensureMascot();
     pushBacklogWidget(signedOutSnapshot(mascot));
     pushCountdownWidget([{ date: new Date(), props: signedOutCountdown(mascot) }], undefined);
+    // Last: a file that cannot be deleted must not keep the games on screen.
+    clearCovers();
   });
 }

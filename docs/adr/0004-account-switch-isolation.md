@@ -8,11 +8,11 @@ Personal device data belongs to a Clerk user id, not merely to a signed-in sessi
 
 The intended rule is that recents, query data and widget data from the previous account must not carry into the next account. Persisted backlog keys are per-account, and persistence has a stop guard for delayed restores and queued saves. Clerk's pending authentication flow must not be mistaken for sign-out.
 
-## Known gap and open decision
+## Widget work
 
-The widget queue serializes work but does not give it account ownership. An in-flight cover download can finish and publish the previous backlog after clearing was requested; a newer queued push can replace a pending clear. Existing clearing tests drain the preceding push first, so they do not establish isolation during that overlap.
+Widget pushes run in a queue that belongs to one account. Clearing starts a new queue, so the signed-out widgets do not wait for the old account's downloads and a later push cannot replace the clear. A job left in an old queue publishes nothing more; covers it finishes downloading are deleted unless the current account wants them too. Decided and implemented 2026-12-29 (#199).
 
-The isolation requirement is established; how to coordinate cancellation, clearing and stale-work suppression remains open. This record does not claim that all personal asynchronous work is already protected or select a new module design. Test an account switch with a deferred cover download and restore before choosing the implementation.
+A native call already made cannot be recalled, and the device can suspend the app before a clear runs; the next launch clears again.
 
 ## Evidence
 
