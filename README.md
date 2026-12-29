@@ -158,6 +158,17 @@ The deployed worker normally starts the scheduler. After migrations succeed, an 
 docker compose run --rm --no-deps worker node apps/worker/dist/cli.js --full
 ```
 
+### App Store listing
+
+The listing lives in [store.config.json](apps/mobile/store.config.json). The App Review contact and demo sign-in are kept out of this public repository in `apps/mobile/store.review.json`, which git ignores; [store.config.js](apps/mobile/store.config.js) joins the two for EAS.
+
+```sh
+pnpm --filter mobile store:pull # App Store Connect to both files
+pnpm --filter mobile store:push # both files to App Store Connect
+```
+
+Do not run `eas metadata:pull` directly: it writes the private fields into `store.config.json`.
+
 ### Release alerts
 
 The worker sends release alert notifications every 30 minutes (`ALERTS_CRON`) once it has an Expo access token:
