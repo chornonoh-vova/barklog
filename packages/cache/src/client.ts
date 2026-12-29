@@ -27,19 +27,25 @@ export function createCache(url: string): Cache {
 
   // Commands wait for the first connection only: later the client would hold them
   // for as long as an outage lasts.
-  let started = false;
-  const markStarted = () => {
-    started = true;
-  };
-  client.once("ready", markStarted).once("close", markStarted);
+  let dropped = false;
+  client.once("close", () => {
+    dropped = true;
+  });
 
   // Required: without a listener the client throws on unhandled 'error' events.
+  // Every failed reconnect emits one, so only the first of an outage is logged.
+  let down = false;
   client.on("error", (error: Error) => {
-    log.warning("{message}", { message: error.message });
+    if (!down) log.warning("Cache unavailable: {message}", { message: error.message });
+    down = true;
+  });
+  client.on("ready", () => {
+    if (down) log.info("Cache is back.");
+    down = false;
   });
 
   async function failOpen<T>(operation: () => Promise<T>, fallback: T): Promise<T> {
-    if (started && client.status !== "ready") return fallback;
+    if (dropped && client.status !== "ready") return fallback;
 
     try {
       return await operation();

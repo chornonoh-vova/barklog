@@ -1,5 +1,6 @@
 import { connect, createServer, type AddressInfo, type Socket } from "node:net";
 
+import { configure, reset } from "@logtape/logtape";
 import { afterAll, describe, expect, inject, test, vi } from "vitest";
 
 import { createCache } from "../src/client.js";
@@ -113,6 +114,31 @@ describe("when the connection drops", () => {
 
     await dropped.close();
     valkey.close();
+  });
+
+  test("an outage is logged once, and so is its end", async () => {
+    const messages: string[] = [];
+    await configure({
+      sinks: { out: ({ rawMessage }) => messages.push(String(rawMessage)) },
+      loggers: [
+        { category: ["cache"], sinks: ["out"] },
+        { category: ["logtape", "meta"], sinks: [] },
+      ],
+    });
+    const valkey = await proxy();
+    const dropped = createCache(valkey.url);
+    await dropped.ping();
+
+    const before = valkey.connections();
+    valkey.down();
+    await vi.waitFor(() => expect(valkey.connections()).toBeGreaterThan(before + 2), 5_000);
+    valkey.up();
+    await vi.waitFor(async () => expect(await dropped.ping()).toBe(true), 5_000);
+
+    expect(messages).toEqual(["Cache unavailable: {message}", "Cache is back."]);
+    await dropped.close();
+    valkey.close();
+    await reset();
   });
 
   test("closing stops the reconnecting", async () => {
