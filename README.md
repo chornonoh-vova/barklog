@@ -164,6 +164,18 @@ The worker sends release alert notifications every 30 minutes (`ALERTS_CRON`) on
 
 1. Finish a full sync, so every game has its release date precision and platform dates.
 2. Set `EXPO_ACCESS_TOKEN` and redeploy the worker. It is an access token of the Expo account that owns the app. Prefer a robot user with the lowest role that can send.
+3. Turn on the additional push security setting on the account's [access tokens page](https://expo.dev/settings/access-tokens). Expo then rejects any send without a valid token as `UNAUTHORIZED`. Turn it on only after the worker sends with the token.
+
+To replace the token, create the new one, update `EXPO_ACCESS_TOKEN`, redeploy the worker, and revoke the old one only after a run has sent with the new one.
+
+With the setting on, a manual test send needs the token too:
+
+```sh
+curl https://exp.host/--/api/v2/push/send \
+  -H "Authorization: Bearer $EXPO_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"ExponentPushToken[...]","title":"Test","body":"Hello"}'
+```
 
 To turn alerts off, unset the token and redeploy. The worker logs at startup whether alerts are scheduled or off.
 
