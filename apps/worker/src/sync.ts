@@ -41,7 +41,9 @@ export async function syncAll(
   deps: SyncDeps,
   options: { full?: boolean } = {},
 ): Promise<SyncResult> {
-  const run = await withAdvisoryLock(deps.pool, SYNC_LOCK_KEY, () => runSync(deps, options));
+  const run = await withAdvisoryLock(deps.pool, SYNC_LOCK_KEY, (signal) =>
+    runSync(deps, { ...options, signal }),
+  );
 
   if (!run.locked) {
     log.info("Another sync holds the lock; skipping.");
@@ -50,7 +52,10 @@ export async function syncAll(
   return run.value;
 }
 
-async function runSync(deps: SyncDeps, options: { full?: boolean }): Promise<SyncResult> {
+async function runSync(
+  deps: SyncDeps,
+  options: { full?: boolean; signal: AbortSignal },
+): Promise<SyncResult> {
   const runId = await startRun(deps.db);
 
   return withContext({ runId }, async () => {
@@ -63,6 +68,7 @@ async function runSync(deps: SyncDeps, options: { full?: boolean }): Promise<Syn
       let newestUpdatedAt: Date | null = null;
 
       for (;;) {
+        options.signal.throwIfAborted();
         const raw = await deps.igdb.gamesPage({ since, afterId });
         if (raw.length === 0) break;
 
@@ -85,7 +91,7 @@ async function runSync(deps: SyncDeps, options: { full?: boolean }): Promise<Syn
 
       // After the pages, and inside the try: a sweep that fails must fail the
       // run rather than leave screenshots served with a success recorded.
-      counts.eroticScreenshotsRemoved = await sweepEroticScreenshots(deps);
+      counts.eroticScreenshotsRemoved = await sweepEroticScreenshots(deps, options.signal);
 
       // `since` is the stored watermark minus the overlap; add it back, or the
       // watermark drifts backwards on every empty run.

@@ -29,6 +29,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
+    "@logtape/logtape": "catalog:",
     "drizzle-orm": "catalog:",
     "pg": "catalog:"
   },

@@ -5,7 +5,8 @@ import { configureLogging, resetLogging } from "@repo/logging";
 import { recordingSink } from "@repo/logging/testing";
 import { afterAll, beforeEach, expect, inject, test, vi } from "vitest";
 
-import { syncAll } from "../src/sync.js";
+import { SYNC_LOCK_KEY, syncAll } from "../src/sync.js";
+import { killLockHolder } from "./kill-lock.js";
 
 const { db, pool, close } = createDb(inject("databaseUrl"));
 
@@ -35,6 +36,18 @@ function stubIgdb(pages: unknown[][], eroticIds: number[] = []) {
       return eroticIds.map((id) => ({ id }));
     },
   };
+}
+
+/** Two pages; `interrupt` runs while the first is being fetched. */
+function interruptedIgdb(interrupt: () => unknown) {
+  const full = Array.from({ length: PAGE_SIZE }, (_, i) => game(i + 1, 1755000000));
+  const igdb = stubIgdb([full, [game(9000, 1755000000)]]);
+  const { gamesPage } = igdb;
+  igdb.gamesPage = async (options) => {
+    if (igdb.calls.length === 0) await interrupt();
+    return gamesPage(options);
+  };
+  return igdb;
 }
 
 function stubCache() {
@@ -264,4 +277,15 @@ test("a failing sweep does not bump search:ver", async () => {
   await syncAll({ db, pool, cache, igdb });
 
   expect(cache.incremented).toEqual([]);
+});
+
+test("a sync that loses its lock stops before the next page and records the failure", async () => {
+  const igdb = interruptedIgdb(() => killLockHolder(pool, SYNC_LOCK_KEY));
+  const cache = stubCache();
+
+  expect(await syncAll({ db, pool, cache, igdb })).toMatchObject({ status: "failed" });
+
+  expect(igdb.calls).toHaveLength(1);
+  expect(cache.incremented).toEqual([]);
+  expect(await db.query.syncRuns.findMany()).toMatchObject([{ status: "failed" }]);
 });
