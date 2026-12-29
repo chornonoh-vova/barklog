@@ -6,7 +6,7 @@ import { CONTACT_EMAIL } from "../config";
 <Legal
   title="Privacy policy"
   description="What Barklog collects, who it shares it with, and how to get rid of it."
-  updated="24 November 2026"
+  updated="29 December 2026"
 >
   <p>
     Barklog is made and run by Volodymyr Chornonoh, an individual developer based in Ukraine.
@@ -35,6 +35,15 @@ import { CONTACT_EMAIL } from "../config";
       renewal, a cancellation, an expiry), which store it came from, when the purchase was made,
       any reason given for a cancellation, whether it was a live or a test purchase, and when
       RevenueCat sent it. Never your card details, which Barklog never sees.
+    </li>
+    <li>
+      If you turn on a release alert: which games and platforms it follows, the last release date
+      you were told about, and the time of day you want alerts.
+    </li>
+    <li>
+      If you allow notifications: a push token, which is the address Apple and Expo use to reach
+      your device, along with the app's language and your time zone, so alerts arrive in the right
+      language at the right time.
     </li>
   </ul>
   <p>
@@ -71,6 +80,24 @@ import { CONTACT_EMAIL } from "../config";
     points back to you.
   </p>
 
+  <h2>Release alerts</h2>
+  <p>
+    Release alerts are off until you turn one on for a game, and iOS asks for your permission
+    before any notification can arrive. They only tell you about that game's release date, never
+    anything promotional.
+  </p>
+  <p>
+    To deliver one, Barklog's server sends Expo your device's push token, the game's name and its
+    release news, and your account identifier. The identifier is there so that "Start Playing" on
+    a notification can't change another account's backlog. Expo passes the alert to Apple, and
+    Apple delivers it to your device. Expo then tells Barklog whether it was accepted.
+  </p>
+  <p>
+    You can turn off an alert on the game's page, or all of them in the iOS Settings app. Signing
+    out removes your device's push token from Barklog's server. If the device is offline at that
+    moment, the token is removed once Expo reports that it no longer works.
+  </p>
+
   <h2>Sending feedback</h2>
   <p>
     "Send Feedback" in the Profile tab opens an email to me, and nothing
@@ -89,7 +116,10 @@ import { CONTACT_EMAIL } from "../config";
   <ul>
     <li><strong>Clerk</strong> — accounts and sign-in.</li>
     <li><strong>RevenueCat</strong> — subscription state.</li>
-    <li><strong>Apple</strong> — the purchase itself, and billing.</li>
+    <li>
+      <strong>Apple</strong> — the purchase itself, and billing. It also delivers release alerts to
+      your device.
+    </li>
     <li>
       <strong>OpenAI</strong> — the page title, author, site name and, when needed, the shared link
       described above.
@@ -106,7 +136,8 @@ import { CONTACT_EMAIL } from "../config";
       itself the first time it runs. That identifier is not an advertising id and is not tied to
       your account: deleting the app throws it away, and reinstalling makes a new one. If the app
       crashed the last time you opened it, the error message from that crash rides along with the
-      next check, so a broken update can be spotted and pulled.
+      next check, so a broken update can be spotted and pulled. Separately, Expo passes release
+      alerts on to Apple, as described above.
     </li>
     <li><strong>Hostinger</strong> — the server the API and this site run on.</li>
     <li><strong>Google</strong> — Gmail, where feedback emails you choose to send arrive.</li>
@@ -127,7 +158,7 @@ import { CONTACT_EMAIL } from "../config";
   <h2>Deleting everything</h2>
   <p>
     Open the Profile tab, tap Delete Account, and confirm. That removes your account, your
-    backlog, and your subscription record. It happens immediately and it can't be undone.
+    backlog, your release alerts and push tokens, and your subscription record. It happens immediately and it can't be undone.
   </p>
   <p>
     <strong>Deleting your account does not cancel an App Store subscription.</strong>

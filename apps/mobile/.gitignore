@@ -44,3 +44,6 @@ example
 
 # Jest
 coverage/
+
+# App Review contact and demo sign-in; see "App Store listing" in the README
+store.review.json

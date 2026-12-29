@@ -59,3 +59,12 @@ test("the privacy policy says the share preview image loads from the shared site
   expect(privacy).toMatch(/preview image/i);
   expect(privacy).toMatch(/preview image[^.]*straight from[^.]*to your device/i);
 });
+
+test("the privacy policy covers what release alerts store and send", async () => {
+  const privacy = (await read("privacy")).replace(/\s+/g, " ");
+
+  // packages/db/src/schema/push-devices.ts and `users.time_zone`.
+  expect(privacy).toMatch(/push token[^.]*language[^.]*time zone/i);
+  // apps/worker/src/alerts/message.ts puts the user id in the notification's data.
+  expect(privacy).toMatch(/sends Expo[^.]*push token[^.]*account identifier/i);
+});
