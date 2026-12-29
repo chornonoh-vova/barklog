@@ -35,7 +35,7 @@ import { GLASS_PROMINENT_STYLE } from "@/ui/platform-glass";
 import { Brand } from "@/ui/theme";
 
 import { CoverHero } from "./cover-hero";
-import { ONBOARDING_COVERS } from "./covers";
+import { ONBOARDING_COVERS, ONBOARDING_UPCOMING } from "./covers";
 import { SlotMeter } from "./slot-meter";
 import {
   FREE_ROWS,
@@ -135,7 +135,7 @@ function WidgetsStep() {
     <StepBody top={48}>
       <Heading title={t("onboarding.widgetsTitle")} subtitle={t("onboarding.widgetsSubtitle")} />
       <RNHostView matchContents>
-        <WidgetMock covers={ONBOARDING_COVERS} />
+        <WidgetMock covers={ONBOARDING_COVERS} upcoming={ONBOARDING_UPCOMING} />
       </RNHostView>
       <Text
         modifiers={[
