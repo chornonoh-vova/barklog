@@ -136,6 +136,18 @@ describe("clearWidget", () => {
     expect(widget.updateSnapshot).toHaveBeenLastCalledWith(signedOutSnapshot("file:///mascot.png"));
   });
 
+  it("hides the games even when their covers cannot be deleted", async () => {
+    const { sync, covers: files, widget } = load();
+    files.clearCovers.mockImplementationOnce(() => {
+      throw new Error("file in use");
+    });
+
+    sync.clearWidget();
+    await drained();
+
+    expect(widget.updateSnapshot).toHaveBeenCalledWith(signedOutSnapshot("file:///mascot.png"));
+  });
+
   it("lets the same backlog push again after a sign-out", async () => {
     const { sync, widget } = load();
 
@@ -147,6 +159,83 @@ describe("clearWidget", () => {
     await drained();
 
     expect(widget.updateSnapshot).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("a sign-out while covers are downloading", () => {
+  const signedOut = signedOutSnapshot("file:///mascot.png");
+  const shownGames = ({ updateSnapshot }: Widget) =>
+    updateSnapshot.mock.calls.map(([snapshot]) => snapshot.sections?.playing?.games[0]?.id);
+
+  /** Account 1's push, held in its first cover download. */
+  async function heldPush() {
+    const loaded = load();
+    let finish!: () => void;
+    loaded.covers.syncCovers.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = () => resolve({}))),
+    );
+    loaded.sync.pushBacklog(backlog(1), TODAY);
+    await drained();
+    return { ...loaded, finish };
+  }
+
+  it("shows the signed-out widgets at once and publishes nothing more of the old account", async () => {
+    const { sync, widget, countdown, finish } = await heldPush();
+
+    sync.clearWidget();
+    await drained();
+    expect(widget.updateSnapshot.mock.calls).toEqual([[signedOut]]);
+    expect(countdown.updateTimeline).toHaveBeenCalledTimes(1);
+
+    finish();
+    await drained();
+    expect(widget.updateSnapshot).toHaveBeenCalledTimes(1);
+    expect(countdown.updateTimeline).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops a push that was still waiting", async () => {
+    const { sync, widget, finish } = await heldPush();
+
+    sync.pushBacklog(backlog(2), TODAY);
+    sync.clearWidget();
+    finish();
+    await drained();
+
+    expect(widget.updateSnapshot.mock.calls).toEqual([[signedOut]]);
+  });
+
+  it("clears before the next account's push, which does not wait for the old one", async () => {
+    const { sync, widget } = await heldPush();
+
+    sync.clearWidget();
+    sync.pushBacklog(backlog(2), TODAY);
+    await drained();
+
+    expect(widget.updateSnapshot).toHaveBeenNthCalledWith(1, signedOut);
+    expect(shownGames(widget)).toEqual([undefined, 2]);
+  });
+
+  it("deletes covers that land late, but none of the next account's", async () => {
+    const { sync, covers: files, finish } = await heldPush();
+    sync.clearWidget();
+    sync.pushBacklog(backlog(2), TODAY);
+    await drained();
+    files.pruneCovers.mockClear();
+
+    finish();
+    await drained();
+
+    expect(files.pruneCovers).toHaveBeenCalledTimes(1);
+    expect(files.pruneCovers).toHaveBeenCalledWith(["cover2"]);
+  });
+
+  it("deletes every late cover when nobody has signed in", async () => {
+    const { sync, covers: files, finish } = await heldPush();
+    sync.clearWidget();
+    finish();
+    await drained();
+
+    expect(files.pruneCovers.mock.calls).toEqual([[[]]]);
   });
 });
 

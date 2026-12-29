@@ -62,11 +62,8 @@ Use the appropriate configured RevenueCat test or App Store environment.
       after session revocation. Check backlog, recents, persisted reads and widgets
       for prior-account data.
 
-**Known gap:** [ADR-0004](adr/0004-account-switch-isolation.md) records widget work
-that can publish stale data across an account switch. Include a switch during a
-slow cover download. A normal sign-out after downloads finish does not verify
-this guarantee; account ownership/cancellation remains an open implementation
-question.
+- [ ] Sign out during a slow cover download (Network Link Conditioner): both
+      widgets show the signed-out state at once and no game comes back.
 
 ## Backlog, navigation and purchases
 
@@ -169,8 +166,7 @@ widget is small only. See the
 - [ ] Successful writes refresh the widget while the app is running. Relaunch
       restores the same account's persisted backlog and revalidates it; stale data
       remains readable when the network is unavailable.
-- [ ] Run the account-switch overlap scenario above. Do not mark isolation
-      complete based only on ordinary clearing or serialized queue tests.
+- [ ] Run the slow-download sign-out scenario above.
 - [ ] **Countdown, picker:** the widget starts on "Soonest upcoming". Editing it
       lists every upcoming backlog game by name with its date, in the device's
       language, and the chosen game's name (not a number) stays in the setting.
