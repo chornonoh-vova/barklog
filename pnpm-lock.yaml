@@ -251,17 +251,17 @@ importers:
         specifier: ^3.41.0
         version: 3.41.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@clerk/hono':
-        specifier: ^0.1.110
-        version: 0.1.110(hono@4.13.27)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: ^1.0.9
+        version: 1.0.9(hono@5.0.6)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@hono/node-server':
         specifier: ^2.2.0
-        version: 2.2.0(hono@4.13.27)
+        version: 2.2.0(hono@5.0.6)
       '@hono/standard-validator':
         specifier: ^0.4.3
-        version: 0.4.3(@standard-schema/spec@1.1.0)(hono@4.13.27)
+        version: 0.4.3(@standard-schema/spec@1.1.0)(hono@5.0.6)
       '@logtape/hono':
         specifier: ^2.4.3
-        version: 2.4.3(@logtape/logtape@2.4.3)(hono@4.13.27)
+        version: 2.4.3(@logtape/logtape@2.4.3)(hono@5.0.6)
       '@logtape/logtape':
         specifier: 'catalog:'
         version: 2.4.3
@@ -287,11 +287,11 @@ importers:
         specifier: 'catalog:'
         version: 0.45.4(@types/pg@8.23.1)(pg@8.23.1)
       hono:
-        specifier: ^4.13.27
-        version: 4.13.27
+        specifier: ^5.0.6
+        version: 5.0.6
       hono-problem-details:
         specifier: ^0.14.2
-        version: 0.14.2(@hono/standard-validator@0.4.3(@standard-schema/spec@1.1.0)(hono@4.13.27))(@standard-schema/spec@1.1.0)(hono@4.13.27)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)
+        version: 0.14.2(@hono/standard-validator@0.4.3(@standard-schema/spec@1.1.0)(hono@5.0.6))(@standard-schema/spec@1.1.0)(hono@5.0.6)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)
       htmlparser2:
         specifier: ^12.0.0
         version: 12.0.0
@@ -1684,11 +1684,11 @@ packages:
       react-native-webview:
         optional: true
 
-  '@clerk/hono@0.1.110':
-    resolution: {integrity: sha512-OkS/2P7grewaJ77cUtRBU97AlHLHyT6sCiLLSteUGv/xhz32L/Qivb8yQRsZw+afeCW1cdPg6kDh231EloVBBw==}
+  '@clerk/hono@1.0.9':
+    resolution: {integrity: sha512-WuH7u0Xcfs39kPaVQqq50+CWnng1agNl81W5hIt6X7c8Dt+DyKvgzunjgTbfVpbdRS5MZbzNZuIrqU5/o2Xm5w==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
-      hono: '>=4'
+      hono: ^4.0.0 || ^5.0.0
 
   '@clerk/mosaic@0.24.0':
     resolution: {integrity: sha512-j6GsSz0KGptL1LJkLwvzLdjC1Q9cOF/JVdNzUnT6LriuQI4SrZP4Mk4BBkzPgEp9+8uCF3Fkx43uKIaddSQETQ==}
@@ -1703,18 +1703,6 @@ packages:
     peerDependencies:
       react: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
       react-dom: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
-
-  '@clerk/shared@4.50.0':
-    resolution: {integrity: sha512-SdGGO4/R9HVFN9AOXDdNgt9XzsS0yCpLtcxHSaxkbPC97ORK28UmJOq3R9cK2ScqLAs0Kw8MbFy78mc9vP7oMw==}
-    engines: {node: '>=20.9.0'}
-    peerDependencies:
-      react: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
-      react-dom: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
-    peerDependenciesMeta:
-      react:
-        optional: true
-      react-dom:
-        optional: true
 
   '@clerk/shared@4.55.0':
     resolution: {integrity: sha512-cOh2FU5tMyU0eyDArcdfSWJDyvpYzL/JeXcQnarBTDzI1p6QGLcdTEN1l56imR8Hs6Af7JQ7DrAXwGizVIai0g==}
@@ -3751,9 +3739,6 @@ packages:
 
   '@tanstack/query-async-storage-persister@5.108.9':
     resolution: {integrity: sha512-inZ8QURl+Q1FzHegJt5yZioaRD+sycEcswEutyPkGZRsHzUnunHFhJPdh7qBwZc23J6S/kdkMSlu7ZdhY1jO4g==}
-
-  '@tanstack/query-core@5.108.4':
-    resolution: {integrity: sha512-2Ks5dlLWz4eXJrthOyG0qW3SLt3xx0RrQmAmN0rnmogiaaOYuWiAe6HAm9KE2b2v8nig+vraNz8fsfZ6fF6zFg==}
 
   '@tanstack/query-core@5.108.8':
     resolution: {integrity: sha512-oApytzRNEEVTo+dA+a0vWyhFyQ5ohCo/4en6mSbm6pAdfB1jt2UAlIndfQXdaIyiup9RC8c5kd7UoRzQqQWUkQ==}
@@ -6265,9 +6250,9 @@ packages:
       zod:
         optional: true
 
-  hono@4.13.27:
-    resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.6:
+    resolution: {integrity: sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ==}
+    engines: {node: '>=22.12.0'}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -10188,11 +10173,11 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@clerk/hono@0.1.110(hono@4.13.27)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@clerk/hono@1.0.9(hono@5.0.6)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@clerk/backend': 3.41.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@clerk/shared': 4.50.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      hono: 4.13.27
+      '@clerk/shared': 4.55.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      hono: 5.0.6
     transitivePeerDependencies:
       - react
       - react-dom
@@ -10208,16 +10193,6 @@ snapshots:
     dependencies:
       '@clerk/mosaic': 0.24.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@clerk/shared': 4.55.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      react: 19.3.0
-      react-dom: 19.3.0(react@19.3.0)
-
-  '@clerk/shared@4.50.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
-    dependencies:
-      '@tanstack/query-core': 5.108.4
-      dequal: 2.0.3
-      glob-to-regexp: 0.4.1
-      js-cookie: 3.0.8
-    optionalDependencies:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
@@ -11123,14 +11098,14 @@ snapshots:
       protobufjs: 7.6.6
       yargs: 17.7.3
 
-  '@hono/node-server@2.2.0(hono@4.13.27)':
+  '@hono/node-server@2.2.0(hono@5.0.6)':
     dependencies:
-      hono: 4.13.27
+      hono: 5.0.6
 
-  '@hono/standard-validator@0.4.3(@standard-schema/spec@1.1.0)(hono@4.13.27)':
+  '@hono/standard-validator@0.4.3(@standard-schema/spec@1.1.0)(hono@5.0.6)':
     dependencies:
       '@standard-schema/spec': 1.1.0
-      hono: 4.13.27
+      hono: 5.0.6
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -11557,10 +11532,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@logtape/hono@2.4.3(@logtape/logtape@2.4.3)(hono@4.13.27)':
+  '@logtape/hono@2.4.3(@logtape/logtape@2.4.3)(hono@5.0.6)':
     dependencies:
       '@logtape/logtape': 2.4.3
-      hono: 4.13.27
+      hono: 5.0.6
 
   '@logtape/logtape@2.4.3': {}
 
@@ -12241,8 +12216,6 @@ snapshots:
     dependencies:
       '@tanstack/query-core': 5.108.9
       '@tanstack/query-persist-client-core': 5.108.9
-
-  '@tanstack/query-core@5.108.4': {}
 
   '@tanstack/query-core@5.108.8': {}
 
@@ -15064,16 +15037,16 @@ snapshots:
     dependencies:
       hermes-estree: 0.25.1
 
-  hono-problem-details@0.14.2(@hono/standard-validator@0.4.3(@standard-schema/spec@1.1.0)(hono@4.13.27))(@standard-schema/spec@1.1.0)(hono@4.13.27)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7):
+  hono-problem-details@0.14.2(@hono/standard-validator@0.4.3(@standard-schema/spec@1.1.0)(hono@5.0.6))(@standard-schema/spec@1.1.0)(hono@5.0.6)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7):
     dependencies:
-      hono: 4.13.27
+      hono: 5.0.6
     optionalDependencies:
-      '@hono/standard-validator': 0.4.3(@standard-schema/spec@1.1.0)(hono@4.13.27)
+      '@hono/standard-validator': 0.4.3(@standard-schema/spec@1.1.0)(hono@5.0.6)
       '@standard-schema/spec': 1.1.0
       valibot: 1.6.0(typescript@6.0.3)
       zod: 4.6.7
 
-  hono@4.13.27: {}
+  hono@5.0.6: {}
 
   hookified@1.15.1: {}
 
