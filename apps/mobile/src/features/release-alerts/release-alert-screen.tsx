@@ -65,7 +65,7 @@ function initialPicks(
   return offered.any ? "any" : [];
 }
 
-const picksKey = (picks: Picks) => (picks === "any" ? picks : String(picks.toSorted()));
+const picksKey = (picks: Picks) => (picks === "any" ? picks : String([...picks].sort()));
 
 function PlatformPicker({ game }: { game: GameDetailResponse }) {
   const { t } = useTranslation();
