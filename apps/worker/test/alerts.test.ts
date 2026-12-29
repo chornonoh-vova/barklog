@@ -27,8 +27,8 @@ const TODAY = "2027-06-05";
 const at = (time: string, day = TODAY) => new Date(`${day}T${time}:00Z`);
 const instant = (day: string | null) => (day === null ? null : at("00:00", day));
 
-const run = (push: ReturnType<typeof fakePush>, now = at("09:00")) =>
-  runAlerts({ db, pool, push, now: () => now });
+const run = (push: ReturnType<typeof fakePush>, now = at("09:00"), signal?: AbortSignal) =>
+  runAlerts({ db, pool, push, now: () => now, signal });
 
 async function addUser(userId = USER, timeZone = "UTC", tokens = [`${userId}-phone`]) {
   await db.insert(schema.users).values({ id: userId });
@@ -496,14 +496,7 @@ test("a run told to stop saves the alert being sent, and the next run sends only
   const stop = new AbortController();
   const push = fakePush(async () => stop.abort(new Error("shutting down")));
 
-  const stopped = await runAlerts({
-    db,
-    pool,
-    push,
-    now: () => at("09:00"),
-    signal: stop.signal,
-  });
-  expect(stopped).toEqual({ status: "failed" });
+  expect(await run(push, at("09:00"), stop.signal)).toEqual({ status: "failed" });
   expect(push.sent).toHaveLength(1);
 
   const next = fakePush();

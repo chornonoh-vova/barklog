@@ -1,9 +1,9 @@
 import type pg from "pg";
 
 /**
- * Runs `job` only if no other session holds `key`; never waits for it. Losing the
- * lock's connection frees the lock, so the signal then tells `job` to stop, as it
- * does when `stop` aborts.
+ * Runs `job` only if no other session holds `key`; never waits for it. The signal
+ * tells `job` to stop: when `stop` aborts, or when the lock's connection is lost,
+ * which frees the lock.
  */
 export async function withAdvisoryLock<T>(
   pool: pg.Pool,

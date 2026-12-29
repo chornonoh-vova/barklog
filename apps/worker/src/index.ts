@@ -21,14 +21,9 @@ const jobs = createJobs();
 const SHUTDOWN_GRACE_MS = 25_000;
 
 const tasks = [
-  cron.schedule(
-    env.SYNC_CRON,
-    () =>
-      jobs.run(async (signal) => {
-        await syncAll(deps, { signal });
-      }),
-    { timezone: env.SYNC_TZ },
-  ),
+  cron.schedule(env.SYNC_CRON, () => jobs.run((signal) => syncAll(deps, { signal })), {
+    timezone: env.SYNC_TZ,
+  }),
 ];
 
 log.info("Scheduled {cron} ({timezone}).", { cron: env.SYNC_CRON, timezone: env.SYNC_TZ });
@@ -41,9 +36,9 @@ if (env.alerts === null) {
 
   tasks.push(
     cron.schedule(schedule, () =>
-      jobs.run(async (signal) => {
-        await runAlerts({ db: deps.db, pool: deps.pool, push, now: () => new Date(), signal });
-      }),
+      jobs.run((signal) =>
+        runAlerts({ db: deps.db, pool: deps.pool, push, now: () => new Date(), signal }),
+      ),
     ),
   );
   log.info("Scheduled release alerts {cron}.", { cron: schedule });

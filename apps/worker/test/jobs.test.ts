@@ -4,10 +4,8 @@ import { createJobs } from "../src/jobs.js";
 
 /** A job that finishes only when told to. */
 function heldJob() {
-  let finish!: () => void;
-  const held = new Promise<void>((resolve) => (finish = resolve));
-  const job = vi.fn((_signal: AbortSignal) => held);
-  return { job, finish };
+  const { promise, resolve } = Promise.withResolvers<void>();
+  return { job: vi.fn((_signal: AbortSignal) => promise), finish: resolve };
 }
 
 test("stopping asks the running job to stop and waits for it", async () => {

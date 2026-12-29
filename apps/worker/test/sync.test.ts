@@ -291,14 +291,8 @@ test("a sync that loses its lock stops before the next page and records the fail
 });
 
 test("a sync told to stop finishes its page, records the failure and keeps the watermark", async () => {
-  const full = Array.from({ length: PAGE_SIZE }, (_, i) => game(i + 1, 1755000000));
-  const igdb = stubIgdb([full, [game(9000, 1755000000)]]);
   const stop = new AbortController();
-  const { gamesPage } = igdb;
-  igdb.gamesPage = async (options) => {
-    stop.abort(new Error("shutting down"));
-    return gamesPage(options);
-  };
+  const igdb = interruptedIgdb(() => stop.abort(new Error("shutting down")));
 
   const result = await syncAll({ db, pool, cache: stubCache(), igdb }, { signal: stop.signal });
 
