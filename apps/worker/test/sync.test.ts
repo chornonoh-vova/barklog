@@ -289,3 +289,17 @@ test("a sync that loses its lock stops before the next page and records the fail
   expect(cache.incremented).toEqual([]);
   expect(await db.query.syncRuns.findMany()).toMatchObject([{ status: "failed" }]);
 });
+
+test("a sync told to stop finishes its page, records the failure and keeps the watermark", async () => {
+  const stop = new AbortController();
+  const igdb = interruptedIgdb(() => stop.abort(new Error("shutting down")));
+
+  const result = await syncAll({ db, pool, cache: stubCache(), igdb }, { signal: stop.signal });
+
+  expect(result).toMatchObject({ status: "failed", error: "shutting down" });
+  expect(await db.select().from(schema.games)).toHaveLength(PAGE_SIZE);
+
+  const next = stubIgdb([[]]);
+  await syncAll({ db, pool, cache: stubCache(), igdb: next });
+  expect(next.calls[0]!.since).toBeNull();
+});

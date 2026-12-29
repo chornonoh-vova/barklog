@@ -39,10 +39,13 @@ export type SyncResult =
 
 export async function syncAll(
   deps: SyncDeps,
-  options: { full?: boolean } = {},
+  options: { full?: boolean; signal?: AbortSignal } = {},
 ): Promise<SyncResult> {
-  const run = await withAdvisoryLock(deps.pool, SYNC_LOCK_KEY, (signal) =>
-    runSync(deps, { ...options, signal }),
+  const run = await withAdvisoryLock(
+    deps.pool,
+    SYNC_LOCK_KEY,
+    (signal) => runSync(deps, { ...options, signal }),
+    options.signal,
   );
 
   if (!run.locked) {

@@ -27,8 +27,8 @@ const TODAY = "2027-06-05";
 const at = (time: string, day = TODAY) => new Date(`${day}T${time}:00Z`);
 const instant = (day: string | null) => (day === null ? null : at("00:00", day));
 
-const run = (push: ReturnType<typeof fakePush>, now = at("09:00")) =>
-  runAlerts({ db, pool, push, now: () => now });
+const run = (push: ReturnType<typeof fakePush>, now = at("09:00"), signal?: AbortSignal) =>
+  runAlerts({ db, pool, push, now: () => now, signal });
 
 async function addUser(userId = USER, timeZone = "UTC", tokens = [`${userId}-phone`]) {
   await db.insert(schema.users).values({ id: userId });
@@ -485,4 +485,22 @@ test("a run that loses its lock saves the alert it sent and leaves the rest to t
   const next = fakePush();
   await run(next, at("09:30"));
   expect(next.sent).toHaveLength(3);
+});
+
+test("a run told to stop saves the alert being sent, and the next run sends only the rest", async () => {
+  await addUser();
+  for (const id of [1, 2]) {
+    await addGame(id, ["2027-08-01", "day"]);
+    await addAlert(id, [null, "none"]);
+  }
+  const stop = new AbortController();
+  const push = fakePush(async () => stop.abort(new Error("shutting down")));
+
+  expect(await run(push, at("09:00"), stop.signal)).toEqual({ status: "failed" });
+  expect(push.sent).toHaveLength(1);
+
+  const next = fakePush();
+  await run(next, at("09:30"));
+  expect(next.sent).toHaveLength(1);
+  expect(next.sent[0]!.title).not.toBe(push.sent[0]!.title);
 });

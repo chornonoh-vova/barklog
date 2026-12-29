@@ -89,10 +89,8 @@ services:
     pull_policy: always # see migrate's comment above
     restart: unless-stopped
     init: true
-    # 30s: on SIGTERM the worker awaits task.stop(), which may be waiting out
-    # an in-flight sync page rather than resolving immediately. The default
-    # 10s grace period is enough for the idle case but not for one that lands
-    # mid-page.
+    # On SIGTERM the worker lets the running job finish its current sync page or
+    # alert, for up to 25s (SHUTDOWN_GRACE_MS), and then closes its connections.
     stop_grace_period: 30s
     depends_on:
       migrate:
