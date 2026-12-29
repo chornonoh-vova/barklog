@@ -7,7 +7,7 @@ import {
 import type { SFSymbol } from "sf-symbols-typescript";
 
 import { countStatus } from "@/features/backlog/slots";
-import { statusLabel } from "@/features/game/format";
+import { statusLabel } from "@/features/backlog/status";
 import type { TileColor } from "@/features/profile/settings-icon";
 import { formatLocale, i18n } from "@/lib/i18n/instance";
 

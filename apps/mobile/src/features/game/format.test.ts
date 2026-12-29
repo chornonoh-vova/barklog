@@ -1,4 +1,4 @@
-import { BACKLOG_STATUSES, type DatePrecision } from "@repo/contracts";
+import type { DatePrecision } from "@repo/contracts";
 import { toCalendarDay } from "@repo/release-dates";
 
 import {
@@ -16,7 +16,6 @@ import {
   rowSubtitleSpoken,
   statusButtonLabel,
   statusButtonSymbol,
-  statusLabel,
 } from "@/features/game/format";
 
 import { backlogEntry, PC, PS5, SWITCH } from "@test/fixtures";
@@ -124,21 +123,6 @@ describe("ratingLine", () => {
   });
 });
 
-describe("statusLabel", () => {
-  it("titlecases every status", () => {
-    expect(statusLabel("waiting")).toBe("Waiting");
-    expect(statusLabel("playing")).toBe("Playing");
-    expect(statusLabel("completed")).toBe("Completed");
-    expect(statusLabel("abandoned")).toBe("Abandoned");
-  });
-
-  it("has a label for every status in the enum", () => {
-    for (const status of BACKLOG_STATUSES) {
-      expect(statusLabel(status)).not.toBe("");
-    }
-  });
-});
-
 describe("statusButtonLabel", () => {
   it("prompts to add when the game is untracked", () => {
     expect(statusButtonLabel(null)).toBe("Add to Backlog");
@@ -154,18 +138,8 @@ describe("statusButtonSymbol", () => {
     expect(statusButtonSymbol(null)).toBe("plus");
   });
 
-  it("pins the symbol for each status", () => {
-    expect(statusButtonSymbol("waiting")).toBe("clock");
+  it("shows the current status's symbol when tracked", () => {
     expect(statusButtonSymbol("playing")).toBe("gamecontroller");
-    expect(statusButtonSymbol("completed")).toBe("checkmark.seal");
-    expect(statusButtonSymbol("abandoned")).toBe("xmark.bin");
-  });
-
-  it("gives every status in the enum its own symbol", () => {
-    const symbols = BACKLOG_STATUSES.map((status) => statusButtonSymbol(status));
-
-    expect(new Set(symbols).size).toBe(symbols.length);
-    expect(symbols).not.toContain("plus");
   });
 });
 

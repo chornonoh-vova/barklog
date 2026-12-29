@@ -12,7 +12,7 @@ import type { BacklogStatus } from "@repo/contracts";
 import { PlatformColor, StyleSheet } from "react-native";
 
 import { STATUS_ORDER } from "@/features/backlog/sections";
-import { statusLabel, statusSymbol } from "@/features/game/format";
+import { statusLabel, statusSymbol } from "@/features/backlog/status";
 import type { AlertState } from "@/features/release-alerts/alert-state";
 import { i18n } from "@/lib/i18n/instance";
 

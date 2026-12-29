@@ -16,13 +16,13 @@ import { useTranslation } from "react-i18next";
 import { PlatformColor, StyleSheet } from "react-native";
 
 import { STATUS_ORDER } from "@/features/backlog/sections";
+import { statusLabel } from "@/features/backlog/status";
 import {
   ratingButtonLabel,
   ratingButtonSymbol,
   ratingSpoken,
   statusButtonLabel,
   statusButtonSymbol,
-  statusLabel,
 } from "@/features/game/format";
 import type { AlertState } from "@/features/release-alerts/alert-state";
 import { Brand } from "@/ui/theme";

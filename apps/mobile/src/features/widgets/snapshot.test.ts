@@ -1,6 +1,6 @@
 import { BACKLOG_STATUSES, type BacklogListItemWire, type BacklogStatus } from "@repo/contracts";
 
-import { statusSymbol } from "@/features/game/format";
+import { statusSymbol } from "@/features/backlog/status";
 import {
   deriveSnapshot,
   shelfCoverIds,
