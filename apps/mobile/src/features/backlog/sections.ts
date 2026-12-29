@@ -1,6 +1,6 @@
 import type { BacklogListItemWire, BacklogStatus } from "@repo/contracts";
 
-import { statusLabel } from "@/features/game/format";
+import { statusLabel } from "@/lib/status";
 import { chunk } from "@/ui/columns";
 
 /**

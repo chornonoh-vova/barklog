@@ -16,15 +16,9 @@ import {
 import type { SFSymbol } from "sf-symbols-typescript";
 
 import { currentLanguage, i18n } from "@/lib/i18n/instance";
+import { statusLabel, statusSymbol } from "@/lib/status";
 import { localToday } from "@/lib/today";
 import { unlessMalformed } from "@/lib/unless-malformed";
-
-const STATUS_SYMBOLS: Record<BacklogStatus, SFSymbol> = {
-  waiting: "clock",
-  playing: "gamecontroller",
-  completed: "checkmark.seal",
-  abandoned: "xmark.bin",
-};
 
 const SEPARATOR = " · ";
 
@@ -186,14 +180,6 @@ export function ratingLineSpoken(input: {
     rating: Math.round(input.totalRating),
     ratings: ratingsCount(input.totalRatingCount),
   });
-}
-
-export function statusLabel(status: BacklogStatus): string {
-  return i18n.t(`status.${status}`);
-}
-
-export function statusSymbol(status: BacklogStatus): SFSymbol {
-  return STATUS_SYMBOLS[status];
 }
 
 export function statusButtonLabel(status: BacklogStatus | null): string {

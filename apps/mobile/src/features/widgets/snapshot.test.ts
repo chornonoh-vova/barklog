@@ -1,12 +1,12 @@
 import { BACKLOG_STATUSES, type BacklogListItemWire, type BacklogStatus } from "@repo/contracts";
 
-import { statusSymbol } from "@/features/game/format";
 import {
   deriveSnapshot,
   shelfCoverIds,
   signedOutSnapshot,
   WIDGET_SHELF_SIZE,
 } from "@/features/widgets/snapshot";
+import { statusSymbol } from "@/lib/status";
 import { leaves } from "@test/leaves";
 
 const MASCOT = "file:///group/ExpoWidgets/mascot.png";
