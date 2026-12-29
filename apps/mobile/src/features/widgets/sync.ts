@@ -19,13 +19,15 @@ interface Queue {
   // one on newer data.
   pending: (() => Promise<void>) | null;
   running: boolean;
+  /** The latest push's covers, downloaded or not. */
+  covers: string[];
 }
+
+const newQueue = (): Queue => ({ pending: null, running: false, covers: [] });
 
 const lastPushed = new Map<string, string>();
 // One per account: a clear starts a new one, and a job left in an old one stops.
-let queue: Queue = { pending: null, running: false };
-/** The covers of the current account's latest push, downloaded or not. */
-let wantedCovers: string[] = [];
+let queue = newQueue();
 
 async function drain(own: Queue): Promise<void> {
   if (own.running) return;
@@ -36,6 +38,8 @@ async function drain(own: Queue): Promise<void> {
     own.pending = null;
     try {
       await next();
+      // A job stopped by a clear may have downloaded covers after it.
+      if (own !== queue) pruneCovers(queue.covers);
     } catch {
       // Best-effort: the widget keeps its last snapshot.
     }
@@ -81,15 +85,15 @@ export function pushBacklog({ items }: BacklogListResponse, today: CalendarDay):
 
     const mascot = await ensureMascot();
     if (own !== queue) return;
-    wantedCovers = ids;
+    own.covers = ids;
 
     // First, so its few covers do not wait for the countdown's many.
     const shelfCovers = await syncCovers(shelfIds);
-    if (own !== queue) return pruneCovers(wantedCovers);
+    if (own !== queue) return;
     pushBacklogWidget(deriveSnapshot(items, shelfCovers, mascot));
 
     const countdownCovers = await syncCovers(countdownIds);
-    if (own !== queue) return pruneCovers(wantedCovers);
+    if (own !== queue) return;
     pushCountdownWidget(
       countdownTimeline(items, countdownCovers, mascot, today),
       countdownOptions(items, today),
@@ -101,8 +105,7 @@ export function pushBacklog({ items }: BacklogListResponse, today: CalendarDay):
 /** Sign-out or account switch: forget the last user's games entirely. */
 export function clearWidget(): void {
   queue.pending = null;
-  queue = { pending: null, running: false };
-  wantedCovers = [];
+  queue = newQueue();
 
   schedule(async () => {
     const mascot = await ensureMascot();

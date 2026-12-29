@@ -94,10 +94,8 @@ background fetching with data. A user pull uses its native refresh spinner.
 
 `AuthGate` requests signed-out widgets, cover clearing, recents clearing and
 persisted-cache clearing when the account changes or a signed-out cold start
-finds old device data. Each account has its own widget queue: a clear starts a
-new one, so it neither waits for a running cover download nor can be replaced by
-the next account's push, and the old job stops before it publishes. See
-[ADR-0004](../../adr/0004-account-switch-isolation.md).
+finds old device data. [ADR-0004](../../adr/0004-account-switch-isolation.md)
+describes how a clear stops widget work already running.
 
 ## Evidence and native checks
 

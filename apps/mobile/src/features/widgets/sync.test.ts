@@ -10,6 +10,7 @@ import {
 } from "@/features/widgets/countdown-snapshot";
 import { deriveSnapshot, signedOutSnapshot } from "@/features/widgets/snapshot";
 import { toCalendarDay } from "@repo/release-dates";
+import { deferred } from "@test/deferred";
 import { backlogItem, backlogList, gameSummary } from "@test/fixtures";
 
 /** Module state (last push, queue) lives for the process, so each test loads fresh. */
@@ -170,13 +171,11 @@ describe("a sign-out while covers are downloading", () => {
   /** Account 1's push, held in its first cover download. */
   async function heldPush() {
     const loaded = load();
-    let finish!: () => void;
-    loaded.covers.syncCovers.mockImplementationOnce(
-      () => new Promise((resolve) => (finish = () => resolve({}))),
-    );
+    const download = deferred<Record<string, string>>();
+    loaded.covers.syncCovers.mockReturnValueOnce(download.promise);
     loaded.sync.pushBacklog(backlog(1), TODAY);
     await drained();
-    return { ...loaded, finish };
+    return { ...loaded, finish: () => download.resolve({}) };
   }
 
   it("shows the signed-out widgets at once and publishes nothing more of the old account", async () => {
