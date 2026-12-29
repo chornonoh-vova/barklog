@@ -85,6 +85,28 @@ export function localMinutes(instant: Date | string, timeZone: string): number {
   return Number(hour) * 60 + Number(minute);
 }
 
+export function addDays(day: CalendarDay, days: number): CalendarDay {
+  return utcDay(new Date(Date.parse(day) + days * MS_PER_DAY));
+}
+
+/** The first instant of a day in an IANA zone; throws `RangeError` for an unknown one. */
+export function dayStart(day: CalendarDay, timeZone: string): Date {
+  let start = new Date(day);
+  const correct = () => {
+    const today = localDay(start, timeZone);
+    const minutes = daysBetween(day, today) * 1440 + localMinutes(start, timeZone);
+    start = new Date(start.getTime() - minutes * 60_000);
+  };
+
+  correct();
+  // Again, in case the clocks changed between the two instants.
+  correct();
+  // Still the day before: clocks skip this midnight, and the day starts after the gap.
+  if (localDay(start, timeZone) !== day) correct();
+
+  return start;
+}
+
 /** Whole calendar days from `from` to `to`: positive when `to` is later. */
 export function daysBetween(from: CalendarDay, to: CalendarDay): number {
   return (Date.parse(to) - Date.parse(from)) / MS_PER_DAY;

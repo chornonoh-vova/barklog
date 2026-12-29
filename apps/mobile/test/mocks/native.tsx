@@ -138,6 +138,8 @@ export const expoWidgets = {
     View,
     initial,
     updateSnapshot: jest.fn(),
+    updateTimeline: jest.fn(),
+    setConfigurationParameterEnum: jest.fn(),
   }),
 };
 

@@ -81,6 +81,29 @@
                   }
                 }
               }
+            },
+            {
+              "name": "CountdownWidget",
+              "displayName": "Countdown",
+              "description": "Days until a game in your backlog comes out.",
+              "ios": {
+                "supportedFamilies": ["systemSmall"],
+                "contentMarginsDisabled": true,
+                "initialLayout": "./src/features/widgets/countdown-widget.tsx",
+                "configuration": {
+                  "title": "Game",
+                  "description": "Which game to count down to.",
+                  "parameters": {
+                    "game": {
+                      "title": "Game",
+                      "type": "enum",
+                      "dynamic": true,
+                      "default": "soonest",
+                      "values": [{ "name": "Soonest upcoming", "value": "soonest" }]
+                    }
+                  }
+                }
+              }
             }
           ]
         }

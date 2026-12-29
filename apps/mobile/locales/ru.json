@@ -9,7 +9,13 @@
       "Playing": "Играю",
       "Waiting": "В очереди",
       "Completed": "Пройдено",
-      "Abandoned": "Заброшено"
+      "Abandoned": "Заброшено",
+      "Countdown": "Обратный отсчёт",
+      "Days until a game in your backlog comes out.": "Сколько дней осталось до выхода игры из твоего списка.",
+      "Game Configuration": "Игра",
+      "Game": "Игра",
+      "Which game to count down to.": "Для какой игры показывать отсчёт.",
+      "Soonest upcoming": "Ближайший выход"
     }
   }
 }

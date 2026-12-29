@@ -9,7 +9,13 @@
       "Playing": "Am Spielen",
       "Waiting": "Wartet",
       "Completed": "Durchgespielt",
-      "Abandoned": "Abgebrochen"
+      "Abandoned": "Abgebrochen",
+      "Countdown": "Countdown",
+      "Days until a game in your backlog comes out.": "Tage bis zum Release eines Spiels aus deinem Backlog.",
+      "Game Configuration": "Spiel",
+      "Game": "Spiel",
+      "Which game to count down to.": "Welches Spiel der Countdown zeigt.",
+      "Soonest upcoming": "Nächste Veröffentlichung"
     }
   }
 }

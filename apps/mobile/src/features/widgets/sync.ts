@@ -1,10 +1,20 @@
 import type { BacklogListResponse } from "@repo/contracts";
+import type { CalendarDay } from "@repo/release-dates";
+import type { WidgetConfigurationEnum, WidgetTimelineEntry } from "expo-widgets";
 
 import BacklogWidget from "./backlog-widget";
+import {
+  countdownCoverIds,
+  countdownOptions,
+  countdownTimeline,
+  signedOutCountdown,
+  type CountdownSnapshot,
+} from "./countdown-snapshot";
+import CountdownWidget from "./countdown-widget";
 import { clearCovers, ensureMascot, pruneCovers, syncCovers } from "./covers";
 import { deriveSnapshot, shelfCoverIds, signedOutSnapshot, type WidgetSnapshot } from "./snapshot";
 
-let lastPushed: string | null = null;
+const lastPushed = new Map<string, string>();
 // Latest wins, one at a time: a push started on older data must not land after
 // one on newer data.
 let pending: (() => Promise<void>) | null = null;
@@ -31,19 +41,39 @@ function schedule(job: () => Promise<void>): void {
   void drain();
 }
 
-function push(snapshot: WidgetSnapshot): void {
-  const serialized = JSON.stringify(snapshot);
-  if (serialized === lastPushed) return;
+/** Every push reloads the widget, so an unchanged value is skipped. */
+function pushOnce<T>(target: string, value: T, push: (value: T) => void): void {
+  const serialized = JSON.stringify(value) ?? "";
+  if (serialized === lastPushed.get(target)) return;
 
-  BacklogWidget.updateSnapshot(snapshot);
-  lastPushed = serialized;
+  push(value);
+  lastPushed.set(target, serialized);
 }
 
-export function pushBacklog(data: BacklogListResponse): void {
+function pushBacklogWidget(snapshot: WidgetSnapshot): void {
+  pushOnce("backlog", snapshot, (value) => BacklogWidget.updateSnapshot(value));
+}
+
+function pushCountdownWidget(
+  timeline: WidgetTimelineEntry<CountdownSnapshot>[],
+  options: WidgetConfigurationEnum[] | undefined,
+): void {
+  pushOnce("countdown options", options, (value) =>
+    CountdownWidget.setConfigurationParameterEnum("game", value),
+  );
+  pushOnce("countdown", timeline, (value) => CountdownWidget.updateTimeline(value));
+}
+
+export function pushBacklog(data: BacklogListResponse, today: CalendarDay): void {
   schedule(async () => {
-    const ids = shelfCoverIds(data.items);
+    const { items } = data;
+    const ids = [...new Set([...shelfCoverIds(items), ...countdownCoverIds(items, today)])];
     const [covers, mascot] = await Promise.all([syncCovers(ids), ensureMascot()]);
-    push(deriveSnapshot(data.items, covers, mascot));
+    pushBacklogWidget(deriveSnapshot(items, covers, mascot));
+    pushCountdownWidget(
+      countdownTimeline(items, covers, mascot, today),
+      countdownOptions(items, today),
+    );
     pruneCovers(ids);
   });
 }
@@ -52,6 +82,8 @@ export function pushBacklog(data: BacklogListResponse): void {
 export function clearWidget(): void {
   schedule(async () => {
     clearCovers();
-    push(signedOutSnapshot(await ensureMascot()));
+    const mascot = await ensureMascot();
+    pushBacklogWidget(signedOutSnapshot(mascot));
+    pushCountdownWidget([{ date: new Date(), props: signedOutCountdown(mascot) }], undefined);
   });
 }

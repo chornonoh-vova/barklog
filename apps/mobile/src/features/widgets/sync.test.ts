@@ -3,13 +3,22 @@ import type { BacklogListResponse } from "@repo/contracts";
 import type * as CoversModule from "@/features/widgets/covers";
 import type * as I18n from "@/lib/i18n/instance";
 import type * as SyncModule from "@/features/widgets/sync";
+import {
+  countdownOptions,
+  countdownTimeline,
+  signedOutCountdown,
+} from "@/features/widgets/countdown-snapshot";
 import { deriveSnapshot, signedOutSnapshot } from "@/features/widgets/snapshot";
-import { backlogItem, backlogList } from "@test/fixtures";
+import { toCalendarDay } from "@repo/release-dates";
+import { backlogItem, backlogList, gameSummary } from "@test/fixtures";
 
 /** Module state (last push, queue) lives for the process, so each test loads fresh. */
 type Sync = typeof SyncModule;
 type Covers = jest.Mocked<typeof CoversModule>;
 type Widget = { updateSnapshot: jest.Mock };
+type Countdown = { updateTimeline: jest.Mock; setConfigurationParameterEnum: jest.Mock };
+
+const TODAY = toCalendarDay("2027-06-05");
 
 jest.mock("@/features/widgets/covers", () => ({
   syncCovers: jest.fn(async (ids: string[]) =>
@@ -21,7 +30,7 @@ jest.mock("@/features/widgets/covers", () => ({
 }));
 
 function load() {
-  let loaded!: { sync: Sync; covers: Covers; widget: Widget };
+  let loaded!: { sync: Sync; covers: Covers; widget: Widget; countdown: Countdown };
   jest.isolateModules(() => {
     // A fresh registry has its own i18n instance, not yet set up.
     jest.requireActual<typeof I18n>("@/lib/i18n/instance").initI18n("en");
@@ -29,6 +38,8 @@ function load() {
       sync: jest.requireActual<Sync>("@/features/widgets/sync"),
       covers: jest.requireMock<Covers>("@/features/widgets/covers"),
       widget: jest.requireActual<{ default: Widget }>("@/features/widgets/backlog-widget").default,
+      countdown: jest.requireActual<{ default: Countdown }>("@/features/widgets/countdown-widget")
+        .default,
     };
   });
   return loaded;
@@ -47,7 +58,7 @@ describe("pushBacklog", () => {
   it("pushes the backlog with its covers and mascot, then prunes old covers", async () => {
     const { sync, covers: files, widget } = load();
 
-    sync.pushBacklog(backlog(1, 2));
+    sync.pushBacklog(backlog(1, 2), TODAY);
     await drained();
 
     expect(files.syncCovers).toHaveBeenCalledWith(["cover1", "cover2"]);
@@ -64,9 +75,9 @@ describe("pushBacklog", () => {
   it("skips a push identical to the last one", async () => {
     const { sync, widget } = load();
 
-    sync.pushBacklog(backlog(1));
+    sync.pushBacklog(backlog(1), TODAY);
     await drained();
-    sync.pushBacklog(backlog(1));
+    sync.pushBacklog(backlog(1), TODAY);
     await drained();
 
     expect(widget.updateSnapshot).toHaveBeenCalledTimes(1);
@@ -82,9 +93,9 @@ describe("pushBacklog", () => {
         }),
     );
 
-    sync.pushBacklog(backlog(1));
-    sync.pushBacklog(backlog(2));
-    sync.pushBacklog(backlog(3));
+    sync.pushBacklog(backlog(1), TODAY);
+    sync.pushBacklog(backlog(2), TODAY);
+    sync.pushBacklog(backlog(3), TODAY);
     await drained();
     expect(widget.updateSnapshot).not.toHaveBeenCalled();
 
@@ -102,11 +113,11 @@ describe("pushBacklog", () => {
     const { sync, covers: files, widget } = load();
     files.syncCovers.mockRejectedValueOnce(new Error("disk full"));
 
-    sync.pushBacklog(backlog(1));
+    sync.pushBacklog(backlog(1), TODAY);
     await drained();
     expect(widget.updateSnapshot).not.toHaveBeenCalled();
 
-    sync.pushBacklog(backlog(1));
+    sync.pushBacklog(backlog(1), TODAY);
     await drained();
     expect(widget.updateSnapshot).toHaveBeenCalledTimes(1);
   });
@@ -115,7 +126,7 @@ describe("pushBacklog", () => {
 describe("clearWidget", () => {
   it("forgets the last user's games and covers", async () => {
     const { sync, covers: files, widget } = load();
-    sync.pushBacklog(backlog(1));
+    sync.pushBacklog(backlog(1), TODAY);
     await drained();
 
     sync.clearWidget();
@@ -128,13 +139,73 @@ describe("clearWidget", () => {
   it("lets the same backlog push again after a sign-out", async () => {
     const { sync, widget } = load();
 
-    sync.pushBacklog(backlog(1));
+    sync.pushBacklog(backlog(1), TODAY);
     await drained();
     sync.clearWidget();
     await drained();
-    sync.pushBacklog(backlog(1));
+    sync.pushBacklog(backlog(1), TODAY);
     await drained();
 
     expect(widget.updateSnapshot).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("the countdown widget", () => {
+  const upcoming = (id: number) =>
+    backlogItem(id, "waiting", {
+      game: {
+        ...gameSummary({ id, firstReleaseDate: "2027-06-20T00:00:00.000Z" }),
+        platformReleases: [],
+      },
+    });
+  // Five waiting games: the last is on no shelf of the backlog widget.
+  const data = backlogList(...[1, 2, 3, 4, 5].map(upcoming));
+
+  it("gets its timeline, its picker options and the covers it alone needs", async () => {
+    const { sync, covers: files, countdown } = load();
+
+    sync.pushBacklog(data, TODAY);
+    await drained();
+
+    expect(countdown.updateTimeline).toHaveBeenCalledWith(
+      countdownTimeline(data.items, covers([1, 2, 3, 4, 5]), "file:///mascot.png", TODAY),
+    );
+    expect(countdown.setConfigurationParameterEnum).toHaveBeenCalledWith(
+      "game",
+      countdownOptions(data.items, TODAY),
+    );
+    const kept = files.pruneCovers.mock.calls[0]![0];
+    expect([...kept].sort()).toEqual(["cover1", "cover2", "cover3", "cover4", "cover5"]);
+  });
+
+  it("is pushed again on a new day, but not for the same data on the same day", async () => {
+    const { sync, widget, countdown } = load();
+
+    sync.pushBacklog(data, TODAY);
+    await drained();
+    sync.pushBacklog(data, TODAY);
+    await drained();
+    expect(countdown.updateTimeline).toHaveBeenCalledTimes(1);
+
+    sync.pushBacklog(data, toCalendarDay("2027-06-06"));
+    await drained();
+    expect(countdown.updateTimeline).toHaveBeenCalledTimes(2);
+    expect(countdown.setConfigurationParameterEnum).toHaveBeenCalledTimes(1);
+    expect(widget.updateSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets the last user's games and options", async () => {
+    const { sync, countdown } = load();
+    sync.pushBacklog(data, TODAY);
+    await drained();
+
+    sync.clearWidget();
+    await drained();
+
+    const [entries] = countdown.updateTimeline.mock.lastCall!;
+    expect(entries.map((entry: { props: unknown }) => entry.props)).toEqual([
+      signedOutCountdown("file:///mascot.png"),
+    ]);
+    expect(countdown.setConfigurationParameterEnum).toHaveBeenLastCalledWith("game", undefined);
   });
 });
