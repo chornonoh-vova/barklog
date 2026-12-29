@@ -48,4 +48,4 @@ All 19 existing [implementation plans](superpowers/plans) are retired records. O
 
 ## Follow-up limits
 
-The [ADR index](adr/README.md) collects the current unresolved guarantees and documented limitations: sync cleanup, account-switch widget work, deleted-account recreation, capped backlog views, extraction freshness, build-tool version drift, share dismissal verification and release-alert delivery limits. Keep those visible rather than rewriting documentation to imply they are solved.
+The [ADR index](adr/README.md) collects any unresolved guarantees and the documented limitations: capped backlog views, extraction freshness, build-tool version drift, share dismissal verification and release-alert delivery limits. Keep those visible rather than rewriting documentation to imply they are solved.

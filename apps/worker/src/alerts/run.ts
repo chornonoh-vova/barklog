@@ -50,11 +50,11 @@ export type AlertRunResult =
 
 export async function runAlerts(deps: AlertDeps): Promise<AlertRunResult> {
   try {
-    const run = await withAdvisoryLock(deps.pool, ALERTS_LOCK_KEY, async () => {
+    const run = await withAdvisoryLock(deps.pool, ALERTS_LOCK_KEY, async (signal) => {
       await checkReceipts(deps).catch((error: unknown) => {
         log.error("Checking push receipts failed: {message}", { message: messageOf(error) });
       });
-      return notifyDueUsers(deps);
+      return notifyDueUsers(deps, signal);
     });
 
     if (!run.locked) {
@@ -72,12 +72,13 @@ export async function runAlerts(deps: AlertDeps): Promise<AlertRunResult> {
   }
 }
 
-async function notifyDueUsers(deps: AlertDeps): Promise<AlertCounts> {
+async function notifyDueUsers(deps: AlertDeps, signal: AbortSignal): Promise<AlertCounts> {
   const counts: AlertCounts = { due: 0, sent: 0, failed: 0 };
 
   for (const user of await listAlertUsers(deps.db)) {
+    signal.throwIfAborted();
     try {
-      await notifyUser(deps, user, counts);
+      await notifyUser(deps, user, counts, signal);
     } catch (error) {
       log.error("Release alerts for {userId} failed: {message}", {
         userId: user.userId,
@@ -86,10 +87,16 @@ async function notifyDueUsers(deps: AlertDeps): Promise<AlertCounts> {
     }
   }
 
+  signal.throwIfAborted();
   return counts;
 }
 
-async function notifyUser(deps: AlertDeps, user: AlertUser, counts: AlertCounts): Promise<void> {
+async function notifyUser(
+  deps: AlertDeps,
+  user: AlertUser,
+  counts: AlertCounts,
+  signal: AbortSignal,
+): Promise<void> {
   const { db, now } = deps;
   const { userId } = user;
 
@@ -105,6 +112,9 @@ async function notifyUser(deps: AlertDeps, user: AlertUser, counts: AlertCounts)
   let allAccepted = true;
 
   for (const alert of alerts) {
+    // Not marked as run for the day, so the next run does the rest.
+    if (signal.aborted) return;
+
     const state = alertState(alert);
     const { date, platforms } = alertRelease(alert.releases, alert.platforms);
     const { notification: kind, next } = evaluateAlert(state, date, due.today);

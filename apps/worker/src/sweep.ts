@@ -27,12 +27,16 @@ export interface SweepDeps {
  * Deleting ids we do not mirror is a harmless no-op, and each page caps the
  * `IN` list at `PAGE_SIZE`, so the statement never grows unbounded.
  */
-export async function sweepEroticScreenshots(deps: SweepDeps): Promise<number> {
+export async function sweepEroticScreenshots(
+  deps: SweepDeps,
+  signal: AbortSignal,
+): Promise<number> {
   let afterId = 0;
   let deleted = 0;
   let pages = 0;
 
   for (;;) {
+    signal.throwIfAborted();
     const raw = await deps.igdb.eroticGameIds({ afterId });
     if (raw.length === 0) break;
 

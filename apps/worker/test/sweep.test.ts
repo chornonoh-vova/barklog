@@ -5,6 +5,7 @@ import { afterAll, beforeEach, expect, inject, test } from "vitest";
 
 import { sweepEroticScreenshots } from "../src/sweep.js";
 
+const { signal } = new AbortController();
 const { db, close } = createDb(inject("databaseUrl"));
 
 /** Returns `{ id }` rows the way IGDB's `fields id;` response does. */
@@ -48,7 +49,7 @@ afterAll(async () => {
 test("screenshots of an erotic-tagged game are deleted", async () => {
   await seedGame(700, ["scdirty1", "scdirty2"]);
 
-  const removed = await sweepEroticScreenshots({ db, igdb: stubIgdb([[700]]) });
+  const removed = await sweepEroticScreenshots({ db, igdb: stubIgdb([[700]]) }, signal);
 
   expect(await shotsFor(700)).toEqual([]);
   expect(removed).toBe(2);
@@ -58,7 +59,7 @@ test("screenshots of every other game are left alone", async () => {
   await seedGame(700, ["scdirty"]);
   await seedGame(1942, ["scclean"]);
 
-  await sweepEroticScreenshots({ db, igdb: stubIgdb([[700]]) });
+  await sweepEroticScreenshots({ db, igdb: stubIgdb([[700]]) }, signal);
 
   expect(await shotsFor(1942)).toEqual([{ gameId: 1942, imageId: "scclean" }]);
 });
@@ -66,7 +67,7 @@ test("screenshots of every other game are left alone", async () => {
 test("an erotic id we do not mirror is a no-op rather than an error", async () => {
   await seedGame(1942, ["scclean"]);
 
-  const removed = await sweepEroticScreenshots({ db, igdb: stubIgdb([[999999]]) });
+  const removed = await sweepEroticScreenshots({ db, igdb: stubIgdb([[999999]]) }, signal);
 
   expect(removed).toBe(0);
   expect(await shotsFor(1942)).toHaveLength(1);
@@ -80,7 +81,7 @@ test("the game row, its cover and its backlog entries survive the sweep", async 
     .insert(schema.backlogEntries)
     .values({ userId: "user_clerk_1", gameId: 700, status: "playing", rating: 8 });
 
-  await sweepEroticScreenshots({ db, igdb: stubIgdb([[700]]) });
+  await sweepEroticScreenshots({ db, igdb: stubIgdb([[700]]) }, signal);
 
   expect(await db.select().from(schema.games)).toMatchObject([
     { id: 700, coverImageId: "co700", summary: "A summary." },
@@ -94,7 +95,7 @@ test("a full page is followed by a request keyed past the highest id seen", asyn
   const full = Array.from({ length: PAGE_SIZE }, (_, i) => i + 1);
   const igdb = stubIgdb([full, [PAGE_SIZE + 1]]);
 
-  await sweepEroticScreenshots({ db, igdb });
+  await sweepEroticScreenshots({ db, igdb }, signal);
 
   expect(igdb.calls).toEqual([{ afterId: 0 }, { afterId: PAGE_SIZE }]);
 });
@@ -102,7 +103,7 @@ test("a full page is followed by a request keyed past the highest id seen", asyn
 test("a short page ends the sweep without another request", async () => {
   const igdb = stubIgdb([[700, 701]]);
 
-  await sweepEroticScreenshots({ db, igdb });
+  await sweepEroticScreenshots({ db, igdb }, signal);
 
   expect(igdb.calls).toEqual([{ afterId: 0 }]);
 });
@@ -111,7 +112,7 @@ test("an empty first page ends the sweep having deleted nothing", async () => {
   await seedGame(1942, ["scclean"]);
   const igdb = stubIgdb([[]]);
 
-  expect(await sweepEroticScreenshots({ db, igdb })).toBe(0);
+  expect(await sweepEroticScreenshots({ db, igdb }, signal)).toBe(0);
   expect(igdb.calls).toHaveLength(1);
   expect(await shotsFor(1942)).toHaveLength(1);
 });
@@ -119,8 +120,8 @@ test("an empty first page ends the sweep having deleted nothing", async () => {
 test("sweeping twice deletes nothing the second time", async () => {
   await seedGame(700, ["scdirty"]);
 
-  await sweepEroticScreenshots({ db, igdb: stubIgdb([[700]]) });
-  const second = await sweepEroticScreenshots({ db, igdb: stubIgdb([[700]]) });
+  await sweepEroticScreenshots({ db, igdb: stubIgdb([[700]]) }, signal);
+  const second = await sweepEroticScreenshots({ db, igdb: stubIgdb([[700]]) }, signal);
 
   expect(second).toBe(0);
 });

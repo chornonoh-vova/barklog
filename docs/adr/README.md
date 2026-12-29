@@ -16,13 +16,6 @@ Records 0001–0008 were backfilled on 2026-10-28 from the current implementatio
 | [0010](0010-release-date-state-functions.md)        | Define release-date state once, as tested pure functions (partially implemented) |
 | [0011](0011-shared-translations-package.md)         | Keep user-facing translations in one shared package (partially implemented)      |
 
-## Unresolved guarantees
-
-- **Account switch:** ADR-0004 records the intended isolation rule and the current widget queue gap. It does not select a new coordination design or claim stale work is already suppressed everywhere.
-- **Sync cleanup:** ADR-0001 records uncovered startup and unlock failure paths. It does not select a new owner for the run lifetime or claim every acquired connection is already released on failure.
-
-These are code-path findings from inspection, not reproduced runtime failures. A future change should establish failing regression tests before changing the implementation.
-
 ## Documented limits
 
 - [ADR-0003](0003-derived-device-backlog.md): device views derive from a list capped at 5,000 entries, although writes do not enforce that total-entry cap.

@@ -11,8 +11,9 @@ import { recordingSink } from "@repo/logging/testing";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, inject, test } from "vitest";
 
-import { runAlerts } from "../src/alerts/run.js";
+import { ALERTS_LOCK_KEY, runAlerts } from "../src/alerts/run.js";
 import { fakePush, rateLimited, unregistered } from "./fake-push.js";
+import { killLockHolder } from "./kill-lock.js";
 
 const { db, pool, close } = createDb(inject("databaseUrl"));
 
@@ -465,4 +466,23 @@ describe("two instances", () => {
 
     expect(push.sent).toHaveLength(1);
   });
+});
+
+test("a run that loses its lock saves the alert it sent and leaves the rest to the next run", async () => {
+  await addUser();
+  await addUser("user_2");
+  for (const id of [1, 2]) {
+    await addGame(id, ["2027-08-01", "day"]);
+    await addAlert(id, [null, "none"]);
+    await addAlert(id, [null, "none"], { userId: "user_2" });
+  }
+  const interrupted = fakePush(() => killLockHolder(pool, ALERTS_LOCK_KEY));
+
+  expect(await run(interrupted)).toEqual({ status: "failed" });
+  expect(interrupted.sent).toHaveLength(1);
+  expect(await ranOn()).toBeNull();
+
+  const next = fakePush();
+  await run(next, at("09:30"));
+  expect(next.sent).toHaveLength(3);
 });
