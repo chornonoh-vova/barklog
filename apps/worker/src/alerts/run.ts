@@ -54,7 +54,7 @@ export async function runAlerts(deps: AlertDeps): Promise<AlertRunResult> {
       await checkReceipts(deps).catch((error: unknown) => {
         log.error("Checking push receipts failed: {message}", { message: messageOf(error) });
       });
-      return notifyDueUsers(deps, signal);
+      return notifyDueUsers({ ...deps, signal });
     });
 
     if (!run.locked) {
@@ -72,13 +72,15 @@ export async function runAlerts(deps: AlertDeps): Promise<AlertRunResult> {
   }
 }
 
-async function notifyDueUsers(deps: AlertDeps, signal: AbortSignal): Promise<AlertCounts> {
+type RunDeps = AlertDeps & { signal: AbortSignal };
+
+async function notifyDueUsers(deps: RunDeps): Promise<AlertCounts> {
   const counts: AlertCounts = { due: 0, sent: 0, failed: 0 };
 
   for (const user of await listAlertUsers(deps.db)) {
-    signal.throwIfAborted();
+    deps.signal.throwIfAborted();
     try {
-      await notifyUser(deps, user, counts, signal);
+      await notifyUser(deps, user, counts);
     } catch (error) {
       log.error("Release alerts for {userId} failed: {message}", {
         userId: user.userId,
@@ -87,17 +89,12 @@ async function notifyDueUsers(deps: AlertDeps, signal: AbortSignal): Promise<Ale
     }
   }
 
-  signal.throwIfAborted();
+  deps.signal.throwIfAborted();
   return counts;
 }
 
-async function notifyUser(
-  deps: AlertDeps,
-  user: AlertUser,
-  counts: AlertCounts,
-  signal: AbortSignal,
-): Promise<void> {
-  const { db, now } = deps;
+async function notifyUser(deps: RunDeps, user: AlertUser, counts: AlertCounts): Promise<void> {
+  const { db, now, signal } = deps;
   const { userId } = user;
 
   // The clock is read per user, so a long run never sends after a window ends.

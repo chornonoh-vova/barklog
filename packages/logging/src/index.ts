@@ -20,6 +20,9 @@ export const LOG_LEVELS = [
 
 export type { LogLevel };
 
+/** Packages that log for whichever service uses them. */
+const SHARED_CATEGORIES = ["cache", "db"];
+
 export interface LoggingOptions {
   service: string;
   level: LogLevel;
@@ -36,7 +39,11 @@ export async function configureLogging(options: LoggingOptions): Promise<void> {
     contextLocalStorage: new AsyncLocalStorage(),
     sinks: { out: options.sink ?? getConsoleSink({ formatter: jsonLinesFormatter }) },
     loggers: [
-      { category: [options.service], sinks: ["out"], lowestLevel: options.level },
+      ...[options.service, ...SHARED_CATEGORIES].map((category) => ({
+        category: [category],
+        sinks: ["out" as const],
+        lowestLevel: options.level,
+      })),
       { category: ["logtape", "meta"], sinks: ["out"], lowestLevel: "warning" },
     ],
   });

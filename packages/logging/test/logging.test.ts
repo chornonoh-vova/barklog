@@ -47,6 +47,12 @@ test("an implicit context reaches every record inside it", () => {
   ]);
 });
 
+test.each(["cache", "db"])("records of the shared %s package are sunk", (category) => {
+  getLogger([category]).warning("Lost a connection.");
+
+  expect(logs.records).toHaveLength(1);
+});
+
 test("records outside the configured service are not sunk", () => {
   getLogger(["somebody-else"]).error("Not ours.");
 

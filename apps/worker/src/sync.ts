@@ -42,7 +42,7 @@ export async function syncAll(
   options: { full?: boolean } = {},
 ): Promise<SyncResult> {
   const run = await withAdvisoryLock(deps.pool, SYNC_LOCK_KEY, (signal) =>
-    runSync(deps, options, signal),
+    runSync(deps, { ...options, signal }),
   );
 
   if (!run.locked) {
@@ -54,8 +54,7 @@ export async function syncAll(
 
 async function runSync(
   deps: SyncDeps,
-  options: { full?: boolean },
-  signal: AbortSignal,
+  options: { full?: boolean; signal: AbortSignal },
 ): Promise<SyncResult> {
   const runId = await startRun(deps.db);
 
@@ -69,7 +68,7 @@ async function runSync(
       let newestUpdatedAt: Date | null = null;
 
       for (;;) {
-        signal.throwIfAborted();
+        options.signal.throwIfAborted();
         const raw = await deps.igdb.gamesPage({ since, afterId });
         if (raw.length === 0) break;
 
@@ -92,7 +91,7 @@ async function runSync(
 
       // After the pages, and inside the try: a sweep that fails must fail the
       // run rather than leave screenshots served with a success recorded.
-      counts.eroticScreenshotsRemoved = await sweepEroticScreenshots(deps, signal);
+      counts.eroticScreenshotsRemoved = await sweepEroticScreenshots(deps, options.signal);
 
       // `since` is the stored watermark minus the overlap; add it back, or the
       // watermark drifts backwards on every empty run.

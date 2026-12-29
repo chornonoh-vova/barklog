@@ -38,6 +38,18 @@ function stubIgdb(pages: unknown[][], eroticIds: number[] = []) {
   };
 }
 
+/** Two pages; `interrupt` runs while the first is being fetched. */
+function interruptedIgdb(interrupt: () => unknown) {
+  const full = Array.from({ length: PAGE_SIZE }, (_, i) => game(i + 1, 1755000000));
+  const igdb = stubIgdb([full, [game(9000, 1755000000)]]);
+  const { gamesPage } = igdb;
+  igdb.gamesPage = async (options) => {
+    if (igdb.calls.length === 0) await interrupt();
+    return gamesPage(options);
+  };
+  return igdb;
+}
+
 function stubCache() {
   const incremented: string[] = [];
   return {
@@ -268,14 +280,8 @@ test("a failing sweep does not bump search:ver", async () => {
 });
 
 test("a sync that loses its lock stops before the next page and records the failure", async () => {
-  const full = Array.from({ length: PAGE_SIZE }, (_, i) => game(i + 1, 1755000000));
-  const igdb = stubIgdb([full, [game(9000, 1755000000)]]);
+  const igdb = interruptedIgdb(() => killLockHolder(pool, SYNC_LOCK_KEY));
   const cache = stubCache();
-  const { gamesPage } = igdb;
-  igdb.gamesPage = async (options) => {
-    if (igdb.calls.length === 0) await killLockHolder(pool, SYNC_LOCK_KEY);
-    return gamesPage(options);
-  };
 
   expect(await syncAll({ db, pool, cache, igdb })).toMatchObject({ status: "failed" });
 
