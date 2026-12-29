@@ -738,7 +738,7 @@ Vague dates show "2027" / "Q3 2027" (no day count). All of it is rendered from
   with an alert on specific platforms uses `alertReleaseDate`.
 - States (artwork on the left, as in the backlog widget):
   - countdown: "12 days" (precise) or "Q3 2027" (vague);
-  - release day: "Release day 🎉" with the mascot;
+  - release day: "Release day 🎉";
   - after release: "Released already, let's play it 🎮" (precise dates only; a
     picked vague game whose placeholder passed keeps its vague label);
   - picked game no longer in the backlog / nothing upcoming: "Pick an upcoming

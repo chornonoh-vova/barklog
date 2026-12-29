@@ -177,7 +177,7 @@ widget is small only. See the
 - [ ] **Countdown, overnight:** note the days left, leave the app closed past
       midnight, and check that the number went down by one.
 - [ ] **Countdown, states:** a dated game ("12 days"), a vague one ("Q3 2027"),
-      release day with the mascot, "Released already" the day after, and "Pick an
+      release day, "Released already" the day after, and "Pick an
       upcoming game". Moving the device's date forward shows the later ones.
 - [ ] **Countdown, appearance:** every state in light, dark, tinted and clear,
       and in StandBy, with long titles and in all five languages.

@@ -28,7 +28,7 @@ export function WidgetMock({
   const column = (medium - PADDING * 2 - GAP * (SHELF - 1)) / SHELF;
   const shelf = covers.slice(0, SHELF);
   const first = covers[0];
-  const countdownCoverWidth = Math.round(small * 0.42);
+  const countdownCoverWidth = Math.round(small * 0.46);
   const smallCoverHeight = small - PADDING * 2 - HEADER - GAP;
   const smallCoverWidth = Math.round(Math.min(smallCoverHeight * COVER_ASPECT, small * 0.5));
 

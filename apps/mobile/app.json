@@ -38,6 +38,7 @@
         }
       ],
       "./plugins/with-unique-group-file-references",
+      "./plugins/with-named-countdown-default",
       [
         "expo-sharing",
         {

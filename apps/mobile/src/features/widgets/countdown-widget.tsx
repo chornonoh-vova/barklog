@@ -41,14 +41,15 @@ const CountdownWidgetView = (
       ? [widgetAccentedRenderingMode("accentedDesaturated")]
       : [];
 
-  const picked = environment.configuration?.game || "soonest";
-  const game = props.games[picked === "soonest" ? props.soonest : picked];
+  // Anything but a game id is the default, in whatever language it was saved.
+  const picked = environment.configuration?.game ?? "";
+  const game = props.games[Number(picked) > 0 ? picked : props.soonest];
 
   // Clipped before framing: a larger frame would leave the corners square.
   const artwork = [
     aspectRatio({ ratio: 3 / 4, contentMode: "fit" }),
     clipShape("roundedRectangle", 8),
-    frame({ maxWidth: 66 }),
+    frame({ maxWidth: 76, alignment: "leading" }),
     layoutPriority(1),
   ];
 
@@ -62,24 +63,23 @@ const CountdownWidgetView = (
     </ZStack>
   );
 
-  const mascot = (height: number) =>
-    props.mascot === "" ? null : (
-      <Image
-        uiImage={props.mascot}
-        modifiers={[
-          resizable(),
-          ...accented,
-          aspectRatio({ ratio: 1, contentMode: "fit" }),
-          frame({ maxHeight: height }),
-        ]}
-      />
-    );
-
   if (game === undefined) {
     return (
       <VStack alignment="leading" spacing={8} modifiers={[...root, widgetURL(props.appUrl)]}>
         {/* Without a mascot this doubles as the system's placeholder, so it keeps the layout. */}
-        {mascot(64) ?? emptyArtwork}
+        {props.mascot === "" ? (
+          emptyArtwork
+        ) : (
+          <Image
+            uiImage={props.mascot}
+            modifiers={[
+              resizable(),
+              ...accented,
+              aspectRatio({ ratio: 1, contentMode: "fit" }),
+              frame({ maxHeight: 64 }),
+            ]}
+          />
+        )}
         <Text
           modifiers={[font({ textStyle: "caption", weight: "semibold" }), secondary, lineLimit(3)]}
         >
@@ -97,26 +97,20 @@ const CountdownWidgetView = (
         ) : (
           <Image uiImage={game.cover} modifiers={[resizable(), ...accented, ...artwork]} />
         )}
-        <VStack
-          alignment="leading"
-          spacing={4}
-          modifiers={[frame({ maxWidth: FILL, alignment: "leading" })]}
+        <Text
+          modifiers={[
+            font({ textStyle: "caption", weight: "semibold" }),
+            lineLimit(5),
+            frame({ maxWidth: FILL, alignment: "leading" }),
+          ]}
         >
-          <Text
-            modifiers={[
-              font({ textStyle: "caption", weight: "semibold" }),
-              lineLimit(game.state === "releaseDay" ? 2 : 5),
-            ]}
-          >
-            {game.name}
-          </Text>
-          {game.state === "releaseDay" ? mascot(44) : null}
-        </VStack>
+          {game.name}
+        </Text>
       </HStack>
       <Spacer minLength={0} />
       <Text
         modifiers={[
-          font({ textStyle: game.state === "released" ? "caption" : "headline", weight: "bold" }),
+          font({ textStyle: game.released ? "caption" : "headline", weight: "bold" }),
           lineLimit(2),
           minimumScaleFactor(0.8),
         ]}

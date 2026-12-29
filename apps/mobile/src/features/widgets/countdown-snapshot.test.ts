@@ -50,11 +50,11 @@ describe("countdownTimeline", () => {
       "2027-06-07T04:00:00.000Z",
       "2027-06-08T04:00:00.000Z",
     ]);
-    expect(entries.map(({ props }) => [props.games[1]?.state, props.games[1]?.label])).toEqual([
-      ["waiting", "2 days"],
-      ["waiting", "1 day"],
-      ["releaseDay", "Release day 🎉"],
-      ["released", "Released already, let's play it 🎮"],
+    expect(entries.map(({ props }) => [props.games[1]?.released, props.games[1]?.label])).toEqual([
+      [false, "2 days"],
+      [false, "1 day"],
+      [false, "Release day 🎉"],
+      [true, "Released already, let's play it 🎮"],
     ]);
   });
 
@@ -90,7 +90,10 @@ describe("countdownTimeline", () => {
     ];
 
     expect(labels([out], 1)[0]).toBe("1 day");
-    expect(countdownOptions([out], TODAY).map(({ value }) => value)).toEqual(["soonest", "1"]);
+    expect(countdownOptions([out], TODAY).map(({ value }) => value)).toEqual([
+      "Soonest upcoming",
+      "1",
+    ]);
   });
 
   it("moves the soonest game on once it is out", () => {
@@ -168,7 +171,7 @@ describe("countdownOptions", () => {
     ];
 
     expect(countdownOptions(items, TODAY)).toEqual([
-      { name: "Soonest upcoming", value: "soonest" },
+      { name: "Soonest upcoming", value: "Soonest upcoming" },
       { name: "Game 3", value: "3", subtitle: "5 June 2027" },
       { name: "Game 1", value: "1", subtitle: "1 August 2027" },
       { name: "Game 2", value: "2", subtitle: "Q3 2027" },
