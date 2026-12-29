@@ -403,14 +403,14 @@ importers:
         specifier: workspace:*
         version: link:../../packages/release-dates
       '@tanstack/query-async-storage-persister':
-        specifier: ^5.108.9
-        version: 5.108.9
+        specifier: ^5.108.10
+        version: 5.108.10
       '@tanstack/react-query':
-        specifier: ^5.108.9
-        version: 5.108.9(@types/react@19.3.0)(react@19.3.0)
+        specifier: ^5.108.10
+        version: 5.108.10(@types/react@19.3.0)(react@19.3.0)
       '@tanstack/react-query-persist-client':
-        specifier: ^5.108.9
-        version: 5.108.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@19.3.0))(@types/react@19.3.0)(react@19.3.0)
+        specifier: ^5.108.10
+        version: 5.108.10(@tanstack/react-query@5.108.10(@types/react@19.3.0)(react@19.3.0))(@types/react@19.3.0)(react@19.3.0)
       expo:
         specifier: ~58.1.4
         version: 58.1.4(@babel/core@7.29.7(supports-color@8.1.1))(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(expo-widgets@58.0.34)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
@@ -487,8 +487,8 @@ importers:
         specifier: ~58.0.34
         version: 58.0.34(@babel/core@7.29.7(supports-color@8.1.1))(expo@58.1.4)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.3(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       i18next:
-        specifier: ^27.2.16
-        version: 27.2.16(typescript@6.0.3)
+        specifier: ^27.2.17
+        version: 27.2.17(typescript@6.0.3)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -496,8 +496,8 @@ importers:
         specifier: 19.3.0
         version: 19.3.0(react@19.3.0)
       react-i18next:
-        specifier: ^18.0.4
-        version: 18.0.4(@types/react@19.3.0)(i18next@27.2.16(typescript@6.0.3))(react@19.3.0)(typescript@6.0.3)
+        specifier: ^18.0.5
+        version: 18.0.5(@types/react@19.3.0)(i18next@27.2.17(typescript@6.0.3))(react@19.3.0)(typescript@6.0.3)
       react-native:
         specifier: 0.88.2
         version: 0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
@@ -756,8 +756,8 @@ importers:
         specifier: workspace:*
         version: link:../release-dates
       i18next:
-        specifier: ^27.2.16
-        version: 27.2.16(typescript@6.0.3)
+        specifier: ^27.2.17
+        version: 27.2.17(typescript@6.0.3)
     devDependencies:
       '@repo/contracts':
         specifier: workspace:*
@@ -3737,8 +3737,11 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tanstack/query-async-storage-persister@5.108.9':
-    resolution: {integrity: sha512-inZ8QURl+Q1FzHegJt5yZioaRD+sycEcswEutyPkGZRsHzUnunHFhJPdh7qBwZc23J6S/kdkMSlu7ZdhY1jO4g==}
+  '@tanstack/query-async-storage-persister@5.108.10':
+    resolution: {integrity: sha512-6C7orU1jYaklhMc2sbIkf8N4nrXzNIKDNAu7cW6Ss5kVohuVmSV74jM8040us3nC8II0S5ui6j3ttQrcQnt1NQ==}
+
+  '@tanstack/query-core@5.108.10':
+    resolution: {integrity: sha512-/zvNRtTcdAwooC1zwUYbKBGS+/hEb2cBDqYK7fNjVIa4MiNlURN6LL4Eagb3ZQexJoIGcgSq8j2rW4SyFMFGEg==}
 
   '@tanstack/query-core@5.108.8':
     resolution: {integrity: sha512-oApytzRNEEVTo+dA+a0vWyhFyQ5ohCo/4en6mSbm6pAdfB1jt2UAlIndfQXdaIyiup9RC8c5kd7UoRzQqQWUkQ==}
@@ -3746,21 +3749,21 @@ packages:
   '@tanstack/query-core@5.108.9':
     resolution: {integrity: sha512-ymbA7PTXmWQPAxCnw6FyOzsQuUQih6RbA0SE3hUIVitjIbgR0uni2RBg/hmCs5TiPJlQTidtDfwK6DRUrb7zRw==}
 
-  '@tanstack/query-persist-client-core@5.108.9':
-    resolution: {integrity: sha512-Jisf2JSieMTdghHZzDa1oopvp64GQxbEQWZG3t0x3yQsl0SjcdtwaUVl/LL0Dqqf7styLDrHjur4g6++F3Ma4g==}
+  '@tanstack/query-persist-client-core@5.108.10':
+    resolution: {integrity: sha512-5eJITusKAbLCZoL2cxMtbMXB+S8Lu3SmarKf2JFexV6P9dXqE8C42Z8mF7AorfyBcjA6Hok7Q07jS3HvaJ+CuA==}
 
-  '@tanstack/react-query-persist-client@5.108.9':
-    resolution: {integrity: sha512-rwemiMTfwpojkgYEzWct8ApzdR6asla+L+t8Ui/ZBARWPk5Yf5Mvkfqsp7FBC2lqGsBUrmRufAMTSe2YyoATbg==}
+  '@tanstack/react-query-persist-client@5.108.10':
+    resolution: {integrity: sha512-lfjsg7VdzVoJRROSjVjKWngmAzAftYyXFOk6ZEjOA/T0TDCdzh2MziyrBZKUGxz1L7x6/CEgKlNtalblG9QCJg==}
     peerDependencies:
-      '@tanstack/react-query': ^5.108.9
+      '@tanstack/react-query': ^5.108.10
       '@types/react': ^18 || ^19
       react: ^18 || ^19
     peerDependenciesMeta:
       '@types/react':
         optional: true
 
-  '@tanstack/react-query@5.108.9':
-    resolution: {integrity: sha512-YXyY8FDAJhBCoHvvHjbNCHsjIOgUMNMMmzrV+SMGzkMrLtxFOgPP7C0bvtEOQhYFmNqWVQa07xf93IbaX8aiww==}
+  '@tanstack/react-query@5.108.10':
+    resolution: {integrity: sha512-HkZpBMJxoi8ueAC2Zyz3QjcOIB6I0S6F2fkF07tH4M0SigD84rr+5VrIcavhfXgP9ihm67RE8WOiP53EpgzM6w==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -6307,8 +6310,8 @@ packages:
     resolution: {integrity: sha512-B4FFZ6q/T2jhhksgkbEW3HBvWIfDW85snkQgawt07S7J5QXTk6BkNV+0yAeZrM5QpMAdYlocGoljn0sJ/WQkFw==}
     engines: {node: '>=10.17.0'}
 
-  i18next@27.2.16:
-    resolution: {integrity: sha512-eSnnyDZknNWxoqasLCZxf6VsDFwIjLKgLExelNWn74t6rR/EgSE1IJB+KulmXCp2x9AGjGhCBEGUXVfg2HkJYw==}
+  i18next@27.2.17:
+    resolution: {integrity: sha512-VZAEDI25uGsPVmOAeYk8a29XSGmTrJEP83ajqUNXWO301xSAV7/tWMcobE3nkPnI74dZtyo+f7qBLxHCQJYF1w==}
     engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
@@ -7784,8 +7787,8 @@ packages:
     peerDependencies:
       react: '>=17.0.0'
 
-  react-i18next@18.0.4:
-    resolution: {integrity: sha512-RxdUjIJJXFtPy1V431Nq3C8kyZ00X19QUDMrKio8BvsvzNS+D6AyIe2RdY3QVABf9r56yacqz5rTZq9uxW+dXw==}
+  react-i18next@18.0.5:
+    resolution: {integrity: sha512-XS4NF9IjE5BbQuRrK5kmcr+p3INDvUhOJZTYnrDx6R36onK61f142x9e3b/OmnAaD8c99n61fKe7guovi8Tjmg==}
     engines: {node: '>=22'}
     peerDependencies:
       '@types/react': '*'
@@ -12212,30 +12215,32 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
 
-  '@tanstack/query-async-storage-persister@5.108.9':
+  '@tanstack/query-async-storage-persister@5.108.10':
     dependencies:
-      '@tanstack/query-core': 5.108.9
-      '@tanstack/query-persist-client-core': 5.108.9
+      '@tanstack/query-core': 5.108.10
+      '@tanstack/query-persist-client-core': 5.108.10
+
+  '@tanstack/query-core@5.108.10': {}
 
   '@tanstack/query-core@5.108.8': {}
 
   '@tanstack/query-core@5.108.9': {}
 
-  '@tanstack/query-persist-client-core@5.108.9':
+  '@tanstack/query-persist-client-core@5.108.10':
     dependencies:
-      '@tanstack/query-core': 5.108.9
+      '@tanstack/query-core': 5.108.10
 
-  '@tanstack/react-query-persist-client@5.108.9(@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@19.3.0))(@types/react@19.3.0)(react@19.3.0)':
+  '@tanstack/react-query-persist-client@5.108.10(@tanstack/react-query@5.108.10(@types/react@19.3.0)(react@19.3.0))(@types/react@19.3.0)(react@19.3.0)':
     dependencies:
-      '@tanstack/query-persist-client-core': 5.108.9
-      '@tanstack/react-query': 5.108.9(@types/react@19.3.0)(react@19.3.0)
+      '@tanstack/query-persist-client-core': 5.108.10
+      '@tanstack/react-query': 5.108.10(@types/react@19.3.0)(react@19.3.0)
       react: 19.3.0
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@tanstack/react-query@5.108.9(@types/react@19.3.0)(react@19.3.0)':
+  '@tanstack/react-query@5.108.10(@types/react@19.3.0)(react@19.3.0)':
     dependencies:
-      '@tanstack/query-core': 5.108.9
+      '@tanstack/query-core': 5.108.10
       react: 19.3.0
     optionalDependencies:
       '@types/react': 19.3.0
@@ -15107,7 +15112,7 @@ snapshots:
 
   human-signals@2.1.0: {}
 
-  i18next@27.2.16(typescript@6.0.3):
+  i18next@27.2.17(typescript@6.0.3):
     optionalDependencies:
       typescript: 6.0.3
 
@@ -17011,10 +17016,10 @@ snapshots:
     dependencies:
       react: 19.3.0
 
-  react-i18next@18.0.4(@types/react@19.3.0)(i18next@27.2.16(typescript@6.0.3))(react@19.3.0)(typescript@6.0.3):
+  react-i18next@18.0.5(@types/react@19.3.0)(i18next@27.2.17(typescript@6.0.3))(react@19.3.0)(typescript@6.0.3):
     dependencies:
       html-parse-stringify: 4.0.1
-      i18next: 27.2.16(typescript@6.0.3)
+      i18next: 27.2.17(typescript@6.0.3)
       react: 19.3.0
     optionalDependencies:
       '@types/react': 19.3.0
