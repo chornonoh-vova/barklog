@@ -29,7 +29,7 @@
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@testcontainers/redis": "^12.2.3",
+    "@testcontainers/redis": "^12.2.4",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

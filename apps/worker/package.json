@@ -24,7 +24,7 @@
     "@repo/release-dates": "workspace:*",
     "drizzle-orm": "catalog:",
     "expo-server-sdk": "^8.0.0",
-    "node-cron": "^4.6.2",
+    "node-cron": "^4.7.0",
     "pg": "catalog:",
     "valibot": "catalog:"
   },
